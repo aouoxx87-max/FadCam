@@ -5,7 +5,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="#000000">
+    android:background="@color/light_background">
 
     <!-- Scrollable Content (including Server Room header) -->
     <ScrollView
@@ -68,7 +68,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/cloud_button_title"
-                    android:textColor="#FFFFFF"
+                    android:textColor="@color/light_text"
                     android:textSize="11sp"
                     android:fontFamily="sans-serif-medium"
                     android:letterSpacing="0.02" />
@@ -167,7 +167,7 @@
                         android:text="@string/stream_inactive"
                         android:textSize="14sp"
                         android:textStyle="bold"
-                        android:textColor="#FFFFFF"
+                        android:textColor="@color/light_text"
                         android:shadowColor="#000000"
                         android:shadowDx="0"
                         android:shadowDy="1"
@@ -179,7 +179,7 @@
                         android:text="@string/remote_server_status"
                         android:textSize="11sp"
                         android:layout_marginTop="2dp"
-                        android:textColor="#DDDDDD"
+                        android:textColor="@color/light_muted"
                         android:shadowColor="#000000"
                         android:shadowDx="0"
                         android:shadowDy="1"
@@ -325,14 +325,14 @@
                         android:text="@string/streaming_mode_local"
                         android:textSize="13sp"
                         android:layout_marginTop="4dp"
-                        android:textColor="@android:color/darker_gray" />
+                        android:textColor="@color/light_muted" />
                 </LinearLayout>
 
                 <ImageView
                     android:layout_width="14dp"
                     android:layout_height="14dp"
                     android:src="@drawable/ic_arrow_right"
-                    app:tint="@android:color/darker_gray"
+                    app:tint="@color/light_muted"
                     android:layout_gravity="center_vertical" />
             </LinearLayout>
 
@@ -371,7 +371,7 @@
                         android:layout_height="wrap_content"
                         android:text="@string/cloud_streaming_status_off"
                         android:textSize="12sp"
-                        android:textColor="@android:color/darker_gray"
+                        android:textColor="@color/light_muted"
                         android:layout_marginTop="2dp" />
                 </LinearLayout>
 
@@ -427,7 +427,7 @@
                         android:layout_height="wrap_content"
                         android:text="@string/e2e_encryption_not_configured"
                         android:textSize="12sp"
-                        android:textColor="@android:color/darker_gray"
+                        android:textColor="@color/light_muted"
                         android:layout_marginTop="2dp" />
                 </LinearLayout>
 
@@ -435,7 +435,7 @@
                     android:layout_width="14dp"
                     android:layout_height="14dp"
                     android:src="@drawable/ic_arrow_right"
-                    app:tint="@android:color/darker_gray"
+                    app:tint="@color/light_muted"
                     android:layout_gravity="center_vertical"
                     android:layout_marginEnd="12dp" />
             </LinearLayout>
@@ -500,14 +500,14 @@
                                 android:text="0s"
                                 android:textSize="13sp"
                                 android:layout_marginTop="4dp"
-                                android:textColor="@android:color/darker_gray" />
+                                android:textColor="@color/light_muted" />
                         </LinearLayout>
 
                         <ImageView
                             android:layout_width="14dp"
                             android:layout_height="14dp"
                             android:src="@drawable/ic_arrow_right"
-                            app:tint="@android:color/darker_gray"
+                            app:tint="@color/light_muted"
                             android:layout_gravity="center_vertical" />
                     </LinearLayout>
 
@@ -556,14 +556,14 @@
                                 android:text="--"
                                 android:textSize="13sp"
                                 android:layout_marginTop="4dp"
-                                android:textColor="@android:color/darker_gray" />
+                                android:textColor="@color/light_muted" />
                         </LinearLayout>
 
                         <ImageView
                             android:layout_width="14dp"
                             android:layout_height="14dp"
                             android:src="@drawable/ic_arrow_right"
-                            app:tint="@android:color/darker_gray"
+                            app:tint="@color/light_muted"
                             android:layout_gravity="center_vertical" />
                     </LinearLayout>
                 </LinearLayout>
@@ -631,14 +631,14 @@
                                     android:text="0"
                                     android:textSize="13sp"
                                     android:layout_marginTop="4dp"
-                                    android:textColor="@android:color/darker_gray" />
+                                    android:textColor="@color/light_muted" />
                             </LinearLayout>
 
                             <ImageView
                                 android:layout_width="14dp"
                                 android:layout_height="14dp"
                                 android:src="@drawable/ic_arrow_right"
-                                app:tint="@android:color/darker_gray" />
+                                app:tint="@color/light_muted" />
                         </LinearLayout>
                     </LinearLayout>
 
@@ -686,14 +686,14 @@
                                 android:text="0"
                                 android:textSize="13sp"
                                 android:layout_marginTop="4dp"
-                                android:textColor="@android:color/darker_gray" />
+                                android:textColor="@color/light_muted" />
                         </LinearLayout>
 
                         <ImageView
                             android:layout_width="14dp"
                             android:layout_height="14dp"
                             android:src="@drawable/ic_arrow_right"
-                            app:tint="@android:color/darker_gray"
+                            app:tint="@color/light_muted"
                             android:layout_gravity="center_vertical" />
                     </LinearLayout>
                 </LinearLayout>
@@ -762,14 +762,14 @@
                                 android:text="--"
                                 android:textSize="13sp"
                                 android:layout_marginTop="4dp"
-                                android:textColor="@android:color/darker_gray" />
+                                android:textColor="@color/light_muted" />
                         </LinearLayout>
 
                         <ImageView
                             android:layout_width="14dp"
                             android:layout_height="14dp"
                             android:src="@drawable/ic_arrow_right"
-                            app:tint="@android:color/darker_gray"
+                            app:tint="@color/light_muted"
                             android:layout_gravity="center_vertical" />
                     </LinearLayout>
 
@@ -816,7 +816,7 @@
                                 android:text="--"
                                 android:textSize="13sp"
                                 android:layout_marginTop="4dp"
-                                android:textColor="@android:color/darker_gray" />
+                                android:textColor="@color/light_muted" />
                         </LinearLayout>
                     </LinearLayout>
                 </LinearLayout>
@@ -878,7 +878,7 @@
                                 android:text="--"
                                 android:textSize="13sp"
                                 android:layout_marginTop="4dp"
-                                android:textColor="@android:color/darker_gray" />
+                                android:textColor="@color/light_muted" />
                         </LinearLayout>
                     </LinearLayout>
 
@@ -926,7 +926,7 @@
                                 android:text="0 MB"
                                 android:textSize="13sp"
                                 android:layout_marginTop="4dp"
-                                android:textColor="@android:color/darker_gray" />
+                                android:textColor="@color/light_muted" />
                         </LinearLayout>
 
                         <!-- Arrow Icon -->
@@ -934,7 +934,7 @@
                             android:layout_width="14dp"
                             android:layout_height="14dp"
                             android:src="@drawable/ic_arrow_right"
-                            app:tint="@android:color/darker_gray"
+                            app:tint="@color/light_muted"
                             android:layout_gravity="center_vertical" />
                     </LinearLayout>
                 </LinearLayout>
@@ -987,14 +987,14 @@
                         android:text="Stream Only"
                         android:textSize="12sp"
                         android:layout_marginTop="2dp"
-                        android:textColor="@android:color/darker_gray" />
+                        android:textColor="@color/light_muted" />
                 </LinearLayout>
 
                 <ImageView
                     android:layout_width="14dp"
                     android:layout_height="14dp"
                     android:src="@drawable/ic_arrow_right"
-                    app:tint="@android:color/darker_gray"
+                    app:tint="@color/light_muted"
                     android:layout_marginEnd="12dp" />
             </LinearLayout>
 
@@ -1046,7 +1046,7 @@
                         android:text="http://---.---.---.---:----/"
                         android:textSize="12sp"
                         android:layout_marginTop="2dp"
-                        android:textColor="@android:color/darker_gray"
+                        android:textColor="@color/light_muted"
                         android:fontFamily="monospace" />
                 </LinearLayout>
 
@@ -1055,7 +1055,7 @@
                     android:layout_width="20dp"
                     android:layout_height="20dp"
                     android:src="@drawable/ic_copy"
-                    app:tint="@android:color/darker_gray"
+                    app:tint="@color/light_muted"
                     android:layout_marginEnd="12dp"
                     android:padding="2dp" />
             </LinearLayout>
@@ -1106,14 +1106,14 @@
                         android:text="@string/stream_view_all_endpoints_desc"
                         android:textSize="12sp"
                         android:layout_marginTop="2dp"
-                        android:textColor="@android:color/darker_gray" />
+                        android:textColor="@color/light_muted" />
                 </LinearLayout>
 
                 <ImageView
                     android:layout_width="14dp"
                     android:layout_height="14dp"
                     android:src="@drawable/ic_arrow_right"
-                    app:tint="@android:color/darker_gray"
+                    app:tint="@color/light_muted"
                     android:layout_marginEnd="12dp" />
             </LinearLayout>
 
@@ -1175,14 +1175,14 @@
                         tools:text="High (1080p) • 30fps • 8 Mbps"
                         android:textSize="12sp"
                         android:layout_marginTop="2dp"
-                        android:textColor="@android:color/darker_gray" />
+                        android:textColor="@color/light_muted" />
                 </LinearLayout>
 
                 <ImageView
                     android:layout_width="14dp"
                     android:layout_height="14dp"
                     android:src="@drawable/ic_arrow_right"
-                    app:tint="@android:color/darker_gray"
+                    app:tint="@color/light_muted"
                     android:layout_marginEnd="12dp" />
             </LinearLayout>
 
@@ -1256,7 +1256,7 @@
                             android:text="@string/remote_security_enable_desc"
                             android:textSize="12sp"
                             android:layout_marginTop="2dp"
-                            android:textColor="@android:color/darker_gray" />
+                            android:textColor="@color/light_muted" />
                     </LinearLayout>
 
                     <com.fadcam.ui.AvatarToggleView
@@ -1315,14 +1315,14 @@
                             android:text="@string/remote_security_password_desc"
                             android:textSize="12sp"
                             android:layout_marginTop="2dp"
-                            android:textColor="@android:color/darker_gray" />
+                            android:textColor="@color/light_muted" />
                     </LinearLayout>
 
                     <ImageView
                         android:layout_width="14dp"
                         android:layout_height="14dp"
                         android:src="@drawable/ic_arrow_right"
-                        app:tint="@android:color/darker_gray"
+                        app:tint="@color/light_muted"
                         android:layout_marginEnd="12dp" />
                 </LinearLayout>
 
@@ -1375,14 +1375,14 @@
                             android:text="@string/remote_security_auto_lock_never"
                             android:textSize="12sp"
                             android:layout_marginTop="2dp"
-                            android:textColor="@android:color/darker_gray" />
+                            android:textColor="@color/light_muted" />
                     </LinearLayout>
 
                     <ImageView
                         android:layout_width="14dp"
                         android:layout_height="14dp"
                         android:src="@drawable/ic_arrow_right"
-                        app:tint="@android:color/darker_gray"
+                        app:tint="@color/light_muted"
                         android:layout_marginEnd="12dp" />
                 </LinearLayout>
 
@@ -1434,14 +1434,14 @@
                             android:text="@string/remote_security_logout_all_desc"
                             android:textSize="12sp"
                             android:layout_marginTop="2dp"
-                            android:textColor="@android:color/darker_gray" />
+                            android:textColor="@color/light_muted" />
                     </LinearLayout>
 
                     <ImageView
                         android:layout_width="14dp"
                         android:layout_height="14dp"
                         android:src="@drawable/ic_arrow_right"
-                        app:tint="@android:color/darker_gray"
+                        app:tint="@color/light_muted"
                         android:layout_marginEnd="12dp" />
                 </LinearLayout>
 

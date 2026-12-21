@@ -28,14 +28,14 @@ app:layout_constraintTop_toTopOf="parent"
             android:padding="2dp"
             android:src="@drawable/ic_close"
             android:contentDescription="@string/universal_back"
-            app:tint="@android:color/white"/>
+            app:tint="@color/light_text"/>
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/dual_camera_pip_settings"
             android:textStyle="bold"
             android:textSize="20sp"
-            android:textColor="@android:color/white"
+            android:textColor="@color/light_text"
             android:layout_marginStart="12dp"/>
     </LinearLayout>
 
@@ -154,7 +154,7 @@ app:layout_constraintTop_toTopOf="parent"
                 android:layout_marginStart="8dp"
                 android:layout_marginEnd="8dp"
                 android:text="@string/dual_cam_preview_helper"
-                android:textColor="@android:color/darker_gray"
+                android:textColor="@color/light_muted"
                 android:textSize="12sp"/>
 
             <!-- ═══ Layout Section ═══ -->
@@ -189,7 +189,7 @@ app:layout_constraintTop_toTopOf="parent"
                         android:gravity="center"
                         android:text="grid_view"
                         android:textSize="20sp"
-                        android:textColor="@android:color/darker_gray"
+                        android:textColor="@color/light_muted"
                         android:fontFamily="@font/materialicons" />
                     <LinearLayout
                         android:layout_width="0dp"
@@ -208,14 +208,14 @@ app:layout_constraintTop_toTopOf="parent"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="-"
-                            android:textColor="@android:color/darker_gray"
+                            android:textColor="@color/light_muted"
                             android:textSize="12sp"/>
                     </LinearLayout>
                     <ImageView
                         android:layout_width="14dp"
                         android:layout_height="14dp"
                         android:src="@drawable/ic_arrow_right"
-                        app:tint="@android:color/darker_gray"/>
+                        app:tint="@color/light_muted"/>
                 </LinearLayout>
                 <View style="@style/SettingsDivider" />
 
@@ -230,7 +230,7 @@ app:layout_constraintTop_toTopOf="parent"
                         android:gravity="center"
                         android:text="aspect_ratio"
                         android:textSize="20sp"
-                        android:textColor="@android:color/darker_gray"
+                        android:textColor="@color/light_muted"
                         android:fontFamily="@font/materialicons" />
                     <LinearLayout
                         android:layout_width="0dp"
@@ -249,14 +249,14 @@ app:layout_constraintTop_toTopOf="parent"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="-"
-                            android:textColor="@android:color/darker_gray"
+                            android:textColor="@color/light_muted"
                             android:textSize="12sp"/>
                     </LinearLayout>
                     <ImageView
                         android:layout_width="14dp"
                         android:layout_height="14dp"
                         android:src="@drawable/ic_arrow_right"
-                        app:tint="@android:color/darker_gray"/>
+                        app:tint="@color/light_muted"/>
                 </LinearLayout>
                 <View style="@style/SettingsDivider" />
 
@@ -271,7 +271,7 @@ app:layout_constraintTop_toTopOf="parent"
                         android:gravity="center"
                         android:text="videocam"
                         android:textSize="20sp"
-                        android:textColor="@android:color/darker_gray"
+                        android:textColor="@color/light_muted"
                         android:fontFamily="@font/materialicons" />
                     <LinearLayout
                         android:layout_width="0dp"
@@ -290,14 +290,14 @@ app:layout_constraintTop_toTopOf="parent"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="-"
-                            android:textColor="@android:color/darker_gray"
+                            android:textColor="@color/light_muted"
                             android:textSize="12sp"/>
                     </LinearLayout>
                     <ImageView
                         android:layout_width="14dp"
                         android:layout_height="14dp"
                         android:src="@drawable/ic_arrow_right"
-                        app:tint="@android:color/darker_gray"/>
+                        app:tint="@color/light_muted"/>
                 </LinearLayout>
 
             </LinearLayout>
@@ -310,7 +310,7 @@ app:layout_constraintTop_toTopOf="parent"
                 android:layout_marginStart="8dp"
                 android:layout_marginEnd="8dp"
                 android:text="@string/dual_cam_layout_helper"
-                android:textColor="@android:color/darker_gray"
+                android:textColor="@color/light_muted"
                 android:textSize="12sp"/>
 
             <!-- ═══ Appearance Section ═══ -->
@@ -345,7 +345,7 @@ app:layout_constraintTop_toTopOf="parent"
                         android:gravity="center"
                         android:text="border_style"
                         android:textSize="20sp"
-                        android:textColor="@android:color/darker_gray"
+                        android:textColor="@color/light_muted"
                         android:fontFamily="@font/materialicons" />
                     <LinearLayout
                         android:layout_width="0dp"
@@ -364,14 +364,14 @@ app:layout_constraintTop_toTopOf="parent"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="-"
-                            android:textColor="@android:color/darker_gray"
+                            android:textColor="@color/light_muted"
                             android:textSize="12sp"/>
                     </LinearLayout>
                     <ImageView
                         android:layout_width="14dp"
                         android:layout_height="14dp"
                         android:src="@drawable/ic_arrow_right"
-                        app:tint="@android:color/darker_gray"/>
+                        app:tint="@color/light_muted"/>
                 </LinearLayout>
                 <View style="@style/SettingsDivider" />
 
@@ -386,7 +386,7 @@ app:layout_constraintTop_toTopOf="parent"
                         android:gravity="center"
                         android:text="rounded_corner"
                         android:textSize="20sp"
-                        android:textColor="@android:color/darker_gray"
+                        android:textColor="@color/light_muted"
                         android:fontFamily="@font/materialicons" />
                     <LinearLayout
                         android:layout_width="0dp"
@@ -405,14 +405,14 @@ app:layout_constraintTop_toTopOf="parent"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="-"
-                            android:textColor="@android:color/darker_gray"
+                            android:textColor="@color/light_muted"
                             android:textSize="12sp"/>
                     </LinearLayout>
                     <ImageView
                         android:layout_width="14dp"
                         android:layout_height="14dp"
                         android:src="@drawable/ic_arrow_right"
-                        app:tint="@android:color/darker_gray"/>
+                        app:tint="@color/light_muted"/>
                 </LinearLayout>
                 <View style="@style/SettingsDivider" />
 
@@ -427,7 +427,7 @@ app:layout_constraintTop_toTopOf="parent"
                         android:gravity="center"
                         android:text="padding"
                         android:textSize="20sp"
-                        android:textColor="@android:color/darker_gray"
+                        android:textColor="@color/light_muted"
                         android:fontFamily="@font/materialicons" />
                     <LinearLayout
                         android:layout_width="0dp"
@@ -446,14 +446,14 @@ app:layout_constraintTop_toTopOf="parent"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="-"
-                            android:textColor="@android:color/darker_gray"
+                            android:textColor="@color/light_muted"
                             android:textSize="12sp"/>
                     </LinearLayout>
                     <ImageView
                         android:layout_width="14dp"
                         android:layout_height="14dp"
                         android:src="@drawable/ic_arrow_right"
-                        app:tint="@android:color/darker_gray"/>
+                        app:tint="@color/light_muted"/>
                 </LinearLayout>
 
             </LinearLayout>
@@ -466,7 +466,7 @@ app:layout_constraintTop_toTopOf="parent"
                 android:layout_marginStart="8dp"
                 android:layout_marginEnd="8dp"
                 android:text="@string/dual_cam_appearance_helper"
-                android:textColor="@android:color/darker_gray"
+                android:textColor="@color/light_muted"
                 android:textSize="12sp"/>
 
         </LinearLayout>

@@ -59,7 +59,7 @@ public class WhatsNewActivity extends AppCompatActivity {
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
             getWindow().setStatusBarContrastEnforced(false);
         }
-        getWindow().setNavigationBarColor(0xFF000000);
+        getWindow().setNavigationBarColor(getColor(R.color.light_navigation));
         getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS);
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
             android.view.WindowManager.LayoutParams attrs = getWindow().getAttributes();
@@ -69,8 +69,8 @@ public class WhatsNewActivity extends AppCompatActivity {
         }
         WindowInsetsControllerCompat controller = WindowCompat.getInsetsController(
                 getWindow(), getWindow().getDecorView());
-        controller.setAppearanceLightStatusBars(false);
-        controller.setAppearanceLightNavigationBars(false);
+        controller.setAppearanceLightStatusBars(true);
+        controller.setAppearanceLightNavigationBars(true);
         controller.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
 
         setContentView(R.layout.activity_whats_new);
@@ -263,8 +263,8 @@ public class WhatsNewActivity extends AppCompatActivity {
                     if (changelogWebView != null) {
                         // Wrap HTML with proper styling and margins
                         String htmlContent = "<html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width, initial-scale=1, user-scalable=no'><style>" +
-                            "body { color: #B8B7B2; background: transparent; font-family: sans-serif; margin: 0; padding: 0 12px; font-size: 12px; line-height: 1.4; } " +
-                            "a { color: #E8C77B; -webkit-tap-highlight-color: transparent; } " +
+                            "body { color: #475569; background: transparent; font-family: sans-serif; margin: 0; padding: 0 12px; font-size: 12px; line-height: 1.4; } " +
+                            "a { color: #1D4ED8; -webkit-tap-highlight-color: transparent; } " +
                             ".social-btn { display: block; text-align: center; border-radius: 12px; padding: 12px; " +
                             "font-size: 14px; font-weight: 600; text-decoration: none; margin-bottom: 8px; " +
                             "-webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; } " +

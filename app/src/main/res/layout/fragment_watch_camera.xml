@@ -10,7 +10,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#000000">
+    android:background="@color/light_background">
 
     <!-- ── Header: logo only, centred at top of safe zone ── -->
     <LinearLayout
@@ -45,7 +45,7 @@
         android:layout_width="14dp"
         android:layout_height="14dp"
         android:src="@drawable/ic_home_hamburger"
-        app:tint="@android:color/white"
+        app:tint="@color/light_text"
         android:clickable="true"
         android:focusable="true"
         android:background="?attr/selectableItemBackgroundBorderless"
@@ -161,7 +161,7 @@
                 android:layout_width="38dp"
                 android:layout_height="wrap_content"
                 android:text="@string/watch_audio_on"
-                android:textColor="#FFFFFF"
+                android:textColor="@color/light_text"
                 android:textSize="7sp"
                 android:gravity="center"
                 android:singleLine="true"

@@ -197,7 +197,7 @@ public final class SplashAvatarOverlay {
         // below 1 makes the framework allocate an offscreen saveLayer for the
         // whole window (measured 180ms per frame on a low-end GPU). The colour
         // drawable can fade itself with no layer at all.
-        scrim.setBackgroundColor(Color.BLACK);
+        scrim.setBackgroundColor(0xFFF7F9FC);
         layer.addView(scrim, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT));

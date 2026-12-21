@@ -1,0 +1,11 @@
+<resources>
+    <color name="light_background">#F7F9FC</color>
+    <color name="light_surface">#FFFFFF</color>
+    <color name="light_text">#1F2937</color>
+    <color name="light_muted">#475569</color>
+    <color name="light_selected">#DBEAFE</color>
+    <color name="light_icon">#2563EB</color>
+    <color name="light_selected_text">#1D4ED8</color>
+    <color name="light_outline">#CBD5E1</color>
+    <color name="light_navigation">#1F2937</color>
+</resources>

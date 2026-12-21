@@ -67,19 +67,7 @@ public class WatchMainActivity extends AppCompatActivity {
         // Check for onboarding BEFORE applying theme or setting content view
         SharedPreferencesManager sharedPreferencesManager = SharedPreferencesManager.getInstance(this);
 
-        // Check if this is a first install
-        boolean firstInstallChecked = sharedPreferencesManager.sharedPreferences
-                .getBoolean(Constants.FIRST_INSTALL_CHECKED_KEY, false);
-
-        if (!firstInstallChecked) {
-            // This is definitely a first install or app data was cleared
-            // Force onboarding to show by setting the flag to false
-            FLog.d("WatchMainActivity", "First install detected! Forcing onboarding to show.");
-            sharedPreferencesManager.sharedPreferences.edit()
-                    .putBoolean(Constants.COMPLETED_ONBOARDING_KEY, false)
-                    .putBoolean(Constants.FIRST_INSTALL_CHECKED_KEY, true)
-                    .commit(); // Use commit() for immediate effect
-        }
+        sharedPreferencesManager.initializeOnboarding();
 
         // Check for onboarding
         boolean completedOnboarding = sharedPreferencesManager.sharedPreferences.getBoolean(Constants.COMPLETED_ONBOARDING_KEY, false);

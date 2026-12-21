@@ -1159,54 +1159,24 @@ public class ScreenRecordingService extends Service {
             
             String storageMode = sharedPreferencesManager.getStorageMode();
             
-            // Check if custom storage mode is selected
             if (SharedPreferencesManager.STORAGE_MODE_CUSTOM.equals(storageMode)) {
-                String customUriString = sharedPreferencesManager.getCustomStorageUri();
-                if (customUriString == null) {
-                    FLog.e(TAG, "Custom storage selected but URI is null, falling back to internal");
-                    // Fall through to internal storage
-                } else {
-                    androidx.documentfile.provider.DocumentFile pickedDir =
-                        RecordingStoragePaths.getSafCategoryDir(
-                            this,
-                            customUriString,
-                            RecordingStoragePaths.Category.SCREEN,
-                            true
-                        );
-                    
-                    if (pickedDir == null || !pickedDir.canWrite()) {
-                        FLog.e(TAG, "Cannot write to custom directory, falling back to internal");
-                        Toast.makeText(this, getString(R.string.screen_rec_cannot_write_custom), Toast.LENGTH_LONG).show();
-                        // Fall through to internal storage
-                    } else {
-                        // Create file in custom location using SAF
-                        androidx.documentfile.provider.DocumentFile videoFile = 
-                            pickedDir.createFile("video/" + Constants.RECORDING_FILE_EXTENSION, baseFilename);
-                        
-                        if (videoFile == null) {
-                            FLog.e(TAG, "Failed to create SAF file");
-                            Toast.makeText(this, getString(R.string.screen_rec_failed_create_custom), Toast.LENGTH_LONG).show();
-                            // Fall through to internal storage
-                        } else {
-                            // Open ParcelFileDescriptor for the SAF file
-                            safRecordingPfd = getContentResolver().openFileDescriptor(videoFile.getUri(), "w");
-                            if (safRecordingPfd == null) {
-                                FLog.e(TAG, "Failed to open ParcelFileDescriptor for SAF URI");
-                                Toast.makeText(this, getString(R.string.toast_failed_open_file), Toast.LENGTH_LONG).show();
-                                // Fall through to internal storage
-                            } else {
-                                // Store SAF URI for completion notification/broadcasting
-                                safRecordingUri = videoFile.getUri();
-                                FLog.d(TAG, "SAF output file created: " + safRecordingUri);
-                                // Return null to indicate SAF mode (use safRecordingPfd instead)
-                                return null;
-                            }
-                        }
-                    }
+                androidx.documentfile.provider.DocumentFile pickedDir = RecordingStoragePaths.getSafCategoryDir(
+                        this, sharedPreferencesManager.getCustomStorageUri(), RecordingStoragePaths.Category.SCREEN, true);
+                if (pickedDir == null || !pickedDir.canWrite()) {
+                    Toast.makeText(this, R.string.toast_cannot_write_custom_dir, Toast.LENGTH_LONG).show();
+                    return null;
                 }
+                androidx.documentfile.provider.DocumentFile videoFile =
+                        pickedDir.createFile("video/" + Constants.RECORDING_FILE_EXTENSION, baseFilename);
+                if (videoFile == null) {
+                    Toast.makeText(this, R.string.toast_failed_open_file, Toast.LENGTH_LONG).show();
+                    return null;
+                }
+                safRecordingPfd = getContentResolver().openFileDescriptor(videoFile.getUri(), "w");
+                if (safRecordingPfd != null) safRecordingUri = videoFile.getUri();
+                return null;
             }
-            
-            // Internal storage (default or fallback)
+
             File videoDir = RecordingStoragePaths.getInternalCategoryDir(
                 this,
                 RecordingStoragePaths.Category.SCREEN,

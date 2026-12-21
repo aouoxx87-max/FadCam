@@ -1,276 +1,170 @@
 package com.fadcam.ui;
 
-import android.Manifest;
+import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.content.pm.PackageManager;
 import android.net.Uri;
-import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
-import android.view.LayoutInflater;
 import android.view.View;
-import android.view.ViewGroup;
 import android.widget.TextView;
-import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.core.app.ActivityCompat;
-import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 
 import com.fadcam.R;
+import com.fadcam.SharedPreferencesManager;
 import com.github.appintro.SlidePolicy;
-import com.google.android.material.button.MaterialButton;
 
-import java.util.ArrayList;
-import java.util.List;
-
-/**
- * Onboarding slide 03: permission clearance.
- *
- * <p>Each permission tile shows its own state, and the action area is split into a
- * permission block and a battery block. Completed states are compact rows with a
- * checkmark; only genuine actions stay as buttons.</p>
- */
 public class OnboardingPermissionsFragment extends Fragment implements SlidePolicy {
+    private SharedPreferences history;
+    private String pending;
+    private boolean skipCamera;
+    private boolean skipMic;
 
-    private static final String PREFS = "onboarding_permissions";
-    private static final String KEY_REQUESTED = "requested_before";
+    private final ActivityResultLauncher<String> request = registerForActivityResult(
+            new ActivityResultContracts.RequestPermission(), granted -> {
+                if (pending == null) return;
+                history.edit().putBoolean(pending, !granted).apply();
+                skip(pending);
+                pending = null;
+                render();
+            });
 
-    private boolean permissionsGranted = false;
-    private boolean permanentlyDenied = false;
+    private final ActivityResultLauncher<Intent> directory = registerForActivityResult(
+            new ActivityResultContracts.StartActivityForResult(), result -> {
+                CaptureAccess.chooseDirectory(requireContext(), result);
+                render();
+            });
 
-    private MaterialButton grantButton;
-    private MaterialButton batteryButton;
-    private View permissionSuccessRow;
-    private View batterySuccessRow;
-    private TextView openSettingsLink;
-    private TextView noteText;
-    private TextView cameraStatus;
-    private TextView micStatus;
-    private TextView storageStatus;
+    public OnboardingPermissionsFragment() {
+        super(R.layout.onboarding_permissions_slide);
+    }
 
-    private final androidx.activity.result.ActivityResultLauncher<String[]> permissionLauncher =
-            registerForActivityResult(
-                    new androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions(),
-                    result -> checkPermissionsAndUpdateUI());
-
-    @Nullable
     @Override
-    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
-                             @Nullable Bundle savedInstanceState) {
-        View view = inflater.inflate(R.layout.onboarding_permissions_slide, container, false);
+    public void onCreate(@Nullable Bundle state) {
+        super.onCreate(state);
+        history = requireContext().getSharedPreferences("onboarding_permissions", Context.MODE_PRIVATE);
+        skipCamera = history.getBoolean("skipCamera", false);
+        skipMic = history.getBoolean("skipMic", false);
+        if (state != null) {
+            pending = state.getString("pending");
+        }
+    }
 
-        grantButton = view.findViewById(R.id.permissions_grant_button);
-        batteryButton = view.findViewById(R.id.disable_battery_optimization_button);
-        permissionSuccessRow = view.findViewById(R.id.permission_success_row);
-        batterySuccessRow = view.findViewById(R.id.battery_success_row);
-        openSettingsLink = view.findViewById(R.id.open_settings_link);
-        noteText = view.findViewById(R.id.permissionsNote);
-        cameraStatus = view.findViewById(R.id.permission_status_camera);
-        micStatus = view.findViewById(R.id.permission_status_microphone);
-        storageStatus = view.findViewById(R.id.permission_status_storage);
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle state) {
+        super.onSaveInstanceState(state);
+        state.putString("pending", pending);
+    }
 
-        grantButton.setOnClickListener(v -> {
-            // Android only shows the dialog once per install. After a hard denial
-            // the button must still lead somewhere: send the user to Settings.
-            if (permanentlyDenied && hasRequestedBefore()) {
-                showManualPermissionDialog();
-            } else {
-                requestAllPermissionsAlways();
-            }
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle state) {
+        view.findViewById(R.id.permission_continue).setOnClickListener(v ->
+                ((OnboardingActivity) requireActivity()).continueAfterPermissions());
+        view.findViewById(R.id.permission_directory).setOnClickListener(v -> directory.launch(CaptureAccess.picker()));
+        view.findViewById(R.id.permission_internal).setOnClickListener(v -> {
+            SharedPreferencesManager.getInstance(requireContext()).setStorageMode(SharedPreferencesManager.STORAGE_MODE_INTERNAL);
+            render();
         });
+        refreshLanguage();
+    }
 
-        openSettingsLink.setOnClickListener(v -> showManualPermissionDialog());
+    private void skip(String step) {
+        if (CaptureAccess.CAMERA.equals(step)) skipCamera = true;
+        else skipMic = true;
+        history.edit().putBoolean("skipCamera", skipCamera).putBoolean("skipMic", skipMic).apply();
+    }
 
-        batteryButton.setOnClickListener(v -> {
-            Intent intent = new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS);
-            intent.setData(Uri.parse("package:" + requireContext().getPackageName()));
-            startActivity(intent);
+    private void start(String step) {
+        if (step == null) {
+            skipCamera = skipMic = false;
+            history.edit().remove("skipCamera").remove("skipMic").apply();
+            render();
+        } else if (needsSettings(step)) {
+            startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    Uri.parse("package:" + requireContext().getPackageName())));
+        } else {
+            pending = step;
+            history.edit().putBoolean("requested." + step, true).apply();
+            request.launch(step);
+        }
+    }
+
+    private void render() {
+        View view = getView();
+        if (view == null) return;
+        boolean camera = CaptureAccess.granted(requireContext(), CaptureAccess.CAMERA);
+        boolean audio = CaptureAccess.granted(requireContext(), CaptureAccess.AUDIO);
+        boolean storage = CaptureAccess.canSave(requireContext());
+        boolean custom = SharedPreferencesManager.STORAGE_MODE_CUSTOM.equals(
+                SharedPreferencesManager.getInstance(requireContext()).getStorageMode());
+        String step = CaptureAccess.next(camera, audio, skipCamera, skipMic);
+        status(R.id.permission_status_camera, camera, camera ? R.string.onboarding_permission_granted : R.string.access_no_camera);
+        status(R.id.permission_status_microphone, audio, audio ? R.string.onboarding_permission_granted : R.string.access_silent);
+        status(R.id.permission_status_storage, storage, !storage ? R.string.access_unavailable
+                : custom ? R.string.storage_value_selected_folder : R.string.access_private);
+        view.findViewById(R.id.permission_directory).setVisibility(storage ? View.GONE : View.VISIBLE);
+        view.findViewById(R.id.permission_internal).setVisibility(custom && !storage ? View.VISIBLE : View.GONE);
+        TextView grant = view.findViewById(R.id.permissions_grant_button);
+        grant.setVisibility(camera && audio ? View.GONE : View.VISIBLE);
+        grant.setText(actionLabel(step));
+        grant.setOnClickListener(v -> start(step));
+        TextView skip = view.findViewById(R.id.permission_skip);
+        skip.setVisibility(step == null ? View.GONE : View.VISIBLE);
+        skip.setText(CaptureAccess.CAMERA.equals(step) ? R.string.access_skip_camera : R.string.access_skip_audio);
+        skip.setOnClickListener(v -> {
+            skip(step);
+            render();
         });
-
-        checkPermissionsAndUpdateUI();
-        return view;
+        ((TextView) view.findViewById(R.id.permission_continue)).setText(
+                step == null ? R.string.access_continue : R.string.access_later);
+        ((OnboardingActivity) requireActivity()).onPermissionsStateChanged();
     }
 
-    /** Requests every permission the app needs; the system ignores ones already granted. */
-    private boolean hasRequestedBefore() {
-        SharedPreferences prefs = requireContext()
-                .getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE);
-        return prefs.getBoolean(KEY_REQUESTED, false);
+    private boolean needsSettings(String step) {
+        return history.getBoolean("requested." + step, false) && history.getBoolean(step, false)
+                && !shouldShowRequestPermissionRationale(step);
     }
 
-    private void markRequested() {
-        requireContext().getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE)
-                .edit().putBoolean(KEY_REQUESTED, true).apply();
-    }
-
-    private void requestAllPermissionsAlways() {
-        markRequested();
-        List<String> permissions = new ArrayList<>();
-        permissions.add(Manifest.permission.CAMERA);
-        permissions.add(Manifest.permission.RECORD_AUDIO);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            permissions.add(Manifest.permission.READ_MEDIA_VIDEO);
-            permissions.add(Manifest.permission.POST_NOTIFICATIONS);
-        } else {
-            permissions.add(Manifest.permission.WRITE_EXTERNAL_STORAGE);
-            permissions.add(Manifest.permission.READ_EXTERNAL_STORAGE);
+    private int actionLabel(String step) {
+        if (step == null) return R.string.access_retry;
+        if (needsSettings(step)) {
+            return R.string.access_settings;
         }
-        permissionLauncher.launch(permissions.toArray(new String[0]));
+        return CaptureAccess.CAMERA.equals(step) ? R.string.access_camera : R.string.access_audio;
     }
 
-    private boolean isGranted(String permission) {
-        return ContextCompat.checkSelfPermission(requireContext(), permission)
-                == PackageManager.PERMISSION_GRANTED;
+    private void status(int id, boolean available, int label) {
+        TextView status = requireView().findViewById(id);
+        status.setText(label);
+        status.setTextColor(requireContext().getColor(available ? R.color.onboarding_success : R.color.light_muted));
     }
 
-    private boolean storageGranted() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            return isGranted(Manifest.permission.READ_MEDIA_VIDEO);
-        }
-        return isGranted(Manifest.permission.WRITE_EXTERNAL_STORAGE)
-                && isGranted(Manifest.permission.READ_EXTERNAL_STORAGE);
-    }
-
-    private boolean isAnyPermissionPermanentlyDenied() {
-        if (getActivity() == null) return false;
-        if (!isGranted(Manifest.permission.CAMERA)
-                && !ActivityCompat.shouldShowRequestPermissionRationale(
-                getActivity(), Manifest.permission.CAMERA)) return true;
-        if (!isGranted(Manifest.permission.RECORD_AUDIO)
-                && !ActivityCompat.shouldShowRequestPermissionRationale(
-                getActivity(), Manifest.permission.RECORD_AUDIO)) return true;
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            if (!isGranted(Manifest.permission.READ_MEDIA_VIDEO)
-                    && !ActivityCompat.shouldShowRequestPermissionRationale(
-                    getActivity(), Manifest.permission.READ_MEDIA_VIDEO)) return true;
-            if (!isGranted(Manifest.permission.POST_NOTIFICATIONS)
-                    && !ActivityCompat.shouldShowRequestPermissionRationale(
-                    getActivity(), Manifest.permission.POST_NOTIFICATIONS)) return true;
-        } else {
-            if (!isGranted(Manifest.permission.WRITE_EXTERNAL_STORAGE)
-                    && !ActivityCompat.shouldShowRequestPermissionRationale(
-                    getActivity(), Manifest.permission.WRITE_EXTERNAL_STORAGE)) return true;
-            if (!isGranted(Manifest.permission.READ_EXTERNAL_STORAGE)
-                    && !ActivityCompat.shouldShowRequestPermissionRationale(
-                    getActivity(), Manifest.permission.READ_EXTERNAL_STORAGE)) return true;
-        }
-        return false;
-    }
-
-    private void showManualPermissionDialog() {
-        new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
-                .setTitle(R.string.permissions_required)
-                .setMessage(R.string.permissions_description)
-                .setPositiveButton(R.string.onboarding_open_settings, (dialog, which) -> {
-                    Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
-                    intent.setData(Uri.parse("package:" + requireContext().getPackageName()));
-                    startActivity(intent);
-                })
-                .setNegativeButton(android.R.string.cancel, null)
-                .show();
-    }
-
-    private void checkPermissionsAndUpdateUI() {
-        boolean camera = isGranted(Manifest.permission.CAMERA);
-        boolean mic = isGranted(Manifest.permission.RECORD_AUDIO);
-        boolean storage = storageGranted();
-
-        permissionsGranted = camera && mic && storage;
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            permissionsGranted = permissionsGranted
-                    && isGranted(Manifest.permission.POST_NOTIFICATIONS);
-        }
-        permanentlyDenied = isAnyPermissionPermanentlyDenied();
-
-        bindPermissionState(cameraStatus, camera);
-        bindPermissionState(micStatus, mic);
-        bindPermissionState(storageStatus, storage);
-
-        grantButton.setVisibility(permissionsGranted ? View.GONE : View.VISIBLE);
-        permissionSuccessRow.setVisibility(permissionsGranted ? View.VISIBLE : View.GONE);
-        // Always keep the manual escape hatch while anything is missing: on some
-        // devices the runtime dialog never appears again after a denial.
-        openSettingsLink.setVisibility(permissionsGranted ? View.GONE : View.VISIBLE);
-        noteText.setVisibility(permissionsGranted ? View.GONE : View.VISIBLE);
-
-        updateBatteryState();
-
-        if (getActivity() instanceof OnboardingActivity) {
-            ((OnboardingActivity) getActivity()).onPermissionsStateChanged();
-        }
-    }
-
-    private void bindPermissionState(TextView status, boolean granted) {
-        status.setText(granted
-                ? R.string.onboarding_permission_granted
-                : R.string.onboarding_permission_required);
-        status.setTextColor(ContextCompat.getColor(requireContext(),
-                granted ? R.color.onboarding_success : R.color.dossier_muted));
-    }
-
-    private void updateBatteryState() {
-        android.os.PowerManager pm = (android.os.PowerManager)
-                requireContext().getSystemService(android.content.Context.POWER_SERVICE);
-        boolean ignoring = pm != null
-                && pm.isIgnoringBatteryOptimizations(requireContext().getPackageName());
-
-        batteryButton.setVisibility(ignoring ? View.GONE : View.VISIBLE);
-        batterySuccessRow.setVisibility(ignoring ? View.VISIBLE : View.GONE);
-    }
-
-    /** The permission request must wait until this slide is actually visible. */
     public void onSlideShown() {
-        // Never launch the system prompt on entry: the user starts it with the
-        // Grant Permissions button, so the slide opens quiet.
-        checkPermissionsAndUpdateUI();
+        history.edit().putBoolean("in_progress", true).apply();
+        render();
     }
 
     @Override
     public void onResume() {
         super.onResume();
-        checkPermissionsAndUpdateUI();
+        render();
     }
 
-    @Override
-    public boolean isPolicyRespected() {
-        return permissionsGranted;
-    }
+    @Override public boolean isPolicyRespected() { return true; }
+    @Override public void onUserIllegallyRequestedNextPage() {}
 
-    @Override
-    public void onUserIllegallyRequestedNextPage() {
-        // Swiping past the gate only explains the requirement; it must not fire the
-        // runtime permission dialogs. Those start from the Grant Permissions button.
-        Toast.makeText(requireContext(), R.string.permissions_note, Toast.LENGTH_SHORT).show();
-    }
-
-    /** Refreshes language-specific text without recreating the fragment. */
     public void refreshLanguage() {
-        View view = getView();
-        if (view == null) return;
-
-        TextView title = view.findViewById(R.id.permissionsTitle);
-        if (title != null) title.setText(R.string.permissions_required);
-        TextView description = view.findViewById(R.id.permissionsDescription);
-        if (description != null) description.setText(R.string.permissions_description);
-        if (grantButton != null) grantButton.setText(R.string.grant_permissions);
-        if (batteryButton != null) batteryButton.setText(R.string.disable_battery_optimization);
-        if (openSettingsLink != null) openSettingsLink.setText(R.string.onboarding_open_settings);
-        if (noteText != null) noteText.setText(R.string.permissions_note);
-
-        TextView cameraLabel = view.findViewById(R.id.permission_camera_label);
-        if (cameraLabel != null) cameraLabel.setText(R.string.onboarding_camera);
-        TextView micLabel = view.findViewById(R.id.permission_microphone_label);
-        if (micLabel != null) micLabel.setText(R.string.onboarding_microphone);
-        TextView storageLabel = view.findViewById(R.id.permission_storage_label);
-        if (storageLabel != null) storageLabel.setText(R.string.onboarding_storage);
-
-        checkPermissionsAndUpdateUI();
-
-        view.invalidate();
-        view.requestLayout();
+        if (getView() == null) return;
+        ((TextView) requireView().findViewById(R.id.permissionsTitle)).setText(R.string.access_title);
+        ((TextView) requireView().findViewById(R.id.permissionsDescription)).setText(R.string.access_description);
+        ((TextView) requireView().findViewById(R.id.permission_camera_label)).setText(R.string.onboarding_camera);
+        ((TextView) requireView().findViewById(R.id.permission_microphone_label)).setText(R.string.onboarding_microphone);
+        ((TextView) requireView().findViewById(R.id.permission_storage_label)).setText(R.string.onboarding_storage);
+        render();
     }
 }

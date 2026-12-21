@@ -229,20 +229,6 @@ public class VideoPlayerActivity extends AppCompatActivity {
         // Initialize SharedPreferencesManager for theme
         SharedPreferencesManager sharedPreferencesManager =
             SharedPreferencesManager.getInstance(this);
-        String savedTheme =
-            sharedPreferencesManager.sharedPreferences.getString(
-                Constants.PREF_APP_THEME,
-                Constants.DEFAULT_APP_THEME
-            );
-
-        if ("Crimson Bloom".equals(savedTheme)) {
-            setTheme(R.style.Theme_FadCam_Red);
-        } else if ("Faded Night".equals(savedTheme)) {
-            setTheme(R.style.Theme_FadCam_Amoled);
-        } else {
-            setTheme(R.style.Base_Theme_FadCam);
-        }
-
         super.onCreate(savedInstanceState);
         // Sheets opened from the player are separate windows and would otherwise bring the
         // status/navigation bars back over the fullscreen video.
@@ -3029,6 +3015,10 @@ public class VideoPlayerActivity extends AppCompatActivity {
                         SharedPreferencesManager.getInstance(
                             this
                         ).setBackgroundPlaybackEnabled(state);
+                        if (state && !hasPostNotificationsPermission()) {
+                            androidx.core.app.ActivityCompat.requestPermissions(this,
+                                    new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, 1010);
+                        }
                         // If turned on and we're already playing, keep behavior is applied onPause via
                         // service handoff.
                         // If turned off, ensure we stop background service when leaving.
@@ -3135,27 +3125,6 @@ public class VideoPlayerActivity extends AppCompatActivity {
         ) {
             // player.play(); // Uncomment if you want auto-resume on activity resume
         }
-
-        // Request notification permission on Android 13+
-        try {
-            if (android.os.Build.VERSION.SDK_INT >= 33) {
-                if (
-                    androidx.core.content.ContextCompat.checkSelfPermission(
-                        this,
-                        android.Manifest.permission.POST_NOTIFICATIONS
-                    ) !=
-                    android.content.pm.PackageManager.PERMISSION_GRANTED
-                ) {
-                    androidx.core.app.ActivityCompat.requestPermissions(
-                        this,
-                        new String[] {
-                            android.Manifest.permission.POST_NOTIFICATIONS,
-                        },
-                        1010
-                    );
-                }
-            }
-        } catch (Exception ignored) {}
 
         // Enter immersive fullscreen (hide status and navigation bars)
         try {

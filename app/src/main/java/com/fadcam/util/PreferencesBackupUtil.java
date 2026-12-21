@@ -57,7 +57,12 @@ public final class PreferencesBackupUtil {
         EXCLUDED_KEYS = java.util.Collections.unmodifiableSet(set);
     }
 
+    private static Object backupValue(Object entry) {
+        return entry instanceof JSONObject ? ((JSONObject) entry).opt("v") : entry;
+    }
+
     private static boolean isTransientKey(String key){
+        if (Constants.PREF_APP_THEME.equals(key) || "clock_card_color".equals(key)) return true;
         return EXCLUDED_KEYS.contains(key);
     }
 
@@ -164,6 +169,12 @@ public final class PreferencesBackupUtil {
             if(!root.has(existingKey) && !isTransientKey(existingKey)) {
                 editor.remove(existingKey);
             }
+        }
+
+        if (root.has("clock_card_color") && !root.has("custom_clock_card_color")) {
+            String color = com.fadcam.SharedPreferencesManager.customClockColor(
+                    backupValue(root.opt(Constants.PREF_APP_THEME)), backupValue(root.opt("clock_card_color")));
+            if (color != null) editor.putString("custom_clock_card_color", color);
         }
 
         java.util.Iterator<String> it = root.keys();

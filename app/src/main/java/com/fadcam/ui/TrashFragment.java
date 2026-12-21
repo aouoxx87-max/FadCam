@@ -537,17 +537,17 @@ public class TrashFragment extends BaseFragment implements TrashAdapter.OnTrashI
 
     private void styleFilterChip(@Nullable Chip chip) {
         if (chip == null || getContext() == null) return;
-        int checkedBg = resolveThemeColor(R.attr.colorButton);
-        int uncheckedBg = androidx.core.graphics.ColorUtils.setAlphaComponent(checkedBg, 77);
-        int checkedText = isDarkColor(checkedBg) ? Color.WHITE : Color.BLACK;
-        int uncheckedText = Color.WHITE;
+        int checkedBg = requireContext().getColor(R.color.light_selected);
+        int uncheckedBg = requireContext().getColor(R.color.light_surface);
+        int checkedText = requireContext().getColor(R.color.light_selected_text);
+        int uncheckedText = requireContext().getColor(R.color.light_muted);
         int[][] states = new int[][]{
                 new int[]{android.R.attr.state_checked},
                 new int[]{}
         };
         chip.setChipBackgroundColor(new ColorStateList(states, new int[]{checkedBg, uncheckedBg}));
         chip.setTextColor(new ColorStateList(states, new int[]{checkedText, uncheckedText}));
-        chip.setChipIconTint(new ColorStateList(states, new int[]{checkedText, uncheckedText}));
+        chip.setChipIconTint(new ColorStateList(states, new int[]{requireContext().getColor(R.color.light_icon), uncheckedText}));
         chip.setChipStrokeWidth(0f);
         chip.setEnsureMinTouchTargetSize(false);
     }
@@ -1337,20 +1337,7 @@ public class TrashFragment extends BaseFragment implements TrashAdapter.OnTrashI
 
     // Add a helper method for themedDialogBuilder similar to other fragments
     private MaterialAlertDialogBuilder themedDialogBuilder(Context context) {
-        int dialogTheme = R.style.ThemeOverlay_FadCam_Dialog;
-
-        // Check the current theme
-        String currentTheme = sharedPreferencesManager.sharedPreferences.getString(com.fadcam.Constants.PREF_APP_THEME,
-                com.fadcam.Constants.DEFAULT_APP_THEME);
-        if ("Snow Veil".equals(currentTheme)) {
-            dialogTheme = R.style.ThemeOverlay_FadCam_SnowVeil_Dialog;
-        } else if ("Crimson Bloom".equals(currentTheme)) {
-            dialogTheme = R.style.ThemeOverlay_FadCam_Red_Dialog;
-        } else if ("Faded Night".equals(currentTheme)) {
-            dialogTheme = R.style.ThemeOverlay_FadCam_Amoled_MaterialAlertDialog;
-        }
-
-        return new MaterialAlertDialogBuilder(context, dialogTheme);
+        return new MaterialAlertDialogBuilder(context, R.style.ThemeOverlay_FadCam_SnowVeil_Dialog);
     }
 
     /**

@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#000000">
+    android:background="@color/light_background">
 
     <com.fadcam.ui.widgets.TabHeaderLayout
         android:id="@+id/header_bar"
@@ -37,7 +37,7 @@
             android:contentDescription="@string/universal_close"
             android:padding="2dp"
             android:src="@drawable/ic_close"
-            app:tint="@android:color/white"
+            app:tint="@color/light_text"
             android:visibility="gone" />
 
         <LinearLayout
@@ -69,7 +69,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/forensic_intelligence_title"
-                android:textColor="@android:color/white"
+                android:textColor="@color/light_text"
                 android:textSize="20sp"
                 android:textStyle="bold" />
 
@@ -85,14 +85,14 @@
                     android:layout_width="12dp"
                     android:layout_height="12dp"
                     android:src="@drawable/ic_photo"
-                    app:tint="#CCFFFFFF" />
+                    app:tint="@color/light_text" />
 
                 <TextView
                     android:id="@+id/text_lab_stat_count"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="3dp"
-                    android:textColor="#CCFFFFFF"
+                    android:textColor="@color/light_text"
                     android:textSize="11sp"
                     android:textStyle="bold" />
 
@@ -101,14 +101,14 @@
                     android:layout_height="12dp"
                     android:layout_marginStart="10dp"
                     android:src="@drawable/database_24px"
-                    app:tint="#CCFFFFFF" />
+                    app:tint="@color/light_text" />
 
                 <TextView
                     android:id="@+id/text_lab_stat_size"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="3dp"
-                    android:textColor="#CCFFFFFF"
+                    android:textColor="@color/light_text"
                     android:textSize="11sp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -128,7 +128,7 @@
                 android:contentDescription="@string/records_options_title"
                 android:padding="2dp"
                 android:src="@drawable/ic_two_line_hamburger"
-                app:tint="@android:color/white" />
+                app:tint="@color/light_text" />
 
             <FrameLayout
                 android:id="@+id/button_lab_select_all_container"

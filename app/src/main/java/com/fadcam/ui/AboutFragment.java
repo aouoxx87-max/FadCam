@@ -674,23 +674,7 @@ public class AboutFragment extends BaseFragment {
     }
 
     private MaterialAlertDialogBuilder themedDialogBuilder(Context context) {
-        // Get current theme
-        SharedPreferencesManager spm = SharedPreferencesManager.getInstance(context);
-        String currentTheme = spm.sharedPreferences.getString(com.fadcam.Constants.PREF_APP_THEME, Constants.DEFAULT_APP_THEME);
-        
-        // Select the appropriate dialog theme based on current app theme
-        int dialogTheme;
-        if ("Crimson Bloom".equals(currentTheme)) {
-            dialogTheme = R.style.ThemeOverlay_FadCam_Red_Dialog;
-        } else if ("Faded Night".equals(currentTheme)) {
-            dialogTheme = R.style.ThemeOverlay_FadCam_Amoled_MaterialAlertDialog;
-        } else if ("Snow Veil".equals(currentTheme)) {
-            dialogTheme = R.style.ThemeOverlay_FadCam_SnowVeil_Dialog;
-        } else {
-            dialogTheme = R.style.ThemeOverlay_FadCam_Dialog;
-        }
-        
-        return new MaterialAlertDialogBuilder(context, dialogTheme);
+        return new MaterialAlertDialogBuilder(context, R.style.ThemeOverlay_FadCam_SnowVeil_Dialog);
     }
     
     // Helper method to make dialog buttons white or black based on theme

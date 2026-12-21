@@ -3,7 +3,7 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@android:color/black"
+    android:background="@color/light_background"
     android:scrollbars="none">
 
     <LinearLayout
@@ -20,7 +20,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/watch_settings_title"
-            android:textColor="#FFFFFF"
+            android:textColor="@color/light_text"
             android:textSize="11sp"
             android:textStyle="bold"
             android:letterSpacing="0.08"
@@ -42,7 +42,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:text="@string/watch_settings_video"
-                android:textColor="#FFFFFF"
+                android:textColor="@color/light_text"
                 android:textSize="11sp"
                 android:textStyle="bold" />
 
@@ -71,7 +71,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:text="@string/watch_settings_audio"
-                android:textColor="#FFFFFF"
+                android:textColor="@color/light_text"
                 android:textSize="11sp"
                 android:textStyle="bold" />
 
@@ -99,7 +99,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:text="@string/watch_settings_security"
-                android:textColor="#FFFFFF"
+                android:textColor="@color/light_text"
                 android:textSize="11sp"
                 android:textStyle="bold" />
 

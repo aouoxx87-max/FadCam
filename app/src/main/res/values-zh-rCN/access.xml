@@ -1,0 +1,20 @@
+<resources>
+    <string name="access_title">按需授权</string>
+    <string name="access_description">相机用于拍照和录像，麦克风用于收音。拒绝相机后无法拍摄，拒绝麦克风仍可无声录像。默认保存到应用目录，也可在设置中自选文件夹。</string>
+    <string name="access_no_camera">无法拍摄</string>
+    <string name="access_silent">无声录制</string>
+    <string name="access_private">可保存，无需授权</string>
+    <string name="access_unavailable">不可写</string>
+    <string name="access_camera">开始授权 · 相机</string>
+    <string name="access_audio">授权麦克风</string>
+    <string name="access_skip_camera">跳过相机</string>
+    <string name="access_skip_audio">跳过麦克风</string>
+    <string name="access_later">稍后</string>
+    <string name="access_continue">继续使用</string>
+    <string name="access_retry">重新选择</string>
+    <string name="access_settings">去应用设置</string>
+    <string name="access_pick">重新选择文件夹</string>
+    <string name="access_internal">使用应用目录</string>
+    <string name="access_appearance">语言、图标和标志</string>
+    <string name="access_recover">可在应用设置中重新授权。</string>
+</resources>

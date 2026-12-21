@@ -36,7 +36,7 @@ public class StorageSettingsFragment extends Fragment {
     private SharedPreferencesManager prefs;
     private TextView valueStorageMode;
 
-    private ActivityResultLauncher<Uri> openDocumentTreeLauncher;
+    private ActivityResultLauncher<Intent> openDocumentTreeLauncher;
 
     @Nullable
     @Override
@@ -49,30 +49,9 @@ public class StorageSettingsFragment extends Fragment {
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         prefs = SharedPreferencesManager.getInstance(requireContext());
-        openDocumentTreeLauncher = registerForActivityResult(new ActivityResultContracts.OpenDocumentTree(), uri -> {
-            if (uri != null) {
-                boolean success = false;
-                try {
-                    final int takeFlags = Intent.FLAG_GRANT_READ_URI_PERMISSION
-                            | Intent.FLAG_GRANT_WRITE_URI_PERMISSION;
-                    requireContext().getContentResolver().takePersistableUriPermission(uri, takeFlags);
-                    prefs.setCustomStorageUri(uri.toString());
-                    prefs.setStorageMode(SharedPreferencesManager.STORAGE_MODE_CUSTOM);
-                    success = true;
-                    sendStorageChangedBroadcast();
-                } catch (Exception e) {
-                    FLog.e(TAG, "Failed to persist custom storage URI", e);
-                    prefs.setStorageMode(SharedPreferencesManager.STORAGE_MODE_INTERNAL);
-                    prefs.setCustomStorageUri(null);
-                }
-                refreshValue();
-            } else {
-                // Revert if user cancelled selection when switching
-                if (!SharedPreferencesManager.STORAGE_MODE_CUSTOM.equals(prefs.getStorageMode())) {
-                    prefs.setStorageMode(SharedPreferencesManager.STORAGE_MODE_INTERNAL);
-                }
-                refreshValue();
-            }
+        openDocumentTreeLauncher = registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
+            if (CaptureAccess.chooseDirectory(requireContext(), result)) sendStorageChangedBroadcast();
+            refreshValue();
         });
     }
 
@@ -168,7 +147,7 @@ public class StorageSettingsFragment extends Fragment {
 
     private void launchDirectoryPicker() {
         try {
-            openDocumentTreeLauncher.launch(null);
+            openDocumentTreeLauncher.launch(CaptureAccess.picker());
         } catch (Exception e) {
             FLog.e(TAG, "Error launching directory picker", e);
         }

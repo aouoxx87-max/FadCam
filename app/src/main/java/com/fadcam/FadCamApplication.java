@@ -12,6 +12,7 @@ public class FadCamApplication extends Application implements DefaultLifecycleOb
     @Override
     public void onCreate() {
         super.onCreate();
+        applyLightMode();
         installCrashLogger();
         // Must run before Log.init(): the HTML log sink does not exist this early, which is
         // exactly why the previous exit reason used to be written into the void.
@@ -149,4 +150,14 @@ public class FadCamApplication extends Application implements DefaultLifecycleOb
         intent.setAction("ACTION_APP_FOREGROUND");
         startService(intent);
     }
-} 
+
+    private void applyLightMode() {
+        if (android.os.Build.VERSION.SDK_INT >= 31) {
+            getSystemService(android.app.UiModeManager.class)
+                    .setApplicationNightMode(android.app.UiModeManager.MODE_NIGHT_NO);
+        } else {
+            androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode(
+                    androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_NO);
+        }
+    }
+}

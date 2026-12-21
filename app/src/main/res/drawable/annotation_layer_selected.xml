@@ -2,7 +2,7 @@
 <!-- Selected layer background -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
-    <solid android:color="@color/annotation_button_bg" />
+    <solid android:color="@color/light_selected" />
     <corners android:radius="8dp" />
     <stroke
         android:width="2dp"

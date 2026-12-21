@@ -141,19 +141,19 @@ public class ModeSwitcherComponent {
             android.widget.TextView tvFadRec = (android.widget.TextView) segmentFadRec.getChildAt(0);
             android.widget.TextView tvFadMic = (android.widget.TextView) segmentFadMic.getChildAt(0);
             
-            int whiteColor = ContextCompat.getColor(context, android.R.color.white);
-            int grayColor = ContextCompat.getColor(context, R.color.amoled_text_secondary);
+            int selectedColor = ContextCompat.getColor(context, R.color.light_selected_text);
+            int grayColor = ContextCompat.getColor(context, R.color.light_muted);
             
             if (tvFadCam != null) {
-                tvFadCam.setTextColor(Constants.MODE_FADCAM.equals(currentMode) ? whiteColor : grayColor);
+                tvFadCam.setTextColor(Constants.MODE_FADCAM.equals(currentMode) ? selectedColor : grayColor);
                 tvFadCam.setTypeface(null, Constants.MODE_FADCAM.equals(currentMode) ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
             }
             if (tvFadRec != null) {
-                tvFadRec.setTextColor(Constants.MODE_FADREC.equals(currentMode) ? whiteColor : grayColor);
+                tvFadRec.setTextColor(Constants.MODE_FADREC.equals(currentMode) ? selectedColor : grayColor);
                 tvFadRec.setTypeface(null, Constants.MODE_FADREC.equals(currentMode) ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
             }
             if (tvFadMic != null) {
-                tvFadMic.setTextColor(Constants.MODE_FADMIC.equals(currentMode) ? whiteColor : grayColor);
+                tvFadMic.setTextColor(Constants.MODE_FADMIC.equals(currentMode) ? selectedColor : grayColor);
                 tvFadMic.setTypeface(null, Constants.MODE_FADMIC.equals(currentMode) ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
             }
 
@@ -412,7 +412,7 @@ public class ModeSwitcherComponent {
         if (tv == null) return;
         
         int currentColor = tv.getCurrentTextColor();
-        int targetColor = ContextCompat.getColor(context, active ? android.R.color.white : R.color.amoled_text_secondary);
+        int targetColor = ContextCompat.getColor(context, active ? R.color.light_selected_text : R.color.light_muted);
         tv.setTypeface(null, active ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
         
         // Only change color if it's actually different

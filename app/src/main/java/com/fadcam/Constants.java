@@ -100,16 +100,7 @@ public abstract class Constants {
     public static final int REMOTE_AUTH_MIN_PASSWORD_LENGTH = 4;
     public static final int REMOTE_AUTH_MAX_PASSWORD_LENGTH = 32;
     
-    /**
-     * Default theme used throughout the app.
-     * This constant should be used as the fallback value whenever getting the theme
-     * from SharedPreferences.
-     * Previously hardcoded as "Midnight Dusk", now changed to "Crimson Bloom".
-     * NOTE: Some files may still reference "Midnight Dusk" directly and should be
-     * updated to use this constant.
-     */
-    public static final String DEFAULT_APP_THEME = "Crimson Bloom"; // Default theme changed from Midnight Dusk to
-    // Crimson Bloom
+    public static final String DEFAULT_APP_THEME = "Snow Veil";
     public static final String PREF_IS_RECORDING_IN_PROGRESS =
         "is_recording_in_progress";
     // Camera runtime control preferences (persisted when user changes controls

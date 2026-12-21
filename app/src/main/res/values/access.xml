@@ -1,0 +1,20 @@
+<resources>
+    <string name="access_title">Choose your permissions</string>
+    <string name="access_description">Camera access enables photos and video. Microphone access adds sound. Skip either and change it later. Recordings go to the app folder unless you choose another folder in Settings.</string>
+    <string name="access_no_camera">No capture</string>
+    <string name="access_silent">Silent</string>
+    <string name="access_private">Ready · no access needed</string>
+    <string name="access_unavailable">Unavailable</string>
+    <string name="access_camera">Start · Camera</string>
+    <string name="access_audio">Allow microphone</string>
+    <string name="access_skip_camera">Skip camera</string>
+    <string name="access_skip_audio">Skip microphone</string>
+    <string name="access_later">Maybe later</string>
+    <string name="access_continue">Continue</string>
+    <string name="access_retry">Review permissions</string>
+    <string name="access_settings">Open app settings</string>
+    <string name="access_pick">Choose another folder</string>
+    <string name="access_internal">Use app folder</string>
+    <string name="access_appearance">Language, icon and logo</string>
+    <string name="access_recover">You can grant access in app settings.</string>
+</resources>

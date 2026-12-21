@@ -307,10 +307,8 @@ public class DualCameraRecordingService extends Service {
 
         // ── Permission check ──────────────────────────────────────────
         if (ActivityCompat.checkSelfPermission(this, Manifest.permission.CAMERA)
-                != PackageManager.PERMISSION_GRANTED
-                || ActivityCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO)
                 != PackageManager.PERMISSION_GRANTED) {
-            FLog.e(TAG, "Camera or audio permission not granted");
+            FLog.e(TAG, "Camera permission not granted");
             broadcastError("Permissions required for dual camera recording");
             stopSelf();
             return;
@@ -1817,8 +1815,10 @@ public class DualCameraRecordingService extends Service {
     private void startForegroundNotification() {
         createNotificationChannel();
         Notification notification = buildDualCameraNotification().build();
-        int fgType = ServiceInfo.FOREGROUND_SERVICE_TYPE_CAMERA
-                | ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE;
+        int fgType = ServiceInfo.FOREGROUND_SERVICE_TYPE_CAMERA;
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+            fgType |= ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE;
+        }
         // Optional location type — only when GPS is needed and granted.
         boolean needsLocation = prefs != null
                 && com.fadcam.services.LocationFeedGate.needsLocationData(prefs);

@@ -90,92 +90,18 @@ public class SharedPreferencesManager {
     private static final String PREF_KEY_SHOW_TRASH_IN_SETTINGS = "show_trash_in_settings";
     // -----
 
-    private static final String PREF_KEY_CLOCK_CARD_COLOR = "clock_card_color";
 
-    // This will be set dynamically based on theme
-    public static String DEFAULT_CLOCK_CARD_COLOR = "#673AB7"; // Initial value: Purple
 
-    /**
-     * Gets the currently set clock card color.
-     * For AMOLED theme, special handling ensures the clock card always uses Dark
-     * Grey.
-     */
+    public static final String DEFAULT_CLOCK_CARD_COLOR = "#FFFFFF";
+
     public String getClockCardColor() {
-        String currentTheme = sharedPreferences.getString(
-            com.fadcam.Constants.PREF_APP_THEME,
-            Constants.DEFAULT_APP_THEME
-        );
-
-        // Special case for AMOLED theme - always return Dark Grey
-        if (
-            currentTheme != null &&
-            (currentTheme.equalsIgnoreCase("AMOLED") ||
-                currentTheme.equalsIgnoreCase("Amoled") ||
-                currentTheme.equalsIgnoreCase("Faded Night"))
-        ) {
-            return "#424242"; // Dark Grey for AMOLED
-        } else if (currentTheme.equals("Crimson Bloom")) {
-            return "#F44336"; // Red for Red theme
-        } else if (currentTheme.equals("Premium Gold")) {
-            return "#FFD700"; // Gold for Premium Gold theme
-        } else if (currentTheme.equals("Silent Forest")) {
-            return "#26A69A"; // Green for Silent Forest theme
-        } else if (currentTheme.equals("Shadow Alloy")) {
-            return "#A5A9AB"; // Silver for Shadow Alloy theme
-        } else if (currentTheme.equals("Pookie Pink")) {
-            return "#F06292"; // Pink for Pookie Pink theme
-        } else if (currentTheme.equals("Snow Veil")) {
-            return "#E0E0E0"; // Light Grey for Snow Veil theme
-        }
-
-        // For other themes or default
-        return sharedPreferences.getString(
-            PREF_KEY_CLOCK_CARD_COLOR,
-            DEFAULT_CLOCK_CARD_COLOR
-        );
-    }
-
-    /**
-     * Updates the default clock card color based on the current theme.
-     * This should be called whenever the theme changes or on app startup.
-     */
-    public void updateDefaultClockColorForTheme() {
-        String currentTheme = sharedPreferences.getString(
-            com.fadcam.Constants.PREF_APP_THEME,
-            Constants.DEFAULT_APP_THEME
-        );
-
-        // Only update if the theme changes and the color wasn't manually set by the
-        // user
-        if (currentTheme != null) {
-            if (
-                currentTheme.equalsIgnoreCase("AMOLED") ||
-                currentTheme.equalsIgnoreCase("Amoled") ||
-                currentTheme.equalsIgnoreCase("Faded Night")
-            ) {
-                setClockCardColor("#424242"); // Dark Grey for AMOLED
-            } else if (currentTheme.equals("Crimson Bloom")) {
-                setClockCardColor("#F44336"); // Red for Red theme
-            } else if (currentTheme.equals("Premium Gold")) {
-                setClockCardColor("#FFD700"); // Gold for Gold theme
-            } else if (currentTheme.equals("Silent Forest")) {
-                setClockCardColor("#26A69A"); // Green for Silent Forest theme
-            } else if (currentTheme.equals("Shadow Alloy")) {
-                setClockCardColor("#A5A9AB"); // Silver for Shadow Alloy theme
-            } else if (currentTheme.equals("Pookie Pink")) {
-                setClockCardColor("#F06292"); // Pink for Pookie Pink theme
-            } else if (currentTheme.equals("Snow Veil")) {
-                setClockCardColor("#E0E0E0"); // Light Grey for Snow Veil theme
-            } else {
-                setClockCardColor(DEFAULT_CLOCK_CARD_COLOR); // Default purple for other themes
-            }
-        }
+        return sharedPreferences.getString("custom_clock_card_color", DEFAULT_CLOCK_CARD_COLOR);
     }
 
     public void setClockCardColor(String colorHex) {
         sharedPreferences
             .edit()
-            .putString(PREF_KEY_CLOCK_CARD_COLOR, colorHex)
+            .putString("custom_clock_card_color", colorHex)
             .apply();
     }
 
@@ -370,6 +296,41 @@ public class SharedPreferencesManager {
             Context.MODE_PRIVATE
         );
         this.context = context;
+        java.util.Map<String, ?> settings = sharedPreferences.getAll();
+        Object theme = settings.get(Constants.PREF_APP_THEME);
+        if (needsThemeMigration(theme) || settings.containsKey("clock_card_color")) {
+            SharedPreferences.Editor editor = sharedPreferences.edit()
+                    .putString(Constants.PREF_APP_THEME, Constants.DEFAULT_APP_THEME)
+                    .remove("clock_card_color");
+            if (!settings.containsKey("custom_clock_card_color")) {
+                String color = customClockColor(theme, settings.get("clock_card_color"));
+                if (color != null) editor.putString("custom_clock_card_color", color);
+            }
+            editor.apply();
+        }
+    }
+
+    // Older builds saved theme defaults in the same field as manual choices.
+    public static String customClockColor(Object theme, Object stored) {
+        if (!(stored instanceof String) || !((String) stored).matches("#[0-9A-Fa-f]{6}")) return null;
+        String generated;
+        switch (theme == null ? "Crimson Bloom" : theme.toString()) {
+            case "Amoled":
+            case "AMOLED":
+            case "Faded Night": generated = "#424242"; break;
+            case "Crimson Bloom": generated = "#F44336"; break;
+            case "Premium Gold": generated = "#FFD700"; break;
+            case "Silent Forest": generated = "#26A69A"; break;
+            case "Shadow Alloy": generated = "#A5A9AB"; break;
+            case "Pookie Pink": generated = "#F06292"; break;
+            case "Snow Veil": generated = "#E0E0E0"; break;
+            default: generated = "#673AB7";
+        }
+        return generated.equalsIgnoreCase((String) stored) ? null : (String) stored;
+    }
+
+    static boolean needsThemeMigration(Object stored) {
+        return !Constants.DEFAULT_APP_THEME.equals(stored);
     }
 
     public static SharedPreferencesManager getInstance(Context context) {
@@ -2094,6 +2055,19 @@ public class SharedPreferencesManager {
     // -----
 
     // Using the proper constant from Constants class
+    public void initializeOnboarding() {
+        if (sharedPreferences.contains(Constants.FIRST_INSTALL_CHECKED_KEY)
+                || sharedPreferences.contains(Constants.COMPLETED_ONBOARDING_KEY)) return;
+        try {
+            android.content.pm.PackageInfo info = context.getPackageManager().getPackageInfo(context.getPackageName(), 0);
+            boolean upgrade = info.lastUpdateTime > info.firstInstallTime;
+            sharedPreferences.edit().putBoolean(Constants.FIRST_INSTALL_CHECKED_KEY, true)
+                    .putBoolean(Constants.COMPLETED_ONBOARDING_KEY, upgrade).apply();
+        } catch (android.content.pm.PackageManager.NameNotFoundException e) {
+            FLog.w(TAG, "Cannot determine installation history", e);
+        }
+    }
+
     public boolean isShowOnboarding() {
         // Return true if onboarding hasn't been completed
         boolean completed = safeGetBoolean(

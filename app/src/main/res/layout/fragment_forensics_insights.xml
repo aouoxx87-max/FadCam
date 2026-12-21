@@ -28,7 +28,7 @@
             android:contentDescription="@string/back"
             android:padding="2dp"
             android:src="@drawable/ic_close"
-            app:tint="@android:color/white" />
+            app:tint="@color/light_text" />
 
         <TextView
             android:layout_width="wrap_content"
@@ -37,7 +37,7 @@
             android:letterSpacing="0.08"
             android:text="@string/forensics_insights_title"
             android:textAllCaps="true"
-            android:textColor="@android:color/white"
+            android:textColor="@color/light_text"
             android:textSize="18sp"
             android:textStyle="bold" />
     </LinearLayout>
@@ -72,7 +72,7 @@
             android:layout_height="wrap_content"
             android:fontFamily="@font/materialicons"
             android:text="shield"
-            android:textColor="#80FFFFFF"
+            android:textColor="@color/light_text"
             android:textSize="48sp" />
 
         <TextView
@@ -81,7 +81,7 @@
             android:layout_marginTop="12dp"
             android:gravity="center"
             android:text="@string/intel_no_data"
-            android:textColor="@android:color/darker_gray"
+            android:textColor="@color/light_muted"
             android:textSize="14sp" />
     </LinearLayout>
 
@@ -112,7 +112,7 @@
                 android:layout_height="wrap_content"
                 android:letterSpacing="0.12"
                 android:textAllCaps="true"
-                android:textColor="@android:color/darker_gray"
+                android:textColor="@color/light_muted"
                 android:textSize="11sp" />
 
             <!-- Time range selector — chip dock -->
@@ -203,7 +203,7 @@
                     android:letterSpacing="0.15"
                     android:text="@string/intel_total_detections"
                     android:textAllCaps="true"
-                    android:textColor="@android:color/darker_gray"
+                    android:textColor="@color/light_muted"
                     android:textSize="11sp" />
 
                 <TextView
@@ -245,7 +245,7 @@
                     android:paddingTop="8dp"
                     android:paddingEnd="14dp"
                     android:paddingBottom="8dp"
-                    android:textColor="@android:color/white"
+                    android:textColor="@color/light_text"
                     android:textSize="13sp"
                     android:textStyle="bold" />
 
@@ -268,7 +268,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:textColor="@android:color/darker_gray"
+                        android:textColor="@color/light_muted"
                         android:textSize="11sp" />
                 </LinearLayout>
             </LinearLayout>
@@ -314,7 +314,7 @@
                             android:layout_height="wrap_content"
                             android:fontFamily="@font/materialicons"
                             android:text="person"
-                            android:textColor="@android:color/darker_gray"
+                            android:textColor="@color/light_muted"
                             android:textSize="24sp" />
 
                         <TextView
@@ -333,7 +333,7 @@
                             android:letterSpacing="0.1"
                             android:text="@string/intel_personnel"
                             android:textAllCaps="true"
-                            android:textColor="@android:color/darker_gray"
+                            android:textColor="@color/light_muted"
                             android:textSize="9sp" />
                     </LinearLayout>
 
@@ -352,7 +352,7 @@
                             android:layout_height="wrap_content"
                             android:fontFamily="@font/materialicons"
                             android:text="directions_car"
-                            android:textColor="@android:color/darker_gray"
+                            android:textColor="@color/light_muted"
                             android:textSize="24sp" />
 
                         <TextView
@@ -371,7 +371,7 @@
                             android:letterSpacing="0.1"
                             android:text="@string/intel_vehicles"
                             android:textAllCaps="true"
-                            android:textColor="@android:color/darker_gray"
+                            android:textColor="@color/light_muted"
                             android:textSize="9sp" />
                     </LinearLayout>
                 </LinearLayout>
@@ -397,7 +397,7 @@
                             android:layout_height="wrap_content"
                             android:fontFamily="@font/materialicons"
                             android:text="pets"
-                            android:textColor="@android:color/darker_gray"
+                            android:textColor="@color/light_muted"
                             android:textSize="24sp" />
 
                         <TextView
@@ -416,7 +416,7 @@
                             android:letterSpacing="0.1"
                             android:text="@string/intel_animals"
                             android:textAllCaps="true"
-                            android:textColor="@android:color/darker_gray"
+                            android:textColor="@color/light_muted"
                             android:textSize="9sp" />
                     </LinearLayout>
 
@@ -435,7 +435,7 @@
                             android:layout_height="wrap_content"
                             android:fontFamily="@font/materialicons"
                             android:text="category"
-                            android:textColor="@android:color/darker_gray"
+                            android:textColor="@color/light_muted"
                             android:textSize="24sp" />
 
                         <TextView
@@ -454,7 +454,7 @@
                             android:letterSpacing="0.1"
                             android:text="@string/intel_objects"
                             android:textAllCaps="true"
-                            android:textColor="@android:color/darker_gray"
+                            android:textColor="@color/light_muted"
                             android:textSize="9sp" />
                     </LinearLayout>
                 </LinearLayout>
@@ -485,7 +485,7 @@
                     android:id="@+id/text_peak_info"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:textColor="@android:color/darker_gray"
+                    android:textColor="@color/light_muted"
                     android:textSize="11sp"
                     android:textStyle="italic" />
 
@@ -596,7 +596,7 @@
                     android:paddingStart="4dp"
                     android:paddingBottom="6dp"
                     android:text="@string/intel_zone_desc_v2"
-                    android:textColor="@android:color/darker_gray"
+                    android:textColor="@color/light_muted"
                     android:textSize="10sp" />
 
                 <!-- Row 1: NW  N  NE -->
@@ -624,7 +624,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_gravity="center"
-                            android:textColor="@android:color/white"
+                            android:textColor="@color/light_text"
                             android:textSize="15sp"
                             android:textStyle="bold" />
                     </FrameLayout>
@@ -648,7 +648,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_gravity="center"
-                            android:textColor="@android:color/white"
+                            android:textColor="@color/light_text"
                             android:textSize="15sp"
                             android:textStyle="bold" />
                     </FrameLayout>
@@ -672,7 +672,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_gravity="center"
-                            android:textColor="@android:color/white"
+                            android:textColor="@color/light_text"
                             android:textSize="15sp"
                             android:textStyle="bold" />
                     </FrameLayout>
@@ -703,7 +703,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_gravity="center"
-                            android:textColor="@android:color/white"
+                            android:textColor="@color/light_text"
                             android:textSize="15sp"
                             android:textStyle="bold" />
                     </FrameLayout>
@@ -727,7 +727,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_gravity="center"
-                            android:textColor="@android:color/white"
+                            android:textColor="@color/light_text"
                             android:textSize="15sp"
                             android:textStyle="bold" />
                     </FrameLayout>
@@ -751,7 +751,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_gravity="center"
-                            android:textColor="@android:color/white"
+                            android:textColor="@color/light_text"
                             android:textSize="15sp"
                             android:textStyle="bold" />
                     </FrameLayout>
@@ -782,7 +782,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_gravity="center"
-                            android:textColor="@android:color/white"
+                            android:textColor="@color/light_text"
                             android:textSize="15sp"
                             android:textStyle="bold" />
                     </FrameLayout>
@@ -806,7 +806,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_gravity="center"
-                            android:textColor="@android:color/white"
+                            android:textColor="@color/light_text"
                             android:textSize="15sp"
                             android:textStyle="bold" />
                     </FrameLayout>
@@ -830,7 +830,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_gravity="center"
-                            android:textColor="@android:color/white"
+                            android:textColor="@color/light_text"
                             android:textSize="15sp"
                             android:textStyle="bold" />
                     </FrameLayout>

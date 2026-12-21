@@ -53,7 +53,6 @@ public class WebViewActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        applySelectedTheme();
         super.onCreate(savedInstanceState);
 
         Window window = getWindow();
@@ -72,11 +71,10 @@ public class WebViewActivity extends AppCompatActivity {
         window.setStatusBarColor(Color.TRANSPARENT);
         window.setNavigationBarColor(Color.TRANSPARENT);
 
-        boolean lightTheme = "Snow Veil".equals(selectedThemeName());
         WindowInsetsControllerCompat controller =
                 WindowCompat.getInsetsController(window, window.getDecorView());
-        controller.setAppearanceLightStatusBars(lightTheme);
-        controller.setAppearanceLightNavigationBars(lightTheme);
+        controller.setAppearanceLightStatusBars(true);
+        controller.setAppearanceLightNavigationBars(true);
         controller.setSystemBarsBehavior(
                 WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
 
@@ -212,45 +210,6 @@ public class WebViewActivity extends AppCompatActivity {
             startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(current)));
         } catch (ActivityNotFoundException e) {
             Toast.makeText(this, R.string.webview_no_browser, Toast.LENGTH_SHORT).show();
-        }
-    }
-
-    private String selectedThemeName() {
-        String name = SharedPreferencesManager.getInstance(this).sharedPreferences
-                .getString(Constants.PREF_APP_THEME, Constants.DEFAULT_APP_THEME);
-        return name == null ? Constants.DEFAULT_APP_THEME : name;
-    }
-
-    /** Applies the theme the user picked in Appearance, so the page does not fall back to Material defaults. */
-    private void applySelectedTheme() {
-        switch (selectedThemeName()) {
-            case "Faded Night":
-            case "AMOLED":
-            case "Amoled":
-            case "amoled":
-                setTheme(R.style.Theme_FadCam_Amoled);
-                break;
-            case "Premium Gold":
-                setTheme(R.style.Theme_FadCam_Gold);
-                break;
-            case "Silent Forest":
-                setTheme(R.style.Theme_FadCam_SilentForest);
-                break;
-            case "Shadow Alloy":
-                setTheme(R.style.Theme_FadCam_ShadowAlloy);
-                break;
-            case "Pookie Pink":
-                setTheme(R.style.Theme_FadCam_PookiePink);
-                break;
-            case "Snow Veil":
-                setTheme(R.style.Theme_FadCam_SnowVeil);
-                break;
-            case "Midnight Dusk":
-                setTheme(R.style.Theme_FadCam_MidnightDusk);
-                break;
-            default:
-                setTheme(R.style.Theme_FadCam_Red);
-                break;
         }
     }
 

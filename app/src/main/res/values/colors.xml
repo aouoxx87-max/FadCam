@@ -7,9 +7,9 @@
     <color name="base_theme_slider_inactive">#3A2A4A</color> <!-- Very dark purple-tinted gray for midnight dusk theme -->
     <color name="redPastel">#E43C3C</color>
     <color name="greenPastel">#77DD77</color>
-    <color name="colorPrimary">#cfbafd</color>
+    <color name="colorPrimary">@color/light_selected_text</color>
     <color name="material_on_surface_stroke">#cfbafd</color>
-    <color name="material_on_surface_emphasis_medium">@color/white</color>
+    <color name="material_on_surface_emphasis_medium">@color/light_text</color>
     <color name="torch_off">#757575</color>
     <color name="torch_on">#FFB300</color>
     <color name="button_start">#4CAF50</color>
@@ -25,8 +25,8 @@
     <!-- Added for Trash Item Remaining Time Display -->
     <color name="colorWarning">#FFA726</color> <!-- Orange A400 -->
     <color name="orange_accent">#FFA726</color>
-    <color name="gray_text_light">#BDBDBD</color> <!-- Grey 400 -->
-    <color name="gray_text_very_light">#E0E0E0</color> <!-- Grey 300 -->
+    <color name="gray_text_light">@color/light_muted</color> <!-- Grey 400 -->
+    <color name="gray_text_very_light">@color/light_muted</color> <!-- Grey 300 -->
 
     <color name="gold">#FFD700</color>
 
@@ -43,10 +43,10 @@
     <color name="dark_red_card">#3B1818</color> <!-- Very dark, muted red for storage card -->
     <color name="dark_purple_bar">#231942</color> <!-- Very dark purple for dark mode top bar and navbar -->
 
-    <color name="gray_button_filled">#232323</color> <!-- Much darker gray for filled button in all themes -->
+    <color name="gray_button_filled">@color/light_surface</color> <!-- Much darker gray for filled button in all themes -->
     
     <!-- Darker color for storage card across all themes -->
-    <color name="dark_card_background">#171717</color>
+    <color name="dark_card_background">@color/light_surface</color>
     
     <!-- Extra dark color for storage card in Crimson theme -->
     
@@ -58,33 +58,33 @@
     <color name="picker_slider_inactive">#3A2A4A</color> <!-- Very dark purple-tinted inactive -->
     <color name="crimson_dark_card_background">#1E0E0E</color>
 
-    <color name="midnight_dusk_bg">#111113</color>
+    <color name="midnight_dusk_bg">@color/light_background</color>
     <!-- Translucent variant of danger red used for destructive cards/backgrounds -->
     <color name="danger_red_translucent">#33D32F2F</color>
     <!-- Slightly stronger translucent color used for the ripple pressed state on destructive rows -->
     <color name="danger_red_ripple">#55D32F2F</color>
     
     <!-- Segmented Control Colors -->
-    <color name="segmented_control_background">#2A2A2A</color>
+    <color name="segmented_control_background">@color/light_background</color>
     <color name="segmented_control_border">#404040</color>
     <color name="segment_active_color">@color/redPastel</color>
 
     <!-- Home rail neutral surfaces -->
     <color name="home_rail_bg_start">#1B1C21</color>
     <color name="home_rail_bg_end">#15161A</color>
-    <color name="home_rail_card_surface">#23252C</color>
+    <color name="home_rail_card_surface">@color/light_surface</color>
     <color name="home_rail_card_border">#343841</color>
-    <color name="home_rail_segmented_surface">#262830</color>
+    <color name="home_rail_segmented_surface">@color/light_background</color>
     <color name="home_rail_segmented_border">#3A3E48</color>
     
     <!-- Annotation Menu Colors (Dynamic) -->
     <color name="annotation_heading_accent">#4CAF50</color> <!-- Green accent for headings -->
-    <color name="annotation_menu_background">#2A2A2A</color> <!-- Lighter for better contrast with dark cards -->
-    <color name="annotation_border_subtle">#404040</color> <!-- Subtle border for cards/sections -->
-    <color name="annotation_border_divider">#505050</color> <!-- Lighter divider for better visibility -->
-    <color name="annotation_border_dark">#1E1E22</color> <!-- Subtle dark border that matches overlay theme -->
-    <color name="annotation_active_border">#4CAF50</color> <!-- Green border for active state -->
-    <color name="annotation_button_bg">#2A2A2A</color> <!-- Consistent background for all tool buttons -->
+    <color name="annotation_menu_background">@color/light_surface</color> <!-- Lighter for better contrast with dark cards -->
+    <color name="annotation_border_subtle">@color/light_outline</color> <!-- Subtle border for cards/sections -->
+    <color name="annotation_border_divider">@color/light_outline</color> <!-- Lighter divider for better visibility -->
+    <color name="annotation_border_dark">@color/light_outline</color> <!-- Subtle dark border that matches overlay theme -->
+    <color name="annotation_active_border">@color/light_icon</color> <!-- Green border for active state -->
+    <color name="annotation_button_bg">@color/light_surface</color> <!-- Consistent background for all tool buttons -->
     <color name="picker_divider_color">#40FFFFFF</color> <!-- Material wheel divider -->
-    <color name="picker_selected_text_color">#FFFFFF</color> <!-- Material wheel selected text -->
+    <color name="picker_selected_text_color">@color/light_selected_text</color> <!-- Material wheel selected text -->
 </resources>

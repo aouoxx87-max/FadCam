@@ -414,8 +414,7 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
             // maximum contrast
             if (holder.itemView instanceof CardView) {
                 CardView cardView = (CardView) holder.itemView;
-                // Force pure white background for all cards in Snow Veil theme
-                cardView.setCardBackgroundColor(Color.WHITE);
+                cardView.setCardBackgroundColor(context.getColor(isCurrentlySelected ? R.color.light_selected : R.color.light_surface));
                 if (holder.itemView instanceof MaterialCardView) {
                     MaterialCardView materialCardView = (MaterialCardView) holder.itemView;
                     materialCardView.setStrokeColor(resolveThemeColor(context, R.attr.homeRailCardBorder));
@@ -1011,10 +1010,10 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
             return;
         }
 
-        // Keep card colors stable in selection mode; selected state is shown by dim+center check only.
+
         if (holder.itemView instanceof CardView && context != null) {
             if (isSnowVeilTheme) {
-                ((CardView) holder.itemView).setCardBackgroundColor(Color.WHITE);
+                ((CardView) holder.itemView).setCardBackgroundColor(context.getColor(isCurrentlySelected ? R.color.light_selected : R.color.light_surface));
                 if (holder.textViewRecord != null) holder.textViewRecord.setTextColor(Color.BLACK);
             } else {
                 ((CardView) holder.itemView).setCardBackgroundColor(ContextCompat.getColor(context, R.color.gray));
@@ -1274,21 +1273,6 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
         // If no specific payload, do a full bind
         onBindViewHolder(holder, position);
 
-        // EMERGENCY FIX: Force apply Snow Veil card color after normal binding
-        if (isSnowVeilTheme && holder.itemView instanceof CardView) {
-            ((CardView) holder.itemView).setCardBackgroundColor(Color.WHITE);
-            FLog.d(TAG, "🔴 EMERGENCY: Forced WHITE card for Snow Veil at position " + position);
-
-            // Force black text on all text elements
-            if (holder.textViewRecord != null)
-                holder.textViewRecord.setTextColor(Color.BLACK);
-            if (holder.textViewTimeAgo != null)
-                holder.textViewTimeAgo.setTextColor(Color.BLACK);
-            if (holder.textViewFileSize != null)
-                holder.textViewFileSize.setTextColor(Color.BLACK);
-            if (holder.textViewFileTime != null)
-                holder.textViewFileTime.setTextColor(Color.BLACK);
-        }
     }
 
     // --- Selection Handling ---
@@ -1604,20 +1588,7 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
     private PopupMenu setupPopupMenu(RecordViewHolder holder, VideoItem videoItem) {
         Context context = holder.itemView.getContext();
         boolean isImage = videoItem != null && videoItem.mediaType == VideoItem.MediaType.IMAGE;
-        int popupMenuStyle = 0;
-        // Dynamically select the correct style for the current theme
-        SharedPreferencesManager spm = SharedPreferencesManager.getInstance(context);
-        String currentTheme = spm.sharedPreferences.getString(Constants.PREF_APP_THEME, Constants.DEFAULT_APP_THEME);
-        if ("Crimson Bloom".equals(currentTheme)) {
-            popupMenuStyle = R.style.Widget_FadCam_Red_PopupMenu; // Use underscore, not dot
-        } else if ("Faded Night".equals(currentTheme)) {
-            // If you have a custom style for AMOLED, set it here
-            // popupMenuStyle = R.style.Widget_FadCam_Amoled_PopupMenu;
-            popupMenuStyle = 0; // fallback to default
-        }
-        PopupMenu popup = (popupMenuStyle != 0)
-                ? new PopupMenu(context, holder.menuButtonContainer, 0, 0, popupMenuStyle)
-                : new PopupMenu(context, holder.menuButtonContainer);
+        PopupMenu popup = new PopupMenu(context, holder.menuButtonContainer);
         popup.getMenuInflater().inflate(R.menu.video_item_menu, popup.getMenu());
         if (isImage) {
             popup.getMenu().removeItem(R.id.action_edit_faditorx);
@@ -1625,15 +1596,7 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
             popup.getMenu().removeItem(R.id.action_upload_drive);
         }
 
-        // Set text color for all menu items
-        int colorMenuText;
-        if ("Crimson Bloom".equals(currentTheme)) {
-            colorMenuText = ContextCompat.getColor(context, R.color.white);
-        } else if ("Faded Night".equals(currentTheme)) {
-            colorMenuText = ContextCompat.getColor(context, R.color.amoled_text_primary);
-        } else {
-            colorMenuText = resolveThemeColor(context, R.attr.colorHeading);
-        }
+        int colorMenuText = context.getColor(R.color.light_text);
         for (int i = 0; i < popup.getMenu().size(); i++) {
             MenuItem item = popup.getMenu().getItem(i);
             SpannableString spanString = new SpannableString(item.getTitle());
@@ -3698,16 +3661,7 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
 
     // For dialogs, use themed MaterialAlertDialogBuilder as in SettingsFragment
     private MaterialAlertDialogBuilder themedDialogBuilder(Context context) {
-        int dialogTheme = R.style.ThemeOverlay_FadCam_Dialog;
-        SharedPreferencesManager spm = SharedPreferencesManager.getInstance(context);
-        String currentTheme = spm.sharedPreferences.getString(Constants.PREF_APP_THEME, Constants.DEFAULT_APP_THEME);
-        if ("Crimson Bloom".equals(currentTheme))
-            dialogTheme = R.style.ThemeOverlay_FadCam_Red_Dialog;
-        else if ("Faded Night".equals(currentTheme))
-            dialogTheme = R.style.ThemeOverlay_FadCam_Amoled_MaterialAlertDialog;
-        else if ("Snow Veil".equals(currentTheme))
-            dialogTheme = R.style.ThemeOverlay_FadCam_SnowVeil_Dialog;
-        return new MaterialAlertDialogBuilder(context, dialogTheme);
+        return new MaterialAlertDialogBuilder(context, R.style.ThemeOverlay_FadCam_SnowVeil_Dialog);
     }
 
     /**

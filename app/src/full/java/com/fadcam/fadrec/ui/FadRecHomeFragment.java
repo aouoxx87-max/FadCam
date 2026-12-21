@@ -685,37 +685,6 @@ public class FadRecHomeFragment extends HomeFragment {
             .create();
         
         // Apply hardcoded colors for visibility
-        permissionDialog.setOnShowListener(dialog -> {
-            // Set background
-            permissionDialog.getWindow().getDecorView().setBackgroundColor(0xFF2A2A2A);
-            
-            // Set title color
-            int titleId = getResources().getIdentifier("alertTitle", "id", requireContext().getPackageName());
-            if (titleId > 0) {
-                android.widget.TextView titleView = permissionDialog.findViewById(titleId);
-                if (titleView != null) {
-                    titleView.setTextColor(0xFFFFFFFF);
-                }
-            }
-            
-            // Set message color
-            int messageId = android.R.id.message;
-            android.widget.TextView messageView = permissionDialog.findViewById(messageId);
-            if (messageView != null) {
-                messageView.setTextColor(0xFFE0E0E0);
-            }
-            
-            // Set button colors
-            android.widget.Button positiveButton = permissionDialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE);
-            android.widget.Button negativeButton = permissionDialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_NEGATIVE);
-            if (positiveButton != null) {
-                positiveButton.setTextColor(0xFF4CAF50);
-            }
-            if (negativeButton != null) {
-                negativeButton.setTextColor(0xFF4CAF50);
-            }
-        });
-        
         permissionDialog.show();
     }
     
@@ -1083,6 +1052,11 @@ public class FadRecHomeFragment extends HomeFragment {
      * Request MediaProjection permission and start screen recording.
      */
     private void requestScreenRecordingPermissionAndStart() {
+        if (!com.fadcam.ui.CaptureAccess.canSave(requireContext())) {
+            com.fadcam.ui.OverlayNavUtil.show(requireActivity(), new com.fadcam.ui.StorageSettingsFragment(),
+                    "StorageSettingsFragment");
+            return;
+        }
         FLog.d(TAG, "Requesting screen recording permission");
         
         if (!mediaProjectionHelper.isAvailable()) {
@@ -1573,29 +1547,24 @@ public class FadRecHomeFragment extends HomeFragment {
                 ? com.fadcam.R.drawable.control_button_bg_red
                 : com.fadcam.R.drawable.control_button_bg
         );
-        buttonFadRecMute.setIconTint(android.content.res.ColorStateList.valueOf(android.graphics.Color.WHITE));
+        int color = requireContext().getColor(isOff ? R.color.white : R.color.light_text);
+        buttonFadRecMute.setIconTint(android.content.res.ColorStateList.valueOf(color));
 
         // Tiny status label (bottom-right): OFF / MUTED / INT / MIC / USB / AUX / BT —
         // reflects the current selection, including the chosen external device.
         TextView muteLabel = getView() != null ? getView().findViewById(com.fadcam.R.id.fadrec_mute_status_label) : null;
         if (muteLabel != null) {
             String label;
-            int color;
             if (isOff) {
                 label = "OFF";
-                color = 0xFFFFFFFF;
             } else if (muted && isRecordingActive) {
                 label = "MUTED";
-                color = 0xFFFFFFFF;
             } else if (Constants.AUDIO_SOURCE_INTERNAL.equals(audioSource)) {
                 label = "INT";
-                color = 0xFFFFFFFF;
             } else if (micWithDevice) {
                 label = shortDeviceLabel(deviceType);
-                color = 0xFFFFFFFF;
             } else {
                 label = "MIC";
-                color = 0xFFFFFFFF;
             }
             muteLabel.setTextColor(color);
             if (!label.equals(muteLabel.getText().toString())) {

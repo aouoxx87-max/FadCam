@@ -24,7 +24,7 @@
                 android:layout_gravity="center_vertical|start"
                 android:padding="@dimen/home_land_gap_xs"
                 android:src="@drawable/ic_home_hamburger"
-                app:tint="@android:color/white"
+                app:tint="@color/light_text"
                 android:contentDescription="@string/home_menu"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:clickable="true"
@@ -656,7 +656,7 @@
                     android:clickable="true"
                     android:focusable="true"
                     android:visibility="gone"
-                    android:background="?attr/selectableItemBackgroundBorderless" android:clipChildren="false" android:clipToPadding="false">
+                    android:background="@drawable/settings_home_row_bg" android:clipChildren="false" android:clipToPadding="false">
 
                     <ImageView
                         android:layout_width="@dimen/home_land_touch_xl"
@@ -671,13 +671,13 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/quick_timer_label"
-                        android:textColor="@android:color/white"
+                        android:textColor="@color/light_text"
                         android:textSize="@dimen/home_land_text_label"
                         android:textStyle="bold"
                         android:maxLines="2"
                         android:gravity="center"
                         android:layout_marginTop="@dimen/home_land_gap_xs"
-                        android:shadowColor="#BB000000"
+                        android:shadowColor="#00000000"
                         android:shadowDx="1"
                         android:shadowDy="1"
                         android:shadowRadius="1"/>
@@ -689,7 +689,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Off"
-                        android:textColor="#FFD54F"
+                        android:textColor="@color/light_muted"
                         android:textSize="@dimen/home_land_text_tiny"
                         android:fontFamily="monospace"
                         android:textStyle="bold"
@@ -709,7 +709,7 @@
                     android:clickable="true"
                     android:focusable="true"
                     android:visibility="gone"
-                    android:background="?attr/selectableItemBackgroundBorderless" android:clipChildren="false" android:clipToPadding="false">
+                    android:background="@drawable/settings_home_row_bg" android:clipChildren="false" android:clipToPadding="false">
 
                     <ImageView
                         android:id="@+id/ivQuickMuteIcon"
@@ -726,13 +726,13 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/quick_mute_label"
-                        android:textColor="@android:color/white"
+                        android:textColor="@color/light_text"
                         android:textSize="@dimen/home_land_text_label"
                         android:textStyle="bold"
                         android:maxLines="2"
                         android:gravity="center"
                         android:layout_marginTop="@dimen/home_land_gap_xs"
-                        android:shadowColor="#BB000000"
+                        android:shadowColor="#00000000"
                         android:shadowDx="1"
                         android:shadowDy="1"
                         android:shadowRadius="1"/>
@@ -748,7 +748,7 @@
                     android:clickable="true"
                     android:focusable="true"
                     android:visibility="gone"
-                    android:background="?attr/selectableItemBackgroundBorderless" android:clipChildren="false" android:clipToPadding="false">
+                    android:background="@drawable/settings_home_row_bg" android:clipChildren="false" android:clipToPadding="false">
 
                     <ImageView
                         android:layout_width="@dimen/home_land_touch_xl"
@@ -763,13 +763,13 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Full"
-                        android:textColor="@android:color/white"
+                        android:textColor="@color/light_text"
                         android:textSize="@dimen/home_land_text_label"
                         android:textStyle="bold"
                         android:maxLines="2"
                         android:gravity="center"
                         android:layout_marginTop="@dimen/home_land_gap_xs"
-                        android:shadowColor="#BB000000"
+                        android:shadowColor="#00000000"
                         android:shadowDx="1"
                         android:shadowDy="1"
                         android:shadowRadius="1"/>
@@ -785,7 +785,7 @@
                     android:clickable="true"
                     android:focusable="true"
                     android:visibility="gone"
-                    android:background="?attr/selectableItemBackgroundBorderless" android:clipChildren="false" android:clipToPadding="false">
+                    android:background="@drawable/settings_home_row_bg" android:clipChildren="false" android:clipToPadding="false">
 
                     <ImageView
                         android:layout_width="@dimen/home_land_touch_xl"
@@ -800,13 +800,13 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="FadShot"
-                        android:textColor="@android:color/white"
+                        android:textColor="@color/light_text"
                         android:textSize="@dimen/home_land_text_label"
                         android:textStyle="bold"
                         android:maxLines="2"
                         android:gravity="center"
                         android:layout_marginTop="@dimen/home_land_gap_xs"
-                        android:shadowColor="#BB000000"
+                        android:shadowColor="#00000000"
                         android:shadowDx="1"
                         android:shadowDy="1"
                         android:shadowRadius="1"/>
@@ -954,12 +954,12 @@
             app:scb_centerIconId="@+id/fadrec_mute_icon"
             app:scb_centerIconSize="@dimen/home_land_text_icon"
             app:scb_centerIconText="mic"
-            app:scb_iconTint="@android:color/white"
+            app:scb_iconTint="@color/light_text"
             app:scb_statusId="@+id/fadrec_mute_status_label"
             app:scb_statusMarginBottom="@dimen/home_land_gap_l"
             app:scb_statusMarginEnd="@dimen/home_land_gap_w"
             app:scb_statusText="OFF"
-            app:scb_statusTextColor="@android:color/white"
+            app:scb_statusTextColor="@color/light_text"
             app:scb_statusTextSize="@dimen/home_land_text_micro" />
 
 

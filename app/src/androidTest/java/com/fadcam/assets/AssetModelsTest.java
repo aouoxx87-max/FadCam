@@ -58,7 +58,7 @@ public class AssetModelsTest {
         for (AssetManifest.Entry e : needed) {
             File partial = reg.store().partialFileFor(e);
             new AssetDownloader(new okhttp3.OkHttpClient()).download(
-                    reg.manifest().baseUrl() + e.file, partial, (done, total) -> { });
+                    reg.manifest().baseUrl() + e.file, partial, (done, total, percent) -> { });
             pending.add(partial);
         }
         AssetInstaller.installAll(Asset.MODELS, reg.store(), needed, pending);

@@ -8,7 +8,7 @@
     android:id="@+id/tab_lock_screen_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#000000"
+    android:background="@color/light_background"
     android:clickable="true"
     android:focusable="true">
 

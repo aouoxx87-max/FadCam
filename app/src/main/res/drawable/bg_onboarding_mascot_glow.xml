@@ -18,7 +18,7 @@
             <gradient
                 android:centerX="0.5"
                 android:centerY="0.5"
-                android:endColor="#00000000"
+                android:endColor="#00F7F9FC"
                 android:centerColor="@color/onboarding_mascot_glow_mid"
                 android:gradientRadius="63dp"
                 android:startColor="@color/onboarding_mascot_glow_core"

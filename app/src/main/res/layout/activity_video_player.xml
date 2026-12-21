@@ -31,11 +31,11 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:src="@drawable/ic_close"
-            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:background="@drawable/fullscreen_dock_bg"
             android:padding="16dp"
             android:layout_margin="16dp"
             android:contentDescription="@string/desc_close"
-            app:tint="@android:color/white" />
+            app:tint="@color/light_text" />
 
         <!-- Info and zoom stack vertically: both were top|end, so the zoom-out button
              landed on top of Info once pinch-zoom showed it. -->
@@ -52,10 +52,10 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:src="@drawable/ic_info"
-                android:background="?android:attr/selectableItemBackgroundBorderless"
+                android:background="@drawable/fullscreen_dock_bg"
                 android:padding="16dp"
                 android:contentDescription="@string/video_menu_info"
-                app:tint="@android:color/white" />
+                app:tint="@color/light_text" />
 
             <!-- Reset zoom button (appears when video is zoomed) -->
             <ImageButton
@@ -64,11 +64,11 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
                 android:src="@drawable/ic_zoom_out_map"
-                android:background="?android:attr/selectableItemBackgroundBorderless"
+                android:background="@drawable/fullscreen_dock_bg"
                 android:padding="12dp"
                 android:visibility="gone"
                 android:contentDescription="@string/desc_reset_zoom"
-                app:tint="@android:color/white" />
+                app:tint="@color/light_text" />
         </LinearLayout>
     </FrameLayout>
 

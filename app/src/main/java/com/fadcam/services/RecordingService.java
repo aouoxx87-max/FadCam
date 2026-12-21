@@ -1587,27 +1587,12 @@ public class RecordingService extends Service {
     }
 
     /** Safety net after a clean stop: converts the file if finalization silently skipped it. */
-    private void finalizeJustStoppedRecording() {
+    private void finalizeJustStoppedRecording(@Nullable String uriString) {
+        if (uriString == null) return;
         try {
-            String uriString = currentSegmentPath != null
-                    ? android.net.Uri.fromFile(new java.io.File(currentSegmentPath)).toString()
-                    : currentSegmentUriString;
-            if (uriString == null) return;
             int result = finalizeFileChannelFor(uriString);
             if (result >= 0) {
-                // Room forbids DB access on the main thread — dispatch the
-                // markFinalized write to the background handler.
-                final String finalUri = uriString;
-                if (backgroundHandler != null) {
-                    backgroundHandler.post(() -> {
-                        try {
-                            com.fadcam.data.VideoIndexRepository.getInstance(
-                                    RecordingService.this).markFinalized(finalUri, 1);
-                        } catch (Exception e) {
-                            FLog.w(TAG, "Safety-net markFinalized failed", e);
-                        }
-                    });
-                }
+                com.fadcam.data.VideoIndexRepository.getInstance(this).markFinalized(uriString, 1);
             }
             if (result == 1) {
                 FLog.i(TAG, "Safety-net finalization converted "
@@ -2394,9 +2379,6 @@ public class RecordingService extends Service {
     @Override
     public void onDestroy() {
         FLog.d(TAG, "onDestroy: Service being destroyed...");
-        // Safety net: drop any in-flight finalization guard (the process is
-        // going away; a stale entry would block future repairs of this file).
-        IN_FLIGHT_FINALIZATIONS.clear();
         if (motionRuntime != null) {
             motionRuntime.release();
             motionRuntime = null;
@@ -2516,11 +2498,6 @@ public class RecordingService extends Service {
         if (durationLimitController != null && durationLimitController.stopSession()) {
             FLog.d(TAG, "Cancelled maximum recording duration for current session");
         }
-        // The session file is about to be finalized asynchronously on the stop
-        // thread — guard it from the self-healing scan until finalization is
-        // done (see IN_FLIGHT_FINALIZATIONS).
-        final String inFlightUri = getCurrentRecordingMediaUri();
-        addInFlightFinalization(inFlightUri);
         if (isStopping) {
             FLog.w(TAG, "stopRecording: Already in stopping process, ignoring duplicate call");
             return;
@@ -2576,7 +2553,10 @@ public class RecordingService extends Service {
             digitalForensicsEventRecorder.flush(timelineMs);
         }
 
-        // First update the state to prevent any new operations
+        // The stop thread can outlive the service. Keep its URI protected until the
+        // muxer and the index are both finished, even if another service starts.
+        final String inFlightUri = getCurrentRecordingMediaUri();
+        addInFlightFinalization(inFlightUri);
         recordingState = RecordingState.NONE;
         sharedPreferencesManager.setRecordingInProgress(false);
         com.fadcam.ActiveRecordingStats.clearActiveSegment();
@@ -2802,7 +2782,7 @@ public class RecordingService extends Service {
                     watermarkManager = null;
                 }
 
-                // Final cleanup on the main thread
+                finalizeJustStoppedRecording(inFlightUri);
                 mainHandler.post(() -> {
                     // Release wake lock if held
                     if (recordingWakeLock != null && recordingWakeLock.isHeld()) {
@@ -2870,11 +2850,9 @@ public class RecordingService extends Service {
                     }
 
                     FLog.d(TAG, "stopRecording sequence completed successfully");
-                    removeInFlightFinalization(inFlightUri);
-                    finalizeJustStoppedRecording();
-                });            } catch (Exception e) {
+                });
+            } catch (Exception e) {
                 FLog.e(TAG, "Error in stopRecording cleanup thread", e);
-                removeInFlightFinalization(inFlightUri);
                 mainHandler.post(() -> {
                     isStopping = false;
                     pendingStartRecording = false;
@@ -2891,6 +2869,8 @@ public class RecordingService extends Service {
                         FLog.e(TAG, "Error broadcasting recording complete on error", broadcastError);
                     }
                 });
+            } finally {
+                removeInFlightFinalization(inFlightUri);
             }
         }, "RecordingStopThread").start();
     }
@@ -5852,13 +5832,6 @@ public class RecordingService extends Service {
     }
 
     // Helper to handle storage setup errors consistently
-    private void handleStorageError(String message) {
-        FLog.e(TAG, message);
-        Toast.makeText(this, message + ", Using Internal.", Toast.LENGTH_LONG).show();
-        sharedPreferencesManager.setStorageMode(SharedPreferencesManager.STORAGE_MODE_INTERNAL);
-        sharedPreferencesManager.setCustomStorageUri(null);
-        // Note: Do not call stopSelf here, let setupMediaRecorder fail naturally
-    }
     // --- End Watermarking & Processing ---
 
     // --- Helper Methods ---
@@ -8185,9 +8158,7 @@ public class RecordingService extends Service {
 
         try {
             if (ActivityCompat.checkSelfPermission(this,
-                    Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED ||
-                    ActivityCompat.checkSelfPermission(this,
-                            Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+                    Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
                 FLog.e(TAG, "Permissions missing, cannot start recording.");
                 Toast.makeText(this, getString(R.string.toast_permissions_required), Toast.LENGTH_LONG).show();
                 recordingState = RecordingState.NONE;

@@ -418,13 +418,9 @@ public class RemoteFragment extends BaseFragment {
         }
     }
     
-    /** Apply black status/nav/bottom bar colors for Remote tab. */
     private void applyRemoteBarColors() {
         if (getActivity() instanceof MainActivity) {
-            MainActivity mainActivity = (MainActivity) getActivity();
-            mainActivity.setBottomNavColor(0xFF000000);
-            mainActivity.setStatusBarColor(0xFF000000);
-            mainActivity.setNavigationBarColor(0xFF000000);
+            ((MainActivity) getActivity()).refreshChromeForCurrentTab();
         }
     }
     

@@ -3,15 +3,15 @@
  */
 :root {
     /* Colors matching phone app */
-    --bg-primary: #0a0e11;
-    --bg-secondary: #111418;
-    --bg-tertiary: #161a1f;
-    --card-bg: #1a1e24;
-    --border-color: #2d3439;
+    --bg-primary: #F7F9FC;
+    --bg-secondary: #FFFFFF;
+    --bg-tertiary: #EFF6FF;
+    --card-bg: #FFFFFF;
+    --border-color: #CBD5E1;
     
-    --text-primary: #e6edf3;
-    --text-secondary: #8b949e;
-    --text-muted: #6e7681;
+    --text-primary: #1F2937;
+    --text-secondary: #475569;
+    --text-muted: #475569;
     
     --accent-red: #f85149;
     --accent-green: #3fb950;
@@ -215,7 +215,7 @@ body {
 }
 
 .top-bar svg {
-    stroke: #8b949e;
+    stroke: #475569;
 }
 
 /* Header Actions Container */
@@ -318,7 +318,7 @@ body {
     justify-content: center;
     padding: 4px 6px;
     border-radius: 4px;
-    color: #8b949e;
+    color: #475569;
     text-decoration: none;
     font-size: 0;
     font-weight: 600;
@@ -453,7 +453,7 @@ body {
 /* Cards */
 .card {
     background: #171717;
-    border: 1px solid #2d3439;
+    border: 1px solid #CBD5E1;
     border-radius: 12px;
     overflow: hidden;
     transition: border-color 200ms ease;
@@ -479,14 +479,14 @@ body {
 .card-arrow-sm {
     width: 14px;
     height: 14px;
-    stroke: #8b949e;
+    stroke: #475569;
     flex-shrink: 0;
     margin-left: auto;
     transition: stroke 200ms ease;
 }
 
 .card:hover .card-arrow-sm {
-    stroke: #8b949e;
+    stroke: #475569;
     opacity: 0.8;
 }
 
@@ -578,7 +578,7 @@ body {
 
 /* Server Room Card */
 .server-room-card {
-    background: linear-gradient(135deg, #1a1e24 0%, #151920 100%);
+    background: linear-gradient(135deg, #FFFFFF 0%, #151920 100%);
     background-image:
         linear-gradient(135deg, rgba(26, 30, 36, 0.9) 0%, rgba(21, 25, 32, 0.9) 100%),
         url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="20" cy="20" r="2" fill="%23444"/><circle cx="50" cy="20" r="2" fill="%23444"/><circle cx="80" cy="20" r="2" fill="%23444"/><circle cx="20" cy="50" r="2" fill="%23444"/><circle cx="50" cy="50" r="2" fill="%23444"/><circle cx="80" cy="50" r="2" fill="%23444"/><circle cx="20" cy="80" r="2" fill="%23444"/><circle cx="50" cy="80" r="2" fill="%23444"/><circle cx="80" cy="80" r="2" fill="%23444"/></svg>');
@@ -675,7 +675,7 @@ body {
     display: flex;
     flex-direction: column;
     background: #171717;
-    border: 1px solid #2d3439;
+    border: 1px solid #CBD5E1;
     border-radius: 8px;
     overflow: hidden;
     transition: background 200ms ease, border-color 200ms ease;
@@ -1331,7 +1331,7 @@ video {
 
 .modal-row-label {
     font-size: 13px;
-    color: #8b949e;
+    color: #475569;
     font-weight: 500;
     letter-spacing: 0.3px;
 }
@@ -1374,7 +1374,7 @@ video {
 
 .modal-info-text {
     font-size: 12px;
-    color: #8b949e;
+    color: #475569;
     line-height: 1.5;
     position: relative;
     z-index: 1;
@@ -1397,7 +1397,7 @@ video {
 
 .modal-option:hover {
     background: rgba(255, 255, 255, 0.03);
-    border-color: #2d3439;
+    border-color: #CBD5E1;
 }
 
 .modal-option.selected {
@@ -1663,7 +1663,7 @@ video {
     align-items: center;
     gap: 12px;
     padding: 14px;
-    border-bottom: 1px solid #2d3439;
+    border-bottom: 1px solid #CBD5E1;
     transition: background-color 200ms ease;
 }
 
@@ -2041,13 +2041,13 @@ video {
 }
 
 .storage-value {
-    color: #e6edf3 !important;
+    color: #1F2937 !important;
     font-size: 12px !important;
     font-weight: 700 !important;
 }
 
 .storage-label {
-    color: #8b949e !important;
+    color: #475569 !important;
     font-size: 11px !important;
     font-weight: 600 !important;
 }
@@ -2099,13 +2099,13 @@ video {
 }
 
 .memory-value {
-    color: #e6edf3 !important;
+    color: #1F2937 !important;
     font-size: 12px !important;
     font-weight: 700 !important;
 }
 
 .memory-label {
-    color: #8b949e !important;
+    color: #475569 !important;
     font-size: 11px !important;
     font-weight: 600 !important;
 }
@@ -2114,7 +2114,7 @@ video {
 
 .torch-card {
     background: #171717;
-    border: 1px solid #2d3439;
+    border: 1px solid #CBD5E1;
     border-radius: 8px;
     overflow: hidden;
     cursor: pointer;
@@ -2171,7 +2171,7 @@ video {
     height: 24px;
     font-size: 24px;
     flex-shrink: 0;
-    color: #8b949e;
+    color: #475569;
     transition: color 300ms ease;
     line-height: 24px;
     text-align: center;
@@ -2201,7 +2201,7 @@ video {
 .torch-value {
     font-size: 12px;
     font-weight: 700;
-    color: #8b949e;
+    color: #475569;
     text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5), 0 1px 2px rgba(0, 0, 0, 0.3);
     transition: color 300ms ease;
 }
@@ -2244,7 +2244,7 @@ video {
 
 .recording-card {
     background: #171717;
-    border: 1px solid #2d3439;
+    border: 1px solid #CBD5E1;
     border-radius: 8px;
     overflow: hidden;
     cursor: pointer;
@@ -2280,7 +2280,7 @@ video {
     height: 20px;
     font-size: 20px;
     flex-shrink: 0;
-    color: #8b949e;
+    color: #475569;
     transition: color 300ms ease;
     line-height: 20px;
     text-align: center;
@@ -2357,7 +2357,7 @@ video {
 
 .camera-card {
     background: #171717;
-    border: 1px solid #2d3439;
+    border: 1px solid #CBD5E1;
     border-radius: 8px;
     overflow: hidden;
     cursor: pointer;
@@ -2393,7 +2393,7 @@ video {
     height: 20px;
     font-size: 20px;
     flex-shrink: 0;
-    color: #8b949e;
+    color: #475569;
     transition: color 300ms ease, transform 500ms ease;
     line-height: 20px;
     text-align: center;
@@ -2434,7 +2434,7 @@ video {
     align-items: center;
     gap: 10px;
     background: #171717;
-    border: 1px solid #2d3439;
+    border: 1px solid #CBD5E1;
     border-radius: 8px;
     padding: 12px;
 }
@@ -2463,7 +2463,7 @@ video {
 .zoom-value {
     font-size: 12px;
     font-weight: 700;
-    color: #8b949e;
+    color: #475569;
     transition: color 200ms;
 }
 
@@ -2476,7 +2476,7 @@ video {
 .pan-container {
     display: none; /* shown only when zoom > 1 */
     background: #171717;
-    border: 1px solid #2d3439;
+    border: 1px solid #CBD5E1;
     border-radius: 12px;
     padding: 12px 14px;
     flex-direction: column;
@@ -2543,7 +2543,7 @@ video {
     border-radius: 50%;
     border: 1px solid #30363d;
     background: #0d1117;
-    color: #8b949e;
+    color: #475569;
     font-size: 12px;
     cursor: pointer;
     display: flex;
@@ -2556,7 +2556,7 @@ video {
 
 .pan-reset-btn:hover:not(:disabled) {
     background: #21262d;
-    border-color: #8b949e;
+    border-color: #475569;
     color: #ffffff;
 }
 
@@ -2746,7 +2746,7 @@ video {
     align-items: center;
     gap: 10px;
     background: #171717;
-    border: 1px solid #2d3439;
+    border: 1px solid #CBD5E1;
     border-radius: 8px;
     padding: 10px 12px;
 }
@@ -2781,7 +2781,7 @@ video {
     height: 24px;
     font-size: 24px;
     flex-shrink: 0;
-    color: #8b949e;
+    color: #475569;
     transition: color 200ms ease;
     line-height: 24px;
     text-align: center;
@@ -2803,7 +2803,7 @@ video {
 .exposure-value {
     font-size: 12px;
     font-weight: 700;
-    color: #8b949e;
+    color: #475569;
 }
 
 .exposure-btn-group {
@@ -2832,7 +2832,7 @@ video {
 
 .exposure-btn:hover {
     background: #21262d;
-    border-color: #8b949e;
+    border-color: #475569;
 }
 
 .exposure-btn:active {
@@ -2877,7 +2877,7 @@ video {
 .cam-ctrl-card {
     position: relative;
     background: #171717;
-    border: 1px solid #2d3439;
+    border: 1px solid #CBD5E1;
     border-radius: 8px;
     padding: 10px 12px;
     cursor: pointer;
@@ -2919,7 +2919,7 @@ video {
 
 .cam-ctrl-icon {
     font-size: 16px;
-    color: #8b949e;
+    color: #475569;
     transition: color 200ms, text-shadow 200ms;
     flex-shrink: 0;
     width: 18px;
@@ -2943,7 +2943,7 @@ video {
 .cam-ctrl-label {
     font-size: 11px;
     font-weight: 600;
-    color: #e6edf3;
+    color: #1F2937;
     white-space: normal;
     line-height: 1.15;
 }
@@ -2951,7 +2951,7 @@ video {
 .cam-ctrl-value {
     font-size: 11px;
     font-weight: 700;
-    color: #8b949e;
+    color: #475569;
     transition: color 200ms;
 }
 
@@ -2975,7 +2975,7 @@ video {
     border: 1px solid #30363d;
     border-radius: 50%;
     background: #0d1117;
-    color: #8b949e;
+    color: #475569;
     font-size: 12px;
     cursor: pointer;
     transition: background 150ms, border-color 150ms, color 150ms, transform 100ms;
@@ -2985,7 +2985,7 @@ video {
 
 .cam-ctrl-sub-btn:hover {
     background: #21262d;
-    border-color: #8b949e;
+    border-color: #475569;
     color: #ffffff;
 }
 
@@ -3006,7 +3006,7 @@ video {
     border-radius: 50%;
     border: 1px solid #30363d;
     background: #0d1117;
-    color: #8b949e;
+    color: #475569;
     font-size: 12px;
     cursor: pointer;
     display: flex;
@@ -3018,7 +3018,7 @@ video {
 
 .ae-lock-btn:hover {
     background: #21262d;
-    border-color: #8b949e;
+    border-color: #475569;
     color: #ffffff;
 }
 
@@ -3201,7 +3201,7 @@ input[type="range"].zoom-slider:focus {
     flex-direction: column;
     align-items: center;
     gap: 5px;
-    color: #8b949e;
+    color: #475569;
     transition: color 160ms ease;
 }
 
@@ -3251,7 +3251,7 @@ input[type="range"].zoom-slider:focus {
     border-radius: 50%;
     border: 1px solid #30363d;
     background: #0d1117;
-    color: #8b949e;
+    color: #475569;
     font-size: 11px;
     cursor: pointer;
     display: flex;
@@ -3262,7 +3262,7 @@ input[type="range"].zoom-slider:focus {
 }
 .zoom-reset-btn:hover {
     background: #21262d;
-    border-color: #8b949e;
+    border-color: #475569;
     color: #ffffff;
 }
 .zoom-reset-btn:active {
@@ -3284,7 +3284,7 @@ input[type="range"].zoom-slider:focus {
     inset: 0 auto 0 0;
     width: 0;
     opacity: 1;
-    background: linear-gradient(90deg, #6e7681 0%, #8b949e 100%);
+    background: linear-gradient(90deg, #475569 0%, #475569 100%);
     transition: width 180ms ease, background 180ms ease;
 }
 
@@ -3293,7 +3293,7 @@ input[type="range"].zoom-slider:focus {
 }
 
 .cam-ctrl-card.volume-card.muted .cam-ctrl-fill {
-    background: linear-gradient(90deg, #6e7681 0%, #8b949e 100%);
+    background: linear-gradient(90deg, #475569 0%, #475569 100%);
 }
 
 .cam-ctrl-card.volume-card.low .cam-ctrl-fill {
@@ -3452,7 +3452,7 @@ input[type="range"].zoom-slider:focus {
 
 .wifi-bar {
     width: 2px;
-    background: #8b949e;
+    background: #475569;
     border-radius: 1px;
     transition: all 300ms ease;
 }
@@ -3493,13 +3493,13 @@ input[type="range"].zoom-slider:focus {
 }
 
 .network-value {
-    color: #e6edf3 !important;
+    color: #1F2937 !important;
     font-size: 12px !important;
     font-weight: 700 !important;
 }
 
 .network-label {
-    color: #8b949e !important;
+    color: #475569 !important;
     font-size: 11px !important;
     font-weight: 600 !important;
 }
@@ -3508,7 +3508,7 @@ input[type="range"].zoom-slider:focus {
     width: 6px;
     height: 6px;
     border-radius: 50%;
-    background: #6e7681;
+    background: #475569;
     transition: all 300ms ease;
     flex-shrink: 0;
 }
@@ -3517,7 +3517,7 @@ input[type="range"].zoom-slider:focus {
     font-size: 10px;
     font-weight: 600;
     text-transform: uppercase;
-    color: #8b949e;
+    color: #475569;
     transition: color 300ms ease;
     letter-spacing: 0.5px;
 }
@@ -3617,7 +3617,7 @@ input[type="range"].zoom-slider:focus {
 .toast-close {
     background: none;
     border: none;
-    color: #8b949e;
+    color: #475569;
     cursor: pointer;
     font-size: 16px;
     padding: 0;
@@ -3644,7 +3644,7 @@ input[type="range"].zoom-slider:focus {
     overflow: hidden;
     margin-bottom: 12px;
     background: #171717;
-    border: 1px solid #2d3439;
+    border: 1px solid #CBD5E1;
 }
 
 .server-hero-bg {
@@ -3730,7 +3730,7 @@ input[type="range"].zoom-slider:focus {
 }
 
 .status-value.recording-text {
-    color: #6e7681;
+    color: #475569;
 }
 
 .status-value.recording-text-active {
@@ -3747,14 +3747,14 @@ input[type="range"].zoom-slider:focus {
 }
 
 .status-value.offline-text {
-    color: #6e7681;
+    color: #475569;
 }
 
 .led-dot {
     width: 10px;
     height: 10px;
     border-radius: 50%;
-    background: #6e7681;
+    background: #475569;
     transition: all 300ms ease;
     flex-shrink: 0;
     cursor: help;
@@ -3779,12 +3779,12 @@ input[type="range"].zoom-slider:focus {
 
 /* Offline state - gray (Step 6.11) */
 .led-dot.offline {
-    background: #6e7681;
+    background: #475569;
     box-shadow: none;
 }
 
 .recording-led {
-    background: #6e7681;
+    background: #475569;
 }
 
 .recording-led.active {
@@ -3800,7 +3800,7 @@ input[type="range"].zoom-slider:focus {
 
 /* Live view: green when frames are flowing, gray when off */
 .live-led {
-    background: #6e7681;
+    background: #475569;
 }
 
 .live-led.active {
@@ -3810,7 +3810,7 @@ input[type="range"].zoom-slider:focus {
 
 /* Motion: amber when armed, red when a trigger is active */
 .motion-led {
-    background: #6e7681;
+    background: #475569;
 }
 
 .motion-led.armed {
@@ -3827,7 +3827,7 @@ input[type="range"].zoom-slider:focus {
 .led-label {
     font-size: 10px;
     font-weight: 600;
-    color: #8b949e;
+    color: #475569;
     text-transform: uppercase;
     letter-spacing: 0.5px;
     text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
@@ -3858,7 +3858,7 @@ input[type="range"].zoom-slider:focus {
     margin-top: 8px;
     margin-bottom: 0;
     font-size: 12px;
-    color: #8b949e;
+    color: #475569;
     display: none;
     height: 0;
     overflow: hidden;
@@ -3999,7 +3999,7 @@ input[type="range"].zoom-slider:focus {
 
 .volume-btn:hover {
     background: #21262d;
-    border-color: #8b949e;
+    border-color: #475569;
     color: #ffffff;
 }
 
@@ -4010,7 +4010,7 @@ input[type="range"].zoom-slider:focus {
 /* Mute button specific styles */
 .volume-btn-mute {
     border-color: #3d4349;
-    color: #8b949e;
+    color: #475569;
 }
 
 .volume-btn-mute i {
@@ -4065,12 +4065,12 @@ input[type="range"].zoom-slider:focus {
 }
 
 .volume-card.muted .battery-label {
-    color: #8b949e !important;
+    color: #475569 !important;
     text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
 }
 
 .volume-card.muted .battery-percentage {
-    color: #8b949e !important;
+    color: #475569 !important;
     text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
 }
 
@@ -4234,7 +4234,7 @@ input[type="range"].zoom-slider:focus {
     align-items: center;
     justify-content: center;
     box-shadow: 0 4px 12px rgba(248, 81, 73, 0.4);
-    border: 2px solid #0a0e11;
+    border: 2px solid #F7F9FC;
     z-index: 1001;
 }
 
@@ -4360,7 +4360,7 @@ input[type="range"].zoom-slider:focus {
 }
 
 .notification-message {
-    color: #e6edf3;
+    color: #1F2937;
 }
 
 .notification-message h2 {
@@ -4749,7 +4749,7 @@ input[type="range"].zoom-slider:focus {
     margin: 0;
     font-size: 16px;
     font-weight: 600;
-    color: #e6edf3;
+    color: #1F2937;
 }
 
 .fadex-panel-controls {
@@ -4761,7 +4761,7 @@ input[type="range"].zoom-slider:focus {
 .fadex-panel-refresh {
     background: none;
     border: none;
-    color: #8b949e;
+    color: #475569;
     font-size: 16px;
     cursor: pointer;
     padding: 4px 8px;
@@ -4772,7 +4772,7 @@ input[type="range"].zoom-slider:focus {
 }
 
 .fadex-panel-refresh:hover {
-    color: #e6edf3;
+    color: #1F2937;
 }
 
 .fadex-panel-refresh.loading {
@@ -4842,7 +4842,7 @@ input[type="range"].zoom-slider:focus {
 .fadex-panel-close {
     background: none;
     border: none;
-    color: #8b949e;
+    color: #475569;
     font-size: 18px;
     cursor: pointer;
     padding: 4px 8px;
@@ -4850,7 +4850,7 @@ input[type="range"].zoom-slider:focus {
 }
 
 .fadex-panel-close:hover {
-    color: #e6edf3;
+    color: #1F2937;
 }
 
 .fadex-panel-list {
@@ -4890,19 +4890,19 @@ input[type="range"].zoom-slider:focus {
 .fadex-panel-title {
     font-size: 14px;
     font-weight: 600;
-    color: #e6edf3;
+    color: #1F2937;
 }
 
 .fadex-panel-time {
     font-size: 11px;
-    color: #8b949e;
+    color: #475569;
     white-space: nowrap;
     margin-left: 8px;
 }
 
 .fadex-panel-subtitle {
     font-size: 12px;
-    color: #8b949e;
+    color: #475569;
     line-height: 1.4;
 }
 

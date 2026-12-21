@@ -332,7 +332,6 @@ public class FullscreenPreviewActivity extends AppCompatActivity {
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         // Apply the user's selected theme BEFORE setContentView so bottom sheet
         // colours, slider accents, etc. match the rest of the app.
-        applyRuntimeTheme();
 
         super.onCreate(savedInstanceState);
         // Picker sheets are separate windows; keep the status/navigation bars hidden on them
@@ -428,31 +427,6 @@ public class FullscreenPreviewActivity extends AppCompatActivity {
                 }
             }
         });
-    }
-
-    // ─────────────────────────────────────────────────────────────────────────
-    // Theme — apply the same runtime theme as MainActivity
-    // ─────────────────────────────────────────────────────────────────────────
-
-    private void applyRuntimeTheme() {
-        SharedPreferencesManager spm = SharedPreferencesManager.getInstance(this);
-        String theme = spm.sharedPreferences.getString(
-                Constants.PREF_APP_THEME, Constants.DEFAULT_APP_THEME);
-        if (theme == null) theme = Constants.DEFAULT_APP_THEME;
-
-        int styleRes;
-        switch (theme) {
-            case "Faded Night":   styleRes = R.style.Theme_FadCam_Amoled;       break;
-            case "Midnight Dusk": styleRes = R.style.Theme_FadCam_MidnightDusk; break;
-            case "Premium Gold":  styleRes = R.style.Theme_FadCam_Gold;         break;
-            case "Silent Forest": styleRes = R.style.Theme_FadCam_SilentForest; break;
-            case "Shadow Alloy":  styleRes = R.style.Theme_FadCam_ShadowAlloy;  break;
-            case "Pookie Pink":   styleRes = R.style.Theme_FadCam_PookiePink;   break;
-            case "Snow Veil":     styleRes = R.style.Theme_FadCam_SnowVeil;     break;
-            case "Crimson Bloom":
-            default:              styleRes = R.style.Theme_FadCam_Red;          break;
-        }
-        setTheme(styleRes);
     }
 
     // ─────────────────────────────────────────────────────────────────────────
@@ -890,16 +864,16 @@ public class FullscreenPreviewActivity extends AppCompatActivity {
         btnTapFocusToggle.setIconResource(R.drawable.ic_focus_target);
         if (tapToFocusEnabled) {
             btnTapFocusToggle.setText(R.string.fullscreen_focus_on);
-            btnTapFocusToggle.setIconTint(android.content.res.ColorStateList.valueOf(0xFFFFFFFF));
-            btnTapFocusToggle.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0x66101418));
-            btnTapFocusToggle.setStrokeColor(android.content.res.ColorStateList.valueOf(0x33FFFFFF));
-            btnTapFocusToggle.setTextColor(0xFFFFFFFF);
+            btnTapFocusToggle.setIconTint(android.content.res.ColorStateList.valueOf(0xFF1F2937));
+            btnTapFocusToggle.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFFDBEAFE));
+            btnTapFocusToggle.setStrokeColor(android.content.res.ColorStateList.valueOf(0xFF2563EB));
+            btnTapFocusToggle.setTextColor(0xFF1F2937);
         } else {
             btnTapFocusToggle.setText(R.string.fullscreen_focus_off);
-            btnTapFocusToggle.setIconTint(android.content.res.ColorStateList.valueOf(0xFFE0E0E0));
-            btnTapFocusToggle.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0x5A0D1015));
-            btnTapFocusToggle.setStrokeColor(android.content.res.ColorStateList.valueOf(0x2AFFFFFF));
-            btnTapFocusToggle.setTextColor(0xFFE0E0E0);
+            btnTapFocusToggle.setIconTint(android.content.res.ColorStateList.valueOf(0xFF475569));
+            btnTapFocusToggle.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xF5FFFFFF));
+            btnTapFocusToggle.setStrokeColor(android.content.res.ColorStateList.valueOf(0xFFCBD5E1));
+            btnTapFocusToggle.setTextColor(0xFF475569);
         }
     }
 
@@ -988,11 +962,11 @@ public class FullscreenPreviewActivity extends AppCompatActivity {
         if (btnFullscreenTorch == null) return;
         btnFullscreenTorch.setIconResource(R.drawable.ic_flashlight_on);
         btnFullscreenTorch.setIconTint(android.content.res.ColorStateList.valueOf(
-                isTorchOn ? 0xFFFFC107 : 0xFFFFFFFF));
+                isTorchOn ? 0xFF925000 : 0xFF1F2937));
         btnFullscreenTorch.setStrokeColor(android.content.res.ColorStateList.valueOf(
-                isTorchOn ? 0x66FFC107 : 0x2AFFFFFF));
+                isTorchOn ? 0x66FFC107 : 0xFFCBD5E1));
         btnFullscreenTorch.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
-                isTorchOn ? 0x40210F00 : 0x5A0D1015));
+                isTorchOn ? 0x40210F00 : 0xF5FFFFFF));
     }
 
     private void registerTorchReceiver() {
@@ -1095,13 +1069,13 @@ public class FullscreenPreviewActivity extends AppCompatActivity {
 
         boolean enabled = prefs.isFrontVideoMirrorEnabled();
         btnFullscreenMirror.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
-                enabled ? 0x405B1212 : 0x5A0D1015));
+                enabled ? 0xFFDBEAFE : 0xF5FFFFFF));
         btnFullscreenMirror.setStrokeColor(android.content.res.ColorStateList.valueOf(
-                enabled ? 0x66FFC107 : 0x2AFFFFFF));
+                enabled ? 0x66FFC107 : 0xFFCBD5E1));
         btnFullscreenMirror.setContentDescription(getString(
                 enabled ? R.string.front_video_mirror_disable : R.string.front_video_mirror_enable));
         if (labelFullscreenMirror != null) {
-            labelFullscreenMirror.setTextColor(enabled ? 0xFFFFC107 : 0xB3FFFFFF);
+            labelFullscreenMirror.setTextColor(enabled ? 0xFF925000 : 0xFF475569);
         }
     }
 
@@ -1181,15 +1155,15 @@ public class FullscreenPreviewActivity extends AppCompatActivity {
             labelRes = isRecordingPaused ? R.string.button_resume : R.string.button_pause;
         }
         btnFullscreenPauseResume.setIconResource(iconRes);
-        btnFullscreenPauseResume.setIconTint(android.content.res.ColorStateList.valueOf(0xFFFFFFFF));
+        btnFullscreenPauseResume.setIconTint(android.content.res.ColorStateList.valueOf(0xFF1F2937));
         btnFullscreenPauseResume.setContentDescription(getString(labelRes));
         btnFullscreenPauseResume.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
-                !isRecordingActive ? 0x404CAF50 : (isRecordingPaused ? 0x40210F00 : 0x5A0D1015)));
+                !isRecordingActive ? 0x404CAF50 : (isRecordingPaused ? 0x40210F00 : 0xF5FFFFFF)));
         btnFullscreenPauseResume.setStrokeColor(android.content.res.ColorStateList.valueOf(
-                !isRecordingActive ? 0x664CAF50 : (isRecordingPaused ? 0x66FFC107 : 0x2AFFFFFF)));
+                !isRecordingActive ? 0x664CAF50 : (isRecordingPaused ? 0x66FFC107 : 0xFFCBD5E1)));
         if (labelPauseResume != null) {
             labelPauseResume.setText(labelRes);
-            labelPauseResume.setTextColor(!isRecordingActive ? 0xFF8DE28D : (isRecordingPaused ? 0xFFFFC107 : 0xB3FFFFFF));
+            labelPauseResume.setTextColor(!isRecordingActive ? 0xFF166534 : (isRecordingPaused ? 0xFF925000 : 0xFF475569));
         }
     }
 
@@ -1294,7 +1268,7 @@ public class FullscreenPreviewActivity extends AppCompatActivity {
         }
 
         // Make tiles white for dark fullscreen background
-        int tileColor = 0xFFFFFFFF;
+        int tileColor = 0xFF1F2937;
         if (tileAfToggle != null) tileAfToggle.setTextColor(tileColor);
         if (tileExp != null) tileExp.setTextColor(tileColor);
         if (tileZoom != null) tileZoom.setTextColor(tileColor);
@@ -1873,9 +1847,9 @@ public class FullscreenPreviewActivity extends AppCompatActivity {
     private void updateExpTileTint() {
         if (tileExp == null) return;
         boolean modified = currentEvIndex != 0 || aeLocked;
-        tileExp.setTextColor(modified ? 0xFFFF9800 : 0xFFFFFFFF);
+        tileExp.setTextColor(modified ? 0xFFFF9800 : 0xFF1F2937);
         if (labelExp != null) {
-            labelExp.setTextColor(modified ? 0xFFFFC107 : 0xB3FFFFFF);
+            labelExp.setTextColor(modified ? 0xFF925000 : 0xFF475569);
         }
     }
 
@@ -1884,9 +1858,9 @@ public class FullscreenPreviewActivity extends AppCompatActivity {
         CameraType cam = prefs.getCameraSelection();
         float zoom = prefs.getSpecificZoomRatio(cam);
         boolean modified = Math.abs(zoom - 1.0f) >= 0.01f;
-        tileZoom.setTextColor(modified ? 0xFFFF9800 : 0xFFFFFFFF);
+        tileZoom.setTextColor(modified ? 0xFFFF9800 : 0xFF1F2937);
         if (labelZoom != null) {
-            labelZoom.setTextColor(modified ? 0xFFFFC107 : 0xB3FFFFFF);
+            labelZoom.setTextColor(modified ? 0xFF925000 : 0xFF475569);
         }
     }
 

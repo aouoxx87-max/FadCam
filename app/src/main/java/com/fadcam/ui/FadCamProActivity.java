@@ -201,8 +201,8 @@ public class FadCamProActivity extends AppCompatActivity {
         getWindow().setBackgroundDrawableResource(R.color.pro_background);
         WindowInsetsControllerCompat controller = WindowCompat.getInsetsController(
                 getWindow(), getWindow().getDecorView());
-        controller.setAppearanceLightStatusBars(false);
-        controller.setAppearanceLightNavigationBars(false);
+        controller.setAppearanceLightStatusBars(true);
+        controller.setAppearanceLightNavigationBars(true);
         controller.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
         // In landscape some OEMs draw a dark scrim over the status-bar area that cannot be
         // removed by colour alone; hiding the bar there removes the artefact entirely. Portrait
@@ -482,7 +482,7 @@ public class FadCamProActivity extends AppCompatActivity {
             if (sticky != null) sticky.setVisibility(View.INVISIBLE);
             if (root != null) {
                 inspectorRootBgBackup = root.getBackground();
-                root.setBackgroundColor(0xFF000000);
+                root.setBackgroundColor(getColor(R.color.light_background));
                 // The phone must not be clipped when it scales past the card.
                 root.setClipChildren(false);
                 root.setClipToPadding(false);

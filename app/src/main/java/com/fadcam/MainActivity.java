@@ -77,8 +77,8 @@ public class MainActivity extends AppCompatActivity {
     private int navBasePaddingStart, navBasePaddingTop, navBasePaddingEnd, navBasePaddingBottom;
 
     /** Monochrome navigation palette; never follows the app accent or theme. */
-    private static final int NAV_ACTIVE_COLOR = 0xFFFFFFFF;
-    private static final int NAV_INACTIVE_COLOR = 0xFF808080;
+    private static final int NAV_ACTIVE_COLOR = 0xFF1D4ED8;
+    private static final int NAV_INACTIVE_COLOR = 0xFF475569;
     private static final long NAV_COLOR_ANIM_MS = 180L;
     /** Last color painted per item, so rapid tab switches animate from what is on screen. */
     private final java.util.Map<NavigationBarView, android.util.SparseIntArray> navColorState =
@@ -195,138 +195,15 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    /**
-     * Set bottom navigation bar color dynamically.
-     * Used by fragments to change bottom nav color (e.g., Remote tab makes it black).
-     *
-     * @param color Color as integer (e.g., 0xFF000000 for black), or 0 to restore original
-     */
-    public void setBottomNavColor(int color) {
-        FLog.d("Chrome", "setBottomNavColor(0x" + Integer.toHexString(color)
-                + ") tab=" + currentFragmentPosition
-                + " caller=" + new Throwable().getStackTrace()[1].getMethodName());
-        // The navigation foundation is always pure black, independent of the theme
-        // and of the tab-specific chrome. Callers keep their existing contracts;
-        // only the resolved surface colour is pinned here.
-        int resolved = android.graphics.Color.BLACK;
-        if (bottomNavigationView != null) {
-            bottomNavigationView.setBackgroundColor(resolved);
-        }
-        // The landscape rail is the same dock, so it must follow the same colour.
-        View rail = findViewById(R.id.rail_navigation);
-        if (rail != null) {
-            rail.setBackgroundColor(resolved);
-        }
-        View navContainer = findViewById(R.id.nav_container);
-        if (navContainer != null) {
-            navContainer.setBackgroundColor(resolved);
-        }
-    }
-
-    /**
-     * Sets light (dark icons) vs dark (light icons) status bar appearance.
-     * Uses WindowInsetsController (API 30+) and falls back to the legacy
-     * SYSTEM_UI_FLAG on older devices.
-     */
-    @SuppressWarnings("deprecation") // legacy SYSTEM_UI_FLAG fallback for < API 30
-    private void setStatusBarIconsLight(boolean light) {
-        View decor = getWindow() != null ? getWindow().getDecorView() : null;
-        if (decor == null) return;
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
-            android.view.WindowInsetsController c = getWindow().getInsetsController();
-            if (c != null) {
-                int flag = light ? android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS : 0;
-                c.setSystemBarsAppearance(flag, android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS);
-            }
-        } else if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
-            int vis = decor.getSystemUiVisibility();
-            decor.setSystemUiVisibility(light
-                    ? vis | View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
-                    : vis & ~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
-        }
-    }
-
-    /**
-     * Sets light (dark icons) vs dark (light icons) navigation bar appearance.
-     * Uses WindowInsetsController (API 30+) and falls back to the legacy
-     * SYSTEM_UI_FLAG on older devices.
-     */
-    @SuppressWarnings("deprecation") // legacy SYSTEM_UI_FLAG fallback for < API 30
-    private void setNavigationBarIconsLight(boolean light) {
-        View decor = getWindow() != null ? getWindow().getDecorView() : null;
-        if (decor == null) return;
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
-            android.view.WindowInsetsController c = getWindow().getInsetsController();
-            if (c != null) {
-                int flag = light ? android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS : 0;
-                c.setSystemBarsAppearance(flag, android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS);
-            }
-        } else if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
-            int vis = decor.getSystemUiVisibility();
-            decor.setSystemUiVisibility(light
-                    ? vis | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
-                    : vis & ~View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
-        }
-    }
-
-    /**
-     * Set the status bar (notification bar at top) color dynamically.
-     * Used by fragments to change status bar color (e.g., Remote tab makes it black).
-     *
-     * @param color Color as integer (e.g., 0xFF000000 for black), or 0 to restore original from theme
-     */
-    @SuppressWarnings("deprecation") // setStatusBarColor(int) is deprecated on API 35+; still needed for older edge-to-edge handling
-    public void setStatusBarColor(int color) {
-        if (getWindow() != null && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.LOLLIPOP) {
-            // Keep status bar transparent so it always blends with dynamic headers/themes.
-            getWindow().setStatusBarColor(android.graphics.Color.TRANSPARENT);
-        }
-        
-        // Update the status bar scrim color
-        View statusBarScrim = findViewById(R.id.status_bar_scrim);
-        if (statusBarScrim != null) {
-            if (color == 0) {
-                // Restore theme color (resolve TopBar color attribute)
-                int colorTopBar = resolveThemeColor(this, R.attr.colorTopBar);
-                statusBarScrim.setBackgroundColor(colorTopBar);
-                
-                // Restore theme-based icon tint (Snow Veil is light theme, others are dark)
-                String currentTheme = SharedPreferencesManager.getInstance(this).sharedPreferences
-                        .getString(Constants.PREF_APP_THEME, Constants.DEFAULT_APP_THEME);
-                setStatusBarIconsLight("Snow Veil".equals(currentTheme));
-            } else {
-                // Set custom color (e.g., black for Remote tab)
-                statusBarScrim.setBackgroundColor(color);
-                
-                // For dark backgrounds (like black), ensure icons are light (white)
-                setStatusBarIconsLight(false);
-            }
-        }
-    }
-
-    /**
-     * Set the system navigation bar (gesture/buttons area at bottom) color.
-     *
-     * @param color Color as integer (e.g., 0xFF000000 for black), or 0 to restore theme color
-     */
-    public void setNavigationBarColor(int color) {
-        if (getWindow() != null && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.LOLLIPOP) {
-            // Keep navigation bar transparent in edge-to-edge mode.
-            getWindow().setNavigationBarColor(android.graphics.Color.TRANSPARENT);
-            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
-                getWindow().setNavigationBarContrastEnforced(false);
-            }
-        }
-
-        // The foundation behind the navigation items is always black. The root is
-        // what shows through the content's inverted bottom corners, so it must not
-        // follow a themed chrome colour.
-        View root = findViewById(R.id.main_root_layout);
-        if (root != null) {
-            root.setBackgroundColor(android.graphics.Color.BLACK);
-        }
-        // Light gesture indicator / buttons against the black foundation.
-        setNavigationBarIconsLight(false);
+    private void applySystemBars() {
+        androidx.core.view.WindowInsetsControllerCompat bars =
+                androidx.core.view.WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+        bars.setAppearanceLightStatusBars(true);
+        bars.setAppearanceLightNavigationBars(true);
+        getWindow().setStatusBarColor(android.graphics.Color.TRANSPARENT);
+        getWindow().setNavigationBarColor(Build.VERSION.SDK_INT < 26
+                ? getColor(R.color.light_navigation) : android.graphics.Color.TRANSPARENT);
+        if (Build.VERSION.SDK_INT >= 29) getWindow().setNavigationBarContrastEnforced(false);
     }
 
     /**
@@ -433,11 +310,6 @@ public class MainActivity extends AppCompatActivity {
         splashScreen.setOnExitAnimationListener(this::onSplashExit);
         swipeTouchSlop = ViewConfiguration.get(this).getScaledTouchSlop();
 
-        // Apply user-selected theme AFTER splash so postSplashScreenTheme replaced by
-        // dynamic choice
-        applyTheme();
-
-        // possible)-----------
         try {
             if (this.sharedPreferencesManager == null) {
                 this.sharedPreferencesManager = SharedPreferencesManager.getInstance(this);
@@ -463,19 +335,7 @@ public class MainActivity extends AppCompatActivity {
         // Initialize SharedPreferencesManager instance first
         this.sharedPreferencesManager = SharedPreferencesManager.getInstance(this);
 
-        // Check if this is a first launch by looking for a special flag
-        boolean firstInstallChecked = sharedPreferencesManager.sharedPreferences
-                .getBoolean(Constants.FIRST_INSTALL_CHECKED_KEY, false);
-
-        if (!firstInstallChecked) {
-            // This is definitely a first install or app data was cleared
-            // Force onboarding to show by setting the flag to false
-            FLog.d("MainActivity", "First install detected! Forcing onboarding to show.");
-            sharedPreferencesManager.sharedPreferences.edit()
-                    .putBoolean(Constants.COMPLETED_ONBOARDING_KEY, false)
-                    .putBoolean(Constants.FIRST_INSTALL_CHECKED_KEY, true)
-                    .commit(); // Use commit() for immediate effect
-        }
+        sharedPreferencesManager.initializeOnboarding();
 
         // Check for onboarding BEFORE applying theme or language
         boolean completedOnboarding = sharedPreferencesManager.sharedPreferences.getBoolean(Constants.COMPLETED_ONBOARDING_KEY, false);
@@ -595,7 +455,7 @@ public class MainActivity extends AppCompatActivity {
             android.widget.FrameLayout overlay = new android.widget.FrameLayout(this);
             overlay.setLayoutParams(new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.MATCH_PARENT));
-            overlay.setBackgroundColor(0xFF000000); // default solid black
+            overlay.setBackgroundColor(getColor(R.color.light_background));
             overlay.setClickable(true); // swallow touches while visible
             overlay.setFocusable(true);
 
@@ -786,47 +646,7 @@ public class MainActivity extends AppCompatActivity {
         // The initial bar colors and transparency are now handled by switchFragment(0, false) 
         applyHomeNavIcon();
         setupHomeIconCustomization();
-        // or restored from saved state via restoreBarColorsForCurrentTab() inside handleTabSelected.
-
-        // theme change)-----------
-        try {
-            SharedPreferences reopenPrefs = sharedPreferencesManager.sharedPreferences;
-            boolean reopenAppearance = reopenPrefs.getBoolean("reopen_appearance_after_theme", false);
-            if (reopenAppearance) {
-                // Clear flag to avoid loops
-                reopenPrefs.edit().putBoolean("reopen_appearance_after_theme", false).apply();
-                //  Ensure Settings tab selected (index 4)
-                switchFragment(4, false);
-                // Post to allow SettingsHomeFragment attach
-                new Handler(Looper.getMainLooper()).postDelayed(() -> {
-                    try {
-                        com.fadcam.ui.AppearanceSettingsFragment frag = new com.fadcam.ui.AppearanceSettingsFragment();
-                        OverlayNavUtil.show(this, frag, "AppearanceSettingsFragment");
-                        boolean reopenSheet = reopenPrefs.getBoolean("reopen_theme_sheet_after_theme", false);
-                        if (reopenSheet) {
-                            reopenPrefs.edit().putBoolean("reopen_theme_sheet_after_theme", false).apply();
-                            frag.getLifecycle().addObserver(new androidx.lifecycle.DefaultLifecycleObserver() {
-                                @Override
-                                public void onResume(androidx.lifecycle.LifecycleOwner owner) {
-                                    View v = frag.getView();
-                                    if (v != null) {
-                                        View row = v.findViewById(R.id.row_theme);
-                                        if (row != null) {
-                                            row.postDelayed(row::performClick, 100);
-                                        }
-                                    }
-                                }
-                            });
-                        }
-                    } catch (Exception e) {
-                        FLog.e("ThemeReopen", "Failed to reopen appearance fragment", e);
-                    }
-                }, 100);
-            }
-        } catch (Exception e) {
-            FLog.e("ThemeReopen", "Outer fail", e);
-        }
-        // theme change)-----------
+        // or restored from saved state via refreshChromeForCurrentTab() inside handleTabSelected.
 
         // dpad_settings)-----------
         // Register once so every settings sub-fragment gets proper D-pad focus when opened.
@@ -1020,7 +840,7 @@ public class MainActivity extends AppCompatActivity {
                 && iconId != R.id.lite_dock_land_icon_records) {
             // The Records item shows the full-colour Faditorx mark, so it must not be
             // recoloured like the monochrome vector icons around it.
-            icon.setColorFilter(selected ? 0xFFFFFFFF : 0x66FFFFFF,
+            icon.setColorFilter(selected ? 0xFF2563EB : 0xFF475569,
                     android.graphics.PorterDuff.Mode.SRC_IN);
         }
         if (label != null) {
@@ -1964,7 +1784,7 @@ public class MainActivity extends AppCompatActivity {
         // Restore status/nav bar colors for the current tab
         // With hide/show navigation, fragments stay alive and don't re-trigger color setup
         // So we must restore the correct colors when app returns from background
-        restoreBarColorsForCurrentTab();
+        refreshChromeForCurrentTab();
 
         // Tab Lock: the session is reset by FadCamApplication.onStop. Returning to a
         // protected tab must not reveal it for even one frame.
@@ -2097,150 +1917,6 @@ public class MainActivity extends AppCompatActivity {
         return typedValue.data;
     }
 
-    private void initTheme() {
-        // Apply the saved theme if one exists
-        sharedPreferencesManager = SharedPreferencesManager.getInstance(this);
-        String savedTheme = sharedPreferencesManager.sharedPreferences.getString(Constants.PREF_APP_THEME,
-                Constants.DEFAULT_APP_THEME);
-        applyTheme(savedTheme);
-    }
-
-    private void applyTheme(String themeName) {
-        // Use DEFAULT_APP_THEME as fallback if themeName is null
-        if (themeName == null) {
-            themeName = Constants.DEFAULT_APP_THEME;
-        }
-
-        // Apply the appropriate theme based on name
-        if ("Faded Night".equals(themeName) ||
-                "AMOLED".equals(themeName) ||
-                "Amoled".equals(themeName) ||
-                "amoled".equals(themeName)) {
-            setTheme(R.style.Theme_FadCam_Amoled);
-
-            // Standardize theme name to "Faded Night"
-            if (!"Faded Night".equals(themeName)) {
-                sharedPreferencesManager.sharedPreferences.edit()
-                        .putString(Constants.PREF_APP_THEME, "Faded Night")
-                        .apply();
-            }
-
-                        setNavigationBarColor(getResources().getColor(R.color.amoled_background, getTheme()));
-        } else if ("Crimson Bloom".equals(themeName)) {
-            // Red theme
-            setTheme(R.style.Theme_FadCam_Red);
-                        setNavigationBarColor(getResources().getColor(R.color.red_theme_background_dark, getTheme()));
-        } else if ("Premium Gold".equals(themeName)) {
-            // Gold theme
-            setTheme(R.style.Theme_FadCam_Gold);
-                        setNavigationBarColor(getResources().getColor(R.color.gold_theme_background_dark, getTheme()));
-        } else if ("Silent Forest".equals(themeName)) {
-            // Silent Forest theme
-            setTheme(R.style.Theme_FadCam_SilentForest);
-                        setNavigationBarColor(
-                    getResources().getColor(R.color.silentforest_theme_background_dark, getTheme()));
-        } else if ("Shadow Alloy".equals(themeName)) {
-            // Shadow Alloy theme
-            setTheme(R.style.Theme_FadCam_ShadowAlloy);
-                        setNavigationBarColor(
-                    getResources().getColor(R.color.shadowalloy_theme_background_dark, getTheme()));
-        } else if ("Pookie Pink".equals(themeName)) {
-            // Pookie Pink theme
-            setTheme(R.style.Theme_FadCam_PookiePink);
-            setNavigationBarColor(
-                    getResources().getColor(R.color.pookiepink_theme_background_dark, getTheme()));
-        } else if ("Snow Veil".equals(themeName)) {
-            // Snow Veil theme
-            setTheme(R.style.Theme_FadCam_SnowVeil);
-            setNavigationBarColor(
-                    getResources().getColor(R.color.snowveil_theme_background_light, getTheme()));
-
-            // Set status bar icons to dark for light theme
-            setStatusBarIconsLight(true);
-        } else if ("Midnight Dusk".equals(themeName)) {
-            // Always use the custom always-dark theme for Midnight Dusk
-            setTheme(R.style.Theme_FadCam_MidnightDusk);
-            setNavigationBarColor(getResources().getColor(R.color.gray, getTheme()));
-        } else {
-            // If we get an unknown theme name, use the system default
-            // This should be the Crimson Bloom theme as defined in
-            // Constants.DEFAULT_APP_THEME
-            if ("Crimson Bloom".equals(Constants.DEFAULT_APP_THEME)) {
-                setTheme(R.style.Theme_FadCam_Red);
-                                setNavigationBarColor(getResources().getColor(R.color.red_theme_background_dark, getTheme()));
-            } else {
-                // Fallback to base theme
-                setTheme(R.style.Base_Theme_FadCam);
-                                setNavigationBarColor(getResources().getColor(R.color.gray, getTheme()));
-            }
-        }
-    }
-
-    /**
-     * Apply the selected theme from preferences before any views are created
-     * This ensures the theme is consistently applied across the entire app
-     */
-    private void applyTheme() {
-        // Guard: Skip theme application for watch devices
-        // Watch uses dedicated WatchMainActivity with Wear OS-optimized themes
-        if (isWatchDevice()) {
-            FLog.w("MainActivity", "applyTheme() called on watch device - skipping phone theme application");
-            return;
-        }
-
-        // Get shared preferences and current theme
-        SharedPreferencesManager sharedPreferencesManager = SharedPreferencesManager.getInstance(this);
-        String themeName = sharedPreferencesManager.sharedPreferences.getString(Constants.PREF_APP_THEME,
-                Constants.DEFAULT_APP_THEME);
-
-        // Ensure we have a valid theme name, default to Crimson Bloom if null or empty
-        if (themeName == null || themeName.isEmpty()) {
-            themeName = Constants.DEFAULT_APP_THEME;
-            sharedPreferencesManager.sharedPreferences.edit()
-                    .putString(Constants.PREF_APP_THEME, Constants.DEFAULT_APP_THEME)
-                    .apply();
-        }
-
-        // Apply appropriate theme based on name
-        if ("Crimson Bloom".equals(themeName)) {
-            setTheme(R.style.Theme_FadCam_Red);
-        } else if ("Faded Night".equals(themeName)) {
-            setTheme(R.style.Theme_FadCam_Amoled);
-        } else if ("Midnight Dusk".equals(themeName)) {
-            setTheme(R.style.Theme_FadCam_MidnightDusk); // Always use the custom always-dark theme
-        } else if ("Premium Gold".equals(themeName)) {
-            setTheme(R.style.Theme_FadCam_Gold);
-        } else if ("Silent Forest".equals(themeName)) {
-            setTheme(R.style.Theme_FadCam_SilentForest);
-        } else if ("Shadow Alloy".equals(themeName)) {
-            setTheme(R.style.Theme_FadCam_ShadowAlloy);
-        } else if ("Pookie Pink".equals(themeName)) {
-            setTheme(R.style.Theme_FadCam_PookiePink);
-        } else if ("Snow Veil".equals(themeName)) {
-            setTheme(R.style.Theme_FadCam_SnowVeil);
-        } else {
-            // Default to Crimson Bloom for any unknown values
-            setTheme(R.style.Theme_FadCam_Red);
-            // Save the corrected theme value
-            sharedPreferencesManager.sharedPreferences.edit()
-                    .putString(Constants.PREF_APP_THEME, "Crimson Bloom")
-                    .apply();
-        }
-
-        // Update default clock color based on theme
-        sharedPreferencesManager.updateDefaultClockColorForTheme();
-    }
-
-    /**
-     * Public wrapper so settings fragments can request a theme change.
-     * Persists preference already written by caller and recreates activity to apply
-     * resources.
-     */
-    public void applyThemeFromSettings(String themeName) {
-        applyTheme(themeName);
-        recreate();
-    }
-
     @Override
     public void onConfigurationChanged(@NonNull android.content.res.Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
@@ -2262,7 +1938,7 @@ public class MainActivity extends AppCompatActivity {
         applyResponsiveNavLayout();
         syncNavSelection();
         setupHomeIconCustomization();
-        restoreBarColorsForCurrentTab();
+        refreshChromeForCurrentTab();
         // Some locale changes arrive as a live configuration change rather than a
         // recreation; the detach/attach above re-inflated the tab views, so reapply the
         // status-bar band to every restored tab.
@@ -2321,45 +1997,14 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    /**
-     * Restore status bar, navigation bar, and bottom nav colors based on the current tab.
-     * Called from onResume to ensure colors are correct when returning from background.
-     */
-    /**
-     * Re-applies the chrome that belongs to the current tab.
-     *
-     * <p>Fragments that recolour the bars while they are visible (Remote is the only
-     * one) must call this instead of restoring "the theme colour": a fragment's
-     * onPause can run *after* the next tab has already set its own chrome, and a blind
-     * restore then repainted the new tab — which is how the Faditor dock turned red
-     * after visiting Remote.</p>
-     */
     public void refreshChromeForCurrentTab() {
-        restoreBarColorsForCurrentTab();
-    }
-
-    private void restoreBarColorsForCurrentTab() {
-        FLog.d("Chrome", "restoreBarColorsForCurrentTab: tab=" + currentFragmentPosition);
-        if (currentFragmentPosition == 2) {
-            // Remote tab uses black bars
-            setBottomNavColor(0xFF000000);
-            setStatusBarColor(0xFF000000);
-            setNavigationBarColor(0xFF000000);
-        } else if (currentFragmentPosition == 3) {
-            // Faditor uses the same surface as its header so the dock and the top bar
-            // read as one chrome layer; champagne stays an accent on type and controls.
-            setBottomNavColor(getResources().getColor(R.color.amoled_card, getTheme()));
-            // Follow the theme's chrome rather than hardcoding black: in Faded Night this
-            // resolves to the same surface as the header below it, so the band and the
-            // header read as one piece instead of showing a black seam.
-            setStatusBarColor(0);
-            setNavigationBarColor(0);
-        } else {
-            // All other tabs use theme default colors
-            setBottomNavColor(0);
-            setStatusBarColor(0);
-            setNavigationBarColor(0);
+        int surface = getColor(R.color.light_surface);
+        if (bottomNavigationView != null) bottomNavigationView.setBackgroundColor(surface);
+        for (int id : new int[]{R.id.rail_navigation, R.id.nav_container, R.id.main_root_layout, R.id.status_bar_scrim}) {
+            View view = findViewById(id);
+            if (view != null) view.setBackgroundColor(surface);
         }
+        applySystemBars();
     }
 
     /** True when the activity is laid out in landscape. */
@@ -2609,7 +2254,7 @@ public class MainActivity extends AppCompatActivity {
         set.applyTo(root);
         navContainer.setPadding(navBasePaddingStart, navBasePaddingTop,
                 navBasePaddingEnd, navBasePaddingBottom);
-        navContainer.setBackgroundColor(android.graphics.Color.BLACK);
+        navContainer.setBackgroundColor(getColor(R.color.light_surface));
 
         styleNavView(bottomNavigationView, landscape);
         applyHomeNavIcon();
@@ -2649,7 +2294,7 @@ public class MainActivity extends AppCompatActivity {
     private void styleNavView(NavigationBarView nav, boolean rail) {
         if (nav == null) return;
         // Flat foundation: no pill, no outline clip, no elevation, no divider.
-        nav.setBackgroundColor(android.graphics.Color.BLACK);
+        nav.setBackgroundColor(getColor(R.color.light_surface));
         nav.setElevation(0f);
         nav.setClipToOutline(false);
         nav.setOutlineProvider(android.view.ViewOutlineProvider.BACKGROUND);
@@ -2668,12 +2313,14 @@ public class MainActivity extends AppCompatActivity {
         nav.setLabelVisibilityMode(rail
                 ? NavigationBarView.LABEL_VISIBILITY_UNLABELED
                 : NavigationBarView.LABEL_VISIBILITY_SELECTED);
-        nav.setItemActiveIndicatorEnabled(false);
+        nav.setItemActiveIndicatorEnabled(true);
         nav.setItemGravity(NavigationBarView.ITEM_GRAVITY_CENTER);
-        try {
-            nav.setItemActiveIndicatorColor(
-                    android.content.res.ColorStateList.valueOf(android.graphics.Color.TRANSPARENT));
-        } catch (Exception ignored) { }
+        nav.setItemActiveIndicatorColor(android.content.res.ColorStateList.valueOf(getColor(R.color.light_selected)));
+        nav.setItemActiveIndicatorShapeAppearance(
+                com.google.android.material.shape.ShapeAppearanceModel.builder()
+                        .setAllCornerSizes(24 * getResources().getDisplayMetrics().density).build());
+        nav.setItemActiveIndicatorWidth((int) (60 * getResources().getDisplayMetrics().density));
+        nav.setItemActiveIndicatorHeight((int) (38 * getResources().getDisplayMetrics().density));
         nav.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> styleArtNavIcons(nav));
         nav.post(() -> {
             navColorState.remove(nav);
@@ -2725,12 +2372,8 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public void getOutline(View view, Outline outline) {
                 if (view.getWidth() <= 0 || view.getHeight() <= 0) return;
-                Path path = new Path();
-                RectF bounds = new RectF(0f, 0f, view.getWidth(), view.getHeight());
-                path.addRoundRect(bounds,
-                        new float[]{0f, 0f, 0f, 0f, radius, radius, radius, radius},
-                        Path.Direction.CW);
-                outline.setPath(path);
+                // Move the top corners outside the view so only the bottom is rounded.
+                outline.setRoundRect(0, -(int) Math.ceil(radius), view.getWidth(), view.getHeight(), radius);
             }
         });
         fragmentContainer.setClipToOutline(true);
@@ -2905,7 +2548,7 @@ public class MainActivity extends AppCompatActivity {
         View navContainer = findViewById(R.id.nav_container);
         View statusBarScrim = findViewById(R.id.status_bar_scrim);
         if (mainRoot != null) {
-            mainRoot.setBackgroundColor(android.graphics.Color.BLACK);
+            mainRoot.setBackgroundColor(getColor(R.color.light_surface));
         }
         navBasePaddingStart = navContainer != null ? navContainer.getPaddingStart() : 0;
         navBasePaddingTop = navContainer != null ? navContainer.getPaddingTop() : 0;
@@ -3466,8 +3109,7 @@ public class MainActivity extends AppCompatActivity {
         // The shell is already immersive. Re-apply it so the lock screen is always
         // edge to edge, with both bars hidden and revealed only by a swipe, instead
         // of reserving permanent black system-bar strips.
-        setStatusBarIconsLight(false);
-        setNavigationBarIconsLight(false);
+        applySystemBars();
         com.fadcam.ui.utils.ImmersiveMode.apply(this);
         // Nothing behind the black screen may be exposed to TalkBack.
         setLockedContentAccessibility(true);
@@ -3480,7 +3122,7 @@ public class MainActivity extends AppCompatActivity {
         setLockedContentAccessibility(false);
         // Restore the current tab's normal status/navigation bar treatment and the
         // immersive shell (swipe reveals the transient blue/black bars on demand).
-        restoreBarColorsForCurrentTab();
+        refreshChromeForCurrentTab();
         com.fadcam.ui.utils.ImmersiveMode.apply(this);
     }
 
@@ -3566,7 +3208,7 @@ public class MainActivity extends AppCompatActivity {
         updateLiteDockSelection();
         
         // Restore correct bar colors for the selected tab
-        restoreBarColorsForCurrentTab();
+        refreshChromeForCurrentTab();
         
         // Handle tab-specific callbacks
         switch (position) {

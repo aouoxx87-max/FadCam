@@ -60,6 +60,7 @@ public class OnboardingActivity extends AppIntro
     private boolean isFirstSlide = true; // Track if we're on the first slide
     // Use View instead of Button to avoid class cast exceptions
     private View backButton;
+    private boolean restoreAccessPage;
     private View nextButton;
     private ImageView dockBack;
     private ImageView dockNext;
@@ -96,10 +97,6 @@ public class OnboardingActivity extends AppIntro
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
-        // Force dark mode for onboarding regardless of system theme
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            getDelegate().setLocalNightMode(androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_YES);
-        }
         super.onCreate(savedInstanceState);
 
         // Edge to edge, but keep every control inside the status bar, camera cutout and
@@ -107,9 +104,7 @@ public class OnboardingActivity extends AppIntro
         // content root gets the inset padding once.
         androidx.core.view.WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         getWindow().setStatusBarColor(android.graphics.Color.TRANSPARENT);
-        // Some OEMs ignore a transparent nav bar and paint a white scrim. Black blends with
-        // the briefing background instead.
-        getWindow().setNavigationBarColor(android.graphics.Color.BLACK);
+        getWindow().setNavigationBarColor(getColor(R.color.light_navigation));
         if (android.os.Build.VERSION.SDK_INT >= 28) {
             getWindow().setNavigationBarDividerColor(android.graphics.Color.TRANSPARENT);
         }
@@ -121,13 +116,13 @@ public class OnboardingActivity extends AppIntro
         androidx.core.view.WindowInsetsControllerCompat barsController =
                 androidx.core.view.WindowCompat.getInsetsController(
                         getWindow(), getWindow().getDecorView());
-        barsController.setAppearanceLightNavigationBars(false);
-        barsController.setAppearanceLightStatusBars(false);
+        barsController.setAppearanceLightNavigationBars(true);
+        barsController.setAppearanceLightStatusBars(true);
         // Full-screen briefing: bars stay hidden and only peek back as transient overlays
         // when the user swipes from an edge. This also removes the OEM's white nav scrim.
         hideSystemBars();
         View windowContent = findViewById(android.R.id.content);
-        windowContent.setBackgroundColor(android.graphics.Color.BLACK);
+        windowContent.setBackgroundColor(getColor(R.color.light_background));
         androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(windowContent, (v, insets) -> {
             androidx.core.graphics.Insets bars = insets.getInsets(
                     androidx.core.view.WindowInsetsCompat.Type.systemBars()
@@ -179,10 +174,8 @@ public class OnboardingActivity extends AppIntro
         // Use wizard mode to replace Skip with Back button
         setWizardMode(true);
 
-        ViewPager navPager = findViewById(com.github.appintro.R.id.view_pager);
-        if (navPager != null) {
-            navPager.post(() -> updateNavigationButtons(navPager.getCurrentItem()));
-        }
+        restoreAccessPage = getSharedPreferences("onboarding_permissions", MODE_PRIVATE)
+                .getBoolean("in_progress", false);
 
         // Disable color transitions as our slides don't implement
         // SlideBackgroundColorHolder
@@ -199,7 +192,7 @@ public class OnboardingActivity extends AppIntro
             viewPager.setFocusableInTouchMode(false);
 
             // Set page transformer
-            viewPager.setPageTransformer(true, new FadePageTransformer());
+            if (!restoreAccessPage) viewPager.setPageTransformer(true, new FadePageTransformer());
 
             // AppIntro swallows ACTION_UP when a forward swipe crosses a gated
             // slide, which leaves the pager frozen between two pages. We keep the
@@ -549,12 +542,12 @@ public class OnboardingActivity extends AppIntro
     }
 
     private void hideSystemBars() {
-        getWindow().setNavigationBarColor(android.graphics.Color.BLACK);
+        getWindow().setNavigationBarColor(getColor(R.color.light_navigation));
         androidx.core.view.WindowInsetsControllerCompat controller =
                 androidx.core.view.WindowCompat.getInsetsController(
                         getWindow(), getWindow().getDecorView());
-        controller.setAppearanceLightNavigationBars(false);
-        controller.setAppearanceLightStatusBars(false);
+        controller.setAppearanceLightNavigationBars(true);
+        controller.setAppearanceLightStatusBars(true);
         controller.setSystemBarsBehavior(
                 androidx.core.view.WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
         controller.hide(androidx.core.view.WindowInsetsCompat.Type.systemBars());
@@ -564,6 +557,12 @@ public class OnboardingActivity extends AppIntro
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
         if (hasFocus) {
+            if (restoreAccessPage) {
+                restoreAccessPage = false;
+                ViewPager pager = findViewById(com.github.appintro.R.id.view_pager);
+                pager.setCurrentItem(toAdapterPage(2), false);
+                settledPage = pager.getCurrentItem();
+            }
             hideSystemBars();
             hideNativeBottomChrome();
         }
@@ -916,7 +915,7 @@ public class OnboardingActivity extends AppIntro
         });
 
         dockIndicator = new SquircleIndicatorController();
-        dockIndicator.setSelectedIndicatorColor(ContextCompat.getColor(this, R.color.white));
+        dockIndicator.setSelectedIndicatorColor(ContextCompat.getColor(this, R.color.light_selected_text));
         dockIndicator.setUnselectedIndicatorColor(ContextCompat.getColor(this, R.color.gray500));
         dockIndicator.setDotSize(dotSize);
         dockIndicator.setDotMargin(dotMargin);
@@ -1232,7 +1231,13 @@ public class OnboardingActivity extends AppIntro
         finishOnboarding();
     }
 
+    void continueAfterPermissions() {
+        ViewPager pager = findViewById(com.github.appintro.R.id.view_pager);
+        pager.setCurrentItem(toAdapterPage(3), true);
+    }
+
     public void finishOnboarding() {
+        getSharedPreferences("onboarding_permissions", MODE_PRIVATE).edit().remove("in_progress").remove("skipCamera").remove("skipMic").apply();
         // Mark onboarding as completed
         SharedPreferencesManager sharedPreferencesManager = SharedPreferencesManager.getInstance(this);
 

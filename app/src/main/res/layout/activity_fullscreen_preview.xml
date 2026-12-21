@@ -166,7 +166,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="1.0x"
-            android:textColor="@android:color/white"
+            android:textColor="@color/light_text"
             android:textSize="12sp"
             android:textStyle="bold" />
 
@@ -240,7 +240,7 @@
             android:padding="12dp"
             android:scaleType="centerInside"
             android:src="@drawable/ic_close"
-            app:tint="@android:color/white" />
+            app:tint="@color/light_text" />
 
         <TextView
             android:id="@+id/tvFullscreenTitle"
@@ -253,7 +253,7 @@
             android:gravity="center"
             android:maxLines="1"
             android:text="@string/fullscreen_preview_enter"
-            android:textColor="@android:color/white"
+            android:textColor="@color/light_text"
             android:textSize="14sp"
             android:textStyle="bold" />
 
@@ -272,7 +272,7 @@
             android:paddingEnd="10dp"
             android:text="@string/fullscreen_focus_on"
             android:textAllCaps="false"
-            android:textColor="@android:color/white"
+            android:textColor="@color/light_text"
             android:textSize="12sp"
             app:backgroundTint="#66101418"
             app:cornerRadius="14dp"
@@ -491,7 +491,7 @@
                     android:gravity="center"
                     android:padding="8dp"
                     android:text="center_focus_strong"
-                    android:textColor="@android:color/white"
+                    android:textColor="@color/light_text"
                     android:textSize="22sp" />
 
                 <TextView
@@ -522,7 +522,7 @@
                     android:gravity="center"
                     android:padding="8dp"
                     android:text="exposure"
-                    android:textColor="@android:color/white"
+                    android:textColor="@color/light_text"
                     android:textSize="22sp" />
 
                 <TextView
@@ -554,7 +554,7 @@
                     android:gravity="center"
                     android:padding="8dp"
                     android:text="zoom_in"
-                    android:textColor="@android:color/white"
+                    android:textColor="@color/light_text"
                     android:textSize="22sp" />
 
                 <TextView

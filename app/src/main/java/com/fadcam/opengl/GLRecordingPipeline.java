@@ -3990,7 +3990,9 @@ public class GLRecordingPipeline {
      */
     private void initAudioSettings() {
         com.fadcam.SharedPreferencesManager prefs = com.fadcam.SharedPreferencesManager.getInstance(context);
-        this.audioRecordingEnabled = prefs.isRecordAudioEnabled();
+        this.audioRecordingEnabled = prefs.isRecordAudioEnabled()
+                && context.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)
+                == android.content.pm.PackageManager.PERMISSION_GRANTED;
         this.audioBitrate = prefs.getAudioBitrate();
         this.audioSampleRate = prefs.getAudioSamplingRate();
         this.audioChannelCount = 2;

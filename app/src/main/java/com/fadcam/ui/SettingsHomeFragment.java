@@ -267,6 +267,14 @@ public class SettingsHomeFragment extends BaseFragment {
     }
 
     private void updatePopupChecks(View popupView, SettingsMode mode) {
+        int selected = mode == SettingsMode.ALL ? R.id.mode_all
+                : mode == SettingsMode.FADCAM ? R.id.mode_fadcam : R.id.mode_fadrec;
+        for (int id : new int[]{R.id.mode_all, R.id.mode_fadcam, R.id.mode_fadrec}) {
+            com.google.android.material.card.MaterialCardView card = popupView.findViewById(id);
+            card.setCardBackgroundColor(id == selected ? requireContext().getColor(R.color.light_selected)
+                    : android.graphics.Color.TRANSPARENT);
+        }
+
         TextView checkAll = popupView.findViewById(R.id.check_all);
         TextView checkFadCam = popupView.findViewById(R.id.check_fadcam);
         TextView checkFadRec = popupView.findViewById(R.id.check_fadrec);

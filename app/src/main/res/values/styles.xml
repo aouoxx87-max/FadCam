@@ -101,52 +101,53 @@
         <item name="backgroundTint">@null</item>
     </style>
 
-    <style name="CustomBottomSheetDialogTheme" parent="Theme.MaterialComponents.BottomSheetDialog">
+    <style name="CustomBottomSheetDialogTheme" parent="Theme.MaterialComponents.Light.BottomSheetDialog">
         <item name="bottomSheetStyle">@style/CustomBottomSheetStyle</item>
         <!-- The dialog theme is a full theme, so it does not automatically inherit the app's
              Material palette. Without these, controls inside sheets fall back to the default
              Material purple. -->
-        <item name="colorPrimary">?attr/colorButton</item>
+        <item name="colorPrimary">@color/light_selected_text</item>
         <item name="colorPrimaryVariant">?attr/colorButton</item>
         <item name="colorSecondary">?attr/colorHeading</item>
         <item name="colorSecondaryVariant">?attr/colorHeading</item>
         <item name="colorAccent">?attr/colorHeading</item>
         <item name="android:colorAccent">?attr/colorHeading</item>
-        <item name="colorOnPrimary">@android:color/white</item>
+        <item name="colorOnPrimary">@color/light_surface</item>
         <item name="colorOnSecondary">@android:color/white</item>
-        <item name="colorSurface">?attr/colorDialog</item>
-        <item name="colorOnSurface">@android:color/white</item>
+        <item name="colorSurface">@color/light_surface</item>
+        <item name="colorOnSurface">@color/light_text</item>
         <!-- Container / variant / outline / error roles. Sheets are their own windows, so
              without these the M3 components inside them resolve the Light baseline and
              paint lavender containers and near-white panels over the dark sheet. -->
-        <item name="colorPrimaryContainer">?attr/colorDialog</item>
-        <item name="colorOnPrimaryContainer">@android:color/white</item>
-        <item name="colorSecondaryContainer">?attr/colorDialog</item>
-        <item name="colorOnSecondaryContainer">@android:color/white</item>
+        <item name="colorPrimaryContainer">@color/light_selected</item>
+        <item name="colorOnPrimaryContainer">@color/light_selected_text</item>
+        <item name="colorSecondaryContainer">@color/light_selected</item>
+        <item name="colorOnSecondaryContainer">@color/light_selected_text</item>
         <item name="colorTertiary">?attr/colorHeading</item>
         <item name="colorOnTertiary">@android:color/white</item>
-        <item name="colorSurfaceVariant">?attr/colorDialog</item>
-        <item name="colorOnSurfaceVariant">@android:color/white</item>
+        <item name="colorSurfaceVariant">@color/light_background</item>
+        <item name="colorOnSurfaceVariant">@color/light_muted</item>
         <item name="colorSurfaceContainer">?attr/colorDialog</item>
         <item name="colorSurfaceContainerHigh">?attr/colorDialog</item>
         <item name="colorSurfaceContainerHighest">?attr/colorDialog</item>
-        <item name="colorOutline">#33FFFFFF</item>
-        <item name="colorOutlineVariant">#22FFFFFF</item>
+        <item name="colorOutline">@color/light_outline</item>
+        <item name="colorOutlineVariant">@color/light_outline</item>
         <item name="colorError">@color/amoled_error</item>
         <item name="colorOnError">@android:color/white</item>
         <item name="colorErrorContainer">#8C1D18</item>
         <item name="colorOnErrorContainer">#FFDAD6</item>
-        <item name="android:textColorPrimary">@android:color/white</item>
-        <item name="android:textColorSecondary">@android:color/darker_gray</item>
+        <item name="android:textColorPrimary">@color/light_text</item>
+        <item name="android:textColorSecondary">@color/light_muted</item>
         <item name="colorControlActivated">?attr/colorHeading</item>
         <item name="colorControlNormal">@android:color/darker_gray</item>
         <!-- The sheet is its own window; Material only goes edge-to-edge in it when this is
              enabled and the navigation bar colour is translucent. An opaque colour here made
              every sheet stop above the hidden navigation bar. -->
         <item name="enableEdgeToEdge">true</item>
-        <item name="android:navigationBarColor">@android:color/transparent</item>
-        <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">false</item>
+        <item name="android:navigationBarColor">@color/light_navigation</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">true</item>
         <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+        <item name="android:forceDarkAllowed" tools:targetApi="q">false</item>
     </style>
 
     <style name="CustomSideSheetStyle" parent="Widget.Material3.SideSheet.Modal">
@@ -164,25 +165,25 @@
         <!-- Same gap as the bottom sheet: the side sheet is its own window, so the
              container / variant / outline / error roles must be pinned here too. -->
         <item name="colorPrimaryContainer">?attr/colorDialog</item>
-        <item name="colorOnPrimaryContainer">@android:color/white</item>
+        <item name="colorOnPrimaryContainer">@color/light_selected_text</item>
         <item name="colorSecondaryContainer">?attr/colorDialog</item>
-        <item name="colorOnSecondaryContainer">@android:color/white</item>
+        <item name="colorOnSecondaryContainer">@color/light_text</item>
         <item name="colorTertiary">?attr/colorHeading</item>
         <item name="colorOnTertiary">@android:color/white</item>
         <item name="colorSurfaceVariant">?attr/colorDialog</item>
-        <item name="colorOnSurfaceVariant">@android:color/white</item>
+        <item name="colorOnSurfaceVariant">@color/light_muted</item>
         <item name="colorSurfaceContainer">?attr/colorDialog</item>
         <item name="colorSurfaceContainerHigh">?attr/colorDialog</item>
         <item name="colorSurfaceContainerHighest">?attr/colorDialog</item>
-        <item name="colorOutline">#33FFFFFF</item>
-        <item name="colorOutlineVariant">#22FFFFFF</item>
+        <item name="colorOutline">@color/light_outline</item>
+        <item name="colorOutlineVariant">@color/light_outline</item>
         <item name="colorError">@color/amoled_error</item>
         <item name="colorOnError">@android:color/white</item>
         <item name="colorErrorContainer">#8C1D18</item>
         <item name="colorOnErrorContainer">#FFDAD6</item>
         <item name="enableEdgeToEdge">true</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
-        <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">false</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">true</item>
         <item name="android:windowDrawsSystemBarBackgrounds">true</item>
     </style>
 
@@ -282,7 +283,7 @@
     <style name="SettingsDivider" parent="">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">1dp</item>
-        <item name="android:background">#262626</item>
+        <item name="android:background">@color/light_outline</item>
         <!-- Match SettingsGroupRow horizontal insets (14dp start / 12dp end) -->
         <item name="android:layout_marginStart">14dp</item>
         <item name="android:layout_marginEnd">12dp</item>
@@ -316,71 +317,74 @@
     </style>
 
     <!-- Isolated Pro palette: native feedback must not inherit Material's purple defaults. -->
-    <style name="FadCamProTheme" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+    <style name="FadCamProTheme" parent="Theme.MaterialComponents.Light.NoActionBar">
         <item name="android:fontFamily">sans-serif</item>
-        <item name="android:windowBackground">@color/pro_background</item>
+        <item name="android:windowBackground">@color/light_background</item>
         <item name="android:colorAccent">@color/pro_gold</item>
         <item name="colorAccent">@color/pro_gold</item>
-        <item name="colorPrimary">@color/pro_gold</item>
+        <item name="colorPrimary">@color/light_selected_text</item>
         <item name="colorPrimaryVariant">@color/pro_gold</item>
         <item name="colorSecondary">@color/pro_gold</item>
-        <item name="colorOnPrimary">@color/pro_background</item>
+        <item name="colorOnPrimary">@color/light_surface</item>
         <item name="colorOnSecondary">@color/pro_background</item>
-        <item name="colorSurface">@color/pro_surface</item>
-        <item name="colorOnSurface">@color/pro_text</item>
+        <item name="colorSurface">@color/light_surface</item>
+        <item name="colorOnSurface">@color/light_text</item>
         <item name="colorControlHighlight">#28E8C77B</item>
         <item name="android:statusBarColor">#01000000</item>
         <item name="android:enforceStatusBarContrast" tools:targetApi="q">false</item>
         <item name="android:windowDrawsSystemBarBackgrounds">true</item>
         <item name="android:windowFullscreen">true</item>
-        <item name="android:navigationBarColor">@color/pro_background</item>
-        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:navigationBarColor">@color/light_navigation</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:forceDarkAllowed" tools:targetApi="q">false</item>
     </style>
 
     <!-- What's New: fixed dark dossier surface with Pro gold accents. The activity runs on
          its own theme so Material ripples/links never fall back to the stock purple baseline. -->
-    <style name="Theme.FadCam.WhatsNew" parent="Theme.MaterialComponents.DayNight.NoActionBar">
-        <item name="colorPrimary">@color/pro_gold</item>
+    <style name="Theme.FadCam.WhatsNew" parent="Theme.MaterialComponents.Light.NoActionBar">
+        <item name="colorPrimary">@color/light_selected_text</item>
         <item name="colorPrimaryVariant">@color/pro_gold</item>
         <item name="colorSecondary">@color/pro_gold</item>
         <item name="colorSecondaryVariant">@color/pro_card_champagne</item>
         <item name="colorAccent">@color/pro_gold</item>
-        <item name="colorOnPrimary">@color/pro_background</item>
+        <item name="colorOnPrimary">@color/light_surface</item>
         <item name="colorOnSecondary">@color/pro_background</item>
-        <item name="colorSurface">@color/pro_surface</item>
-        <item name="colorOnSurface">@color/pro_text</item>
-        <item name="android:colorBackground">@color/pro_background</item>
-        <item name="android:windowBackground">@color/pro_background</item>
-        <item name="android:textColorPrimary">@color/pro_text</item>
-        <item name="android:textColorSecondary">@color/pro_text_secondary</item>
+        <item name="colorSurface">@color/light_surface</item>
+        <item name="colorOnSurface">@color/light_text</item>
+        <item name="android:colorBackground">@color/light_background</item>
+        <item name="android:windowBackground">@color/light_background</item>
+        <item name="android:textColorPrimary">@color/light_text</item>
+        <item name="android:textColorSecondary">@color/light_muted</item>
         <item name="colorControlHighlight">#28E8C77B</item>
         <item name="android:statusBarColor">#01000000</item>
-        <item name="android:windowLightStatusBar">false</item>
-        <item name="android:navigationBarColor">@color/pro_background</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:navigationBarColor">@color/light_navigation</item>
+        <item name="android:forceDarkAllowed" tools:targetApi="q">false</item>
     </style>
 
     <!-- Faditor Editor dark immersive theme. Shares the Pro screen's champagne-gold
          palette so the editor reads as part of the premium Faditor suite. -->
-    <style name="Theme.FadCam.FaditorEditor" parent="Theme.Material3.Dark.NoActionBar">
-        <item name="colorSurface">@color/pro_surface</item>
-        <item name="colorSurfaceVariant">#FF252525</item>
-        <item name="colorOnSurface">@color/pro_text</item>
-        <item name="colorOnSurfaceVariant">@color/pro_text_secondary</item>
-        <item name="colorPrimary">@color/pro_gold</item>
-        <item name="colorOnPrimary">@color/pro_background</item>
+    <style name="Theme.FadCam.FaditorEditor" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorSurface">@color/light_surface</item>
+        <item name="colorSurfaceVariant">@color/light_background</item>
+        <item name="colorOnSurface">@color/light_text</item>
+        <item name="colorOnSurfaceVariant">@color/light_muted</item>
+        <item name="colorPrimary">@color/light_selected_text</item>
+        <item name="colorOnPrimary">@color/light_surface</item>
         <item name="colorSecondary">@color/pro_card_champagne</item>
-        <item name="colorSecondaryContainer">@color/pro_card_badge_surface</item>
-        <item name="android:windowBackground">@color/pro_background</item>
+        <item name="colorSecondaryContainer">@color/light_selected</item>
+        <item name="android:windowBackground">@color/light_background</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
-        <item name="android:navigationBarColor">@color/pro_surface</item>
+        <item name="android:navigationBarColor">@color/light_navigation</item>
         <item name="android:windowDrawsSystemBarBackgrounds">true</item>
         <!-- Required for picker_bottom_sheet and InputActionBottomSheetFragment -->
-        <item name="pickerTextSecondary">#999999</item>
-        <item name="pickerTextPrimary">@android:color/white</item>
+        <item name="pickerTextSecondary">@color/light_muted</item>
+        <item name="pickerTextPrimary">@color/light_text</item>
         <item name="colorHeading">@color/pro_gold</item>
-        <item name="pickerGradientStart">@color/black</item>
-        <item name="pickerGradientMid">#FF1A1A1A</item>
-        <item name="pickerGradientEnd">#FF2A2A2A</item>
+        <item name="pickerGradientStart">@color/light_surface</item>
+        <item name="pickerGradientMid">@color/light_surface</item>
+        <item name="pickerGradientEnd">@color/light_background</item>
+        <item name="android:forceDarkAllowed" tools:targetApi="q">false</item>
     </style>
 
     <!-- Dark delete confirmation dialog with red action buttons.
@@ -423,30 +427,31 @@
 
     <!-- Dark, edge-to-edge intro. A light DayNight theme makes some OEMs paint the
          three-button navigation bar white when it peeks in. -->
-    <style name="Theme.FadCam.Onboarding" parent="Theme.Material3.Dark.NoActionBar">
+    <style name="Theme.FadCam.Onboarding" parent="Theme.Material3.Light.NoActionBar">
         <!-- Keep the Material 3 dialog, but tint every M3 accent to the dossier
              palette so ripples and surfaces never fall back to the purple baseline. -->
-        <item name="colorPrimary">@color/dossier_olive_bright</item>
-        <item name="colorOnPrimary">@color/dossier_paper</item>
-        <item name="colorPrimaryContainer">@color/dossier_olive</item>
-        <item name="colorOnPrimaryContainer">@color/dossier_ink</item>
+        <item name="colorPrimary">@color/light_selected_text</item>
+        <item name="colorOnPrimary">@color/light_surface</item>
+        <item name="colorPrimaryContainer">@color/light_selected</item>
+        <item name="colorOnPrimaryContainer">@color/light_selected_text</item>
         <item name="colorSecondary">@color/dossier_olive_bright</item>
         <item name="colorOnSecondary">@color/dossier_paper</item>
-        <item name="colorSecondaryContainer">@color/dossier_olive</item>
-        <item name="colorOnSecondaryContainer">@color/dossier_ink</item>
+        <item name="colorSecondaryContainer">@color/light_selected</item>
+        <item name="colorOnSecondaryContainer">@color/light_selected_text</item>
         <item name="colorControlHighlight">#33C6A66A</item>
-        <item name="colorSurface">#10100F</item>
-        <item name="colorOnSurface">@color/dossier_ink</item>
-        <item name="colorSurfaceVariant">#1A1A18</item>
-        <item name="colorOnSurfaceVariant">@color/dossier_muted</item>
+        <item name="colorSurface">@color/light_surface</item>
+        <item name="colorOnSurface">@color/light_text</item>
+        <item name="colorSurfaceVariant">@color/light_background</item>
+        <item name="colorOnSurfaceVariant">@color/light_muted</item>
         <item name="colorSurfaceContainer">#10100F</item>
         <item name="colorSurfaceContainerHigh">#141413</item>
         <item name="colorSurfaceContainerHighest">#181816</item>
-        <item name="colorOutline">@color/onboarding_card_stroke</item>
-        <item name="android:windowBackground">@color/black</item>
+        <item name="colorOutline">@color/light_outline</item>
+        <item name="android:windowBackground">@color/light_background</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
-        <item name="android:navigationBarColor">@color/black</item>
-        <item name="android:windowLightStatusBar">false</item>
-        <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">false</item>
+        <item name="android:navigationBarColor">@color/light_navigation</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">true</item>
+        <item name="android:forceDarkAllowed" tools:targetApi="q">false</item>
     </style>
 </resources>

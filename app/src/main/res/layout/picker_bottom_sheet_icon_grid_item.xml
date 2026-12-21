@@ -43,7 +43,7 @@
         android:id="@+id/icon_label"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:textColor="@android:color/white"
+        android:textColor="@color/light_icon"
         android:textSize="12sp"
         android:layout_marginTop="4dp"
         android:maxLines="1"

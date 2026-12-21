@@ -25,7 +25,7 @@ public final class SystemBarUtil {
     public static void setNavigationBarColor(Window window, int color) {
         if (window == null) return;
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) {
-            window.setNavigationBarColor(color);
+            window.setNavigationBarColor(Build.VERSION.SDK_INT < 26 ? 0xFF1F2937 : 0xFFF7F9FC);
         }
     }
 
@@ -51,21 +51,7 @@ public final class SystemBarUtil {
     public static void setNavigationBarIconsLight(Window window, boolean light) {
         View decor = window != null ? window.getDecorView() : null;
         if (decor == null) return;
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            android.view.WindowInsetsController c = window.getInsetsController();
-            if (c != null) {
-                int flag = light ? android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS : 0;
-                c.setSystemBarsAppearance(flag, android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS);
-            }
-        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            @SuppressWarnings("deprecation")
-            int vis = decor.getSystemUiVisibility();
-            @SuppressWarnings("deprecation")
-            int result = light
-                    ? vis | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
-                    : vis & ~View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
-            decor.setSystemUiVisibility(result);
-        }
+        androidx.core.view.WindowCompat.getInsetsController(window, decor).setAppearanceLightNavigationBars(true);
     }
 
     /**

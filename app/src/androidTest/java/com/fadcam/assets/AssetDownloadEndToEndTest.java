@@ -49,7 +49,7 @@ public class AssetDownloadEndToEndTest {
         File partial = store.partialFileFor(entry);
         new AssetDownloader(new okhttp3.OkHttpClient()).download(
                 reg.manifest().baseUrl() + entry.file, partial,
-                (done, total) -> { });
+                (done, total, percent) -> { });
         long ms = System.currentTimeMillis() - t0;
         System.out.println(TAG + " E2E downloaded " + partial.length() + " bytes in " + ms + "ms");
 
@@ -98,7 +98,7 @@ public class AssetDownloadEndToEndTest {
 
         File partial = store.partialFileFor(entry);
         new AssetDownloader(new okhttp3.OkHttpClient()).download(
-                reg.manifest().baseUrl() + entry.file, partial, (done, total) -> { });
+                reg.manifest().baseUrl() + entry.file, partial, (done, total, percent) -> { });
 
         assertEquals(entry.size, partial.length());
         assertEquals(entry.sha256, AssetStore.sha256(partial));

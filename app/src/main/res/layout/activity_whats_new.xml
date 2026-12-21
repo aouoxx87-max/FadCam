@@ -5,7 +5,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fitsSystemWindows="false"
-    android:background="#0D0D0D">
+    android:background="@color/light_background">
 
     <!-- Main Content -->
     <LinearLayout
@@ -60,7 +60,7 @@
                     android:src="@drawable/ic_close"
                     android:contentDescription="@string/desc_close"
                     android:scaleType="centerInside"
-                    app:tint="@android:color/white"
+                    app:tint="@color/light_text"
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:padding="6dp"
                     android:layout_marginEnd="8dp" />
@@ -73,7 +73,7 @@
                     android:text="@string/whats_new_heading"
                     android:textSize="18sp"
                     android:textStyle="bold"
-                    android:textColor="@android:color/white"
+                    android:textColor="@color/light_text"
                     android:fontFamily="@font/ubuntu_regular" />
             </LinearLayout>
         </LinearLayout>
@@ -93,7 +93,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/whats_new_intro"
-                android:textColor="#E0E0E0"
+                android:textColor="@color/light_text"
                 android:textSize="11sp"
                 android:lineSpacingExtra="0.5dp"
                 android:fontFamily="@font/ubuntu_regular" />
@@ -102,7 +102,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/whats_new_reenable_hint"
-                android:textColor="#888888"
+                android:textColor="@color/light_muted"
                 android:textSize="10sp"
                 android:lineSpacingExtra="0.5dp"
                 android:fontFamily="@font/ubuntu_regular"
@@ -113,7 +113,7 @@
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"
-            android:background="#333333"
+            android:background="@color/light_surface"
             android:layout_marginHorizontal="24dp"
             android:layout_marginTop="6dp"
             android:layout_marginBottom="6dp" />
@@ -137,7 +137,7 @@
             <View
                 android:layout_width="match_parent"
                 android:layout_height="16dp"
-                android:background="#444444"
+                android:background="@color/light_surface"
                 android:layout_marginVertical="6dp"
                 android:layout_marginHorizontal="8dp"
                 android:alpha="0.7" />
@@ -145,7 +145,7 @@
             <View
                 android:layout_width="280dp"
                 android:layout_height="16dp"
-                android:background="#444444"
+                android:background="@color/light_surface"
                 android:layout_marginVertical="6dp"
                 android:layout_marginHorizontal="8dp"
                 android:alpha="0.7" />
@@ -153,7 +153,7 @@
             <View
                 android:layout_width="match_parent"
                 android:layout_height="16dp"
-                android:background="#444444"
+                android:background="@color/light_surface"
                 android:layout_marginVertical="6dp"
                 android:layout_marginHorizontal="8dp"
                 android:layout_marginTop="16dp"
@@ -162,7 +162,7 @@
             <View
                 android:layout_width="260dp"
                 android:layout_height="16dp"
-                android:background="#444444"
+                android:background="@color/light_surface"
                 android:layout_marginVertical="6dp"
                 android:layout_marginHorizontal="8dp"
                 android:alpha="0.7" />
@@ -170,7 +170,7 @@
             <View
                 android:layout_width="match_parent"
                 android:layout_height="16dp"
-                android:background="#444444"
+                android:background="@color/light_surface"
                 android:layout_marginVertical="6dp"
                 android:layout_marginHorizontal="8dp"
                 android:layout_marginTop="16dp"
@@ -179,7 +179,7 @@
             <View
                 android:layout_width="240dp"
                 android:layout_height="16dp"
-                android:background="#444444"
+                android:background="@color/light_surface"
                 android:layout_marginVertical="6dp"
                 android:layout_marginHorizontal="8dp"
                 android:alpha="0.7" />

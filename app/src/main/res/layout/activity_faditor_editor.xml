@@ -5,7 +5,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@android:color/black"
+    android:background="@color/light_background"
     tools:context="com.fadcam.ui.faditor.FaditorEditorActivity">
 
 <LinearLayout
@@ -146,7 +146,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="00:00"
-                android:textColor="#999999"
+                android:textColor="@color/light_muted"
                 android:textSize="11sp"
                 android:fontFamily="monospace" />
 
@@ -185,7 +185,7 @@
                     android:includeFontPadding="false"
                     android:text="0"
                     android:textSize="8sp"
-                    android:textColor="#777777"
+                    android:textColor="@color/light_muted"
                     android:alpha="0.3" />
             </LinearLayout>
 
@@ -231,7 +231,7 @@
                     android:includeFontPadding="false"
                     android:text="0"
                     android:textSize="8sp"
-                    android:textColor="#777777"
+                    android:textColor="@color/light_muted"
                     android:alpha="0.3" />
             </LinearLayout>
 
@@ -247,7 +247,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="00:00"
-                android:textColor="#999999"
+                android:textColor="@color/light_muted"
                 android:textSize="11sp"
                 android:fontFamily="monospace" />
         </LinearLayout>
@@ -308,7 +308,7 @@
                     android:gravity="center"
                     android:fontFamily="@font/materialicons"
                     android:text="content_cut"
-                    android:textColor="#888888"
+                    android:textColor="@color/light_muted"
                     android:textSize="22sp" />
 
                 <TextView
@@ -316,7 +316,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/faditor_tool_trim"
-                    android:textColor="#888888"
+                    android:textColor="@color/light_muted"
                     android:textSize="11sp"
                     android:gravity="center"
                     android:textAlignment="center"
@@ -343,7 +343,7 @@
                     android:gravity="center"
                     android:fontFamily="@font/materialicons"
                     android:text="speed"
-                    android:textColor="#888888"
+                    android:textColor="@color/light_muted"
                     android:textSize="22sp" />
 
                 <TextView
@@ -351,7 +351,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/faditor_tool_speed"
-                    android:textColor="#888888"
+                    android:textColor="@color/light_muted"
                     android:textSize="11sp"
                     android:gravity="center"
                     android:textAlignment="center"
@@ -378,7 +378,7 @@
                     android:gravity="center"
                     android:fontFamily="@font/materialicons"
                     android:text="volume_up"
-                    android:textColor="#888888"
+                    android:textColor="@color/light_muted"
                     android:textSize="22sp" />
 
                 <TextView
@@ -386,7 +386,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/faditor_tool_sound"
-                    android:textColor="#888888"
+                    android:textColor="@color/light_muted"
                     android:textSize="11sp"
                     android:gravity="center"
                     android:textAlignment="center"
@@ -413,7 +413,7 @@
                     android:gravity="center"
                     android:fontFamily="@font/materialicons"
                     android:text="rotate_right"
-                    android:textColor="#888888"
+                    android:textColor="@color/light_muted"
                     android:textSize="22sp" />
 
                 <TextView
@@ -421,7 +421,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/faditor_tool_rotate"
-                    android:textColor="#888888"
+                    android:textColor="@color/light_muted"
                     android:textSize="11sp"
                     android:gravity="center"
                     android:textAlignment="center"
@@ -448,7 +448,7 @@
                     android:gravity="center"
                     android:fontFamily="@font/materialicons"
                     android:text="flip"
-                    android:textColor="#888888"
+                    android:textColor="@color/light_muted"
                     android:textSize="22sp" />
 
                 <TextView
@@ -456,7 +456,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/faditor_tool_flip"
-                    android:textColor="#888888"
+                    android:textColor="@color/light_muted"
                     android:textSize="11sp"
                     android:gravity="center"
                     android:textAlignment="center"
@@ -483,7 +483,7 @@
                     android:gravity="center"
                     android:fontFamily="@font/materialicons"
                     android:text="crop"
-                    android:textColor="#888888"
+                    android:textColor="@color/light_muted"
                     android:textSize="22sp" />
 
                 <TextView
@@ -491,7 +491,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/faditor_tool_crop"
-                    android:textColor="#888888"
+                    android:textColor="@color/light_muted"
                     android:textSize="11sp"
                     android:gravity="center"
                     android:textAlignment="center"
@@ -518,7 +518,7 @@
                     android:gravity="center"
                     android:fontFamily="@font/materialicons"
                     android:text="aspect_ratio"
-                    android:textColor="#888888"
+                    android:textColor="@color/light_muted"
                     android:textSize="22sp" />
 
                 <TextView
@@ -526,7 +526,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/faditor_tool_canvas"
-                    android:textColor="#888888"
+                    android:textColor="@color/light_muted"
                     android:textSize="11sp"
                     android:gravity="center"
                     android:textAlignment="center"
@@ -553,7 +553,7 @@
                     android:gravity="center"
                     android:fontFamily="@font/materialicons"
                     android:text="graphic_eq"
-                    android:textColor="#888888"
+                    android:textColor="@color/light_muted"
                     android:textSize="22sp" />
 
                 <TextView
@@ -561,7 +561,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/faditor_tool_audio"
-                    android:textColor="#888888"
+                    android:textColor="@color/light_muted"
                     android:textSize="11sp"
                     android:gravity="center"
                     android:textAlignment="center"
@@ -588,7 +588,7 @@
                     android:gravity="center"
                     android:fontFamily="@font/materialicons"
                     android:text="carpenter"
-                    android:textColor="#888888"
+                    android:textColor="@color/light_muted"
                     android:textSize="22sp" />
 
                 <TextView
@@ -596,7 +596,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/faditor_tool_split"
-                    android:textColor="#888888"
+                    android:textColor="@color/light_muted"
                     android:textSize="11sp"
                     android:gravity="center"
                     android:textAlignment="center"
@@ -623,7 +623,7 @@
                     android:gravity="center"
                     android:fontFamily="@font/materialicons"
                     android:text="delete"
-                    android:textColor="#888888"
+                    android:textColor="@color/light_muted"
                     android:textSize="22sp" />
 
                 <TextView
@@ -631,7 +631,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/faditor_tool_delete"
-                    android:textColor="#888888"
+                    android:textColor="@color/light_muted"
                     android:textSize="11sp"
                     android:gravity="center"
                     android:textAlignment="center"
@@ -658,7 +658,7 @@
                     android:gravity="center"
                     android:fontFamily="@font/materialicons"
                     android:text="content_copy"
-                    android:textColor="#888888"
+                    android:textColor="@color/light_muted"
                     android:textSize="22sp" />
 
                 <TextView
@@ -666,7 +666,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/faditor_tool_duplicate"
-                    android:textColor="#888888"
+                    android:textColor="@color/light_muted"
                     android:textSize="11sp"
                     android:gravity="center"
                     android:textAlignment="center"
@@ -693,7 +693,7 @@
                     android:gravity="center"
                     android:fontFamily="@font/materialicons"
                     android:text="add_circle"
-                    android:textColor="#888888"
+                    android:textColor="@color/light_muted"
                     android:textSize="22sp" />
 
                 <TextView
@@ -701,7 +701,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/faditor_tool_add"
-                    android:textColor="#888888"
+                    android:textColor="@color/light_muted"
                     android:textSize="11sp"
                     android:gravity="center"
                     android:textAlignment="center"
@@ -720,7 +720,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:background="#FF1A1A1A"
+        android:background="@color/light_surface"
         android:elevation="4dp"
         android:visibility="gone">
 
@@ -759,7 +759,7 @@
                 android:layout_height="40dp"
                 android:gravity="center"
                 android:text="@string/faditor_cancel"
-                android:textColor="#FFCCCCCC"
+                android:textColor="@color/light_muted"
                 android:textSize="14sp"
                 android:paddingStart="16dp"
                 android:paddingEnd="16dp"
@@ -778,7 +778,7 @@
                 android:gravity="center"
                 android:fontFamily="@font/materialicons"
                 android:text="restart_alt"
-                android:textColor="#FF888888"
+                android:textColor="@color/light_muted"
                 android:textSize="24sp"
                 android:paddingStart="12dp"
                 android:paddingEnd="12dp"
@@ -878,7 +878,7 @@
             android:gravity="center_vertical"
             android:paddingStart="4dp"
             android:paddingEnd="4dp"
-            android:background="#FF1A1A1A"
+            android:background="@color/light_surface"
             android:elevation="2dp">
 
             <!-- Back to editor -->
@@ -972,7 +972,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/faditor_exporting"
-                android:textColor="#AAAAAA"
+                android:textColor="@color/light_muted"
                 android:textSize="14sp"
                 android:layout_marginTop="16dp" />
 

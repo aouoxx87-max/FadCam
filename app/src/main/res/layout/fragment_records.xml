@@ -38,7 +38,7 @@
                 android:padding="2dp"
                 android:src="@drawable/ic_close"
                 android:contentDescription="@string/universal_close"
-                app:tint="@android:color/white"
+                app:tint="@color/light_text"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:visibility="gone" />
 
@@ -74,7 +74,7 @@
                         android:layout_height="wrap_content"
                         android:gravity="start|center_vertical"
                         android:text="@string/records_title"
-                        android:textColor="@android:color/white"
+                        android:textColor="@color/light_text"
                         android:textSize="20sp"
                         android:textStyle="bold" />
 
@@ -90,14 +90,14 @@
                             android:layout_width="12dp"
                             android:layout_height="12dp"
                             android:src="@drawable/ic_stat_playback"
-                            app:tint="#CCFFFFFF" />
+                            app:tint="@color/light_text" />
 
                         <com.fadcam.ui.utils.AnimatedTextView
                             android:id="@+id/text_records_stat_videos"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="3dp"
-                            android:textColor="#CCFFFFFF"
+                            android:textColor="@color/light_text"
                             android:textSize="11sp"
                             android:textStyle="bold"
                             tools:text="82" />
@@ -107,14 +107,14 @@
                             android:layout_height="12dp"
                             android:layout_marginStart="10dp"
                             android:src="@drawable/ic_photo"
-                            app:tint="#CCFFFFFF" />
+                            app:tint="@color/light_text" />
 
                         <com.fadcam.ui.utils.AnimatedTextView
                             android:id="@+id/text_records_stat_photos"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="3dp"
-                            android:textColor="#CCFFFFFF"
+                            android:textColor="@color/light_text"
                             android:textSize="11sp"
                             android:textStyle="bold"
                             tools:text="20" />
@@ -124,14 +124,14 @@
                             android:layout_height="12dp"
                             android:layout_marginStart="10dp"
                             android:src="@drawable/database_24px"
-                            app:tint="#CCFFFFFF" />
+                            app:tint="@color/light_text" />
 
                         <com.fadcam.ui.utils.AnimatedTextView
                             android:id="@+id/text_records_stat_size"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="3dp"
-                            android:textColor="#CCFFFFFF"
+                            android:textColor="@color/light_text"
                             android:textSize="11sp"
                             android:textStyle="bold"
                             tools:text="1.8 GB" />
@@ -146,7 +146,7 @@
                 android:padding="2dp"
                 android:src="@drawable/ic_two_line_hamburger"
                 android:contentDescription="@string/more_options"
-                app:tint="@android:color/white"
+                app:tint="@color/light_text"
                 android:background="?attr/selectableItemBackgroundBorderless" />
 
             <FrameLayout
@@ -166,7 +166,7 @@
                     android:layout_height="20dp"
                     android:layout_gravity="center"
                     android:src="@drawable/avd_check_draw"
-                    app:tint="@android:color/white"
+                    app:tint="@color/light_text"
                     android:contentDescription="@string/trash_select_all" />
             </FrameLayout>
         </LinearLayout>
@@ -193,7 +193,7 @@
                     android:layout_width="20dp"
                     android:layout_height="20dp"
                     android:src="@drawable/ic_delete_white"
-                    app:tint="@android:color/white" />
+                    app:tint="@color/light_text" />
 
                 <com.fadcam.ui.utils.AnimatedTextView
                     android:id="@+id/records_header_delete_title"
@@ -202,7 +202,7 @@
                     android:layout_marginStart="8dp"
                     android:layout_weight="1"
                     android:text="@string/records_delete_header_default_title"
-                    android:textColor="@android:color/white"
+                    android:textColor="@color/light_text"
                     android:textSize="16sp"
                     android:textStyle="bold" />
 
@@ -255,7 +255,7 @@
                     android:layout_weight="1"
                     android:ellipsize="end"
                     android:maxLines="1"
-                    android:textColor="#E6FFFFFF"
+                    android:textColor="@color/light_text"
                     android:textSize="13sp"
                     tools:text="Large video file.mp4" />
 
@@ -264,7 +264,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="10dp"
-                    android:textColor="#CCFFFFFF"
+                    android:textColor="@color/light_text"
                     android:textSize="12sp"
                     tools:text="ETA 14s" />
             </LinearLayout>
@@ -274,7 +274,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
-                android:textColor="#CCFFFFFF"
+                android:textColor="@color/light_text"
                 android:textSize="12sp"
                 tools:text="2 of 3 complete • 1 failed" />
         </LinearLayout>
@@ -316,7 +316,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/records_repair_banner_title"
-                    android:textColor="#EF9A9A"
+                    android:textColor="#991B1B"
                     android:textStyle="bold"
                     android:textSize="12sp" />
 
@@ -325,7 +325,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:textColor="#EF9A9A"
+                    android:textColor="#991B1B"
                     android:textSize="12sp" />
 
                 <TextView
@@ -333,7 +333,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:textColor="#C99A9A"
+                    android:textColor="#7F1D1D"
                     android:textSize="11sp" />
             </LinearLayout>
 
@@ -344,7 +344,7 @@
                 android:padding="4dp"
                 android:layout_marginStart="4dp"
                 android:src="@drawable/ic_cross"
-                app:tint="#EF9A9A"
+                app:tint="#991B1B"
                 android:contentDescription="@string/records_repair_banner_dismiss"
                 android:background="?attr/selectableItemBackgroundBorderless" />
         </LinearLayout>
@@ -773,7 +773,7 @@
         android:layout_marginTop="2dp"
         android:layout_marginBottom="6dp"
         android:paddingBottom="8dp"
-        android:textColor="#99FFFFFF"
+        android:textColor="@color/light_text"
         android:textSize="12sp"
         android:visibility="gone"
         app:layout_constraintTop_toBottomOf="@id/records_miniapps_filter_row"
@@ -853,7 +853,7 @@
             android:layout_width="80dp"
             android:layout_height="80dp"
             android:src="@drawable/ic_no_videos"
-            app:tint="#80FFFFFF"
+            app:tint="@color/light_text"
             android:contentDescription="@string/no_videos_found"
             android:layout_marginBottom="16dp"/>
         <TextView
@@ -862,7 +862,7 @@
             android:layout_height="wrap_content"
             android:text="@string/no_recordings_yet"
             android:textSize="18sp"
-            android:textColor="#80FFFFFF"
+            android:textColor="@color/light_text"
             android:gravity="center"/>
     </LinearLayout>
 
@@ -903,7 +903,7 @@
         app:icon="@drawable/ic_list"
         app:backgroundTint="?attr/colorPrimary"
         app:iconTint="@android:color/white"
-        android:textColor="@android:color/white"
+        android:textColor="@color/light_text"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent" />
 

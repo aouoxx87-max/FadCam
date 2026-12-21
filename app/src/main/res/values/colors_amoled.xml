@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Pure black background for true AMOLED - explicit values to ensure consistency -->
-    <color name="amoled_background">#FF000000</color>
-    <color name="amoled_surface">#FF000000</color>
-    <color name="amoled_surface_dark">#FF000000</color>
+    <color name="amoled_background">@color/light_background</color>
+    <color name="amoled_surface">@color/light_surface</color>
+    <color name="amoled_surface_dark">@color/light_background</color>
     
     <!-- Additional black variants for different UI elements -->
     <color name="amoled_black_pure">#FF000000</color>
@@ -12,28 +12,28 @@
     <!-- Faded Night chrome: the surface the editor's header uses. Tab headers, the status
          band and the dock all share it, so the chrome reads as one layer sitting a hair
          above the black content instead of merging into it. -->
-    <color name="amoled_chrome">#181A1B</color>
+    <color name="amoled_chrome">@color/light_surface</color>
     <!-- Cards and the editor header are the same surface as the chrome. -->
     <color name="amoled_card">@color/amoled_chrome</color>
-    <color name="amoled_text_primary">#E0E0E0</color>
-    <color name="amoled_text_secondary">#A0A0A0</color>
-    <color name="amoled_border">#232323</color>
-    <color name="amoled_accent">#44484D</color>
-    <color name="amoled_dialog">#181A1B</color>
-    <color name="amoled_heading">#CCCCCC</color>
-    <color name="amoled_statusbar">#000000</color>
-    <color name="amoled_button">#232323</color>
-    <color name="amoled_on_surface">#E0E0E0</color>
+    <color name="amoled_text_primary">@color/light_text</color>
+    <color name="amoled_text_secondary">@color/light_muted</color>
+    <color name="amoled_border">@color/light_outline</color>
+    <color name="amoled_accent">@color/light_icon</color>
+    <color name="amoled_dialog">@color/light_surface</color>
+    <color name="amoled_heading">@color/light_text</color>
+    <color name="amoled_statusbar">@color/light_surface</color>
+    <color name="amoled_button">@color/light_selected</color>
+    <color name="amoled_on_surface">@color/light_text</color>
     <color name="amoled_on_primary">#E0E0E0</color>
-    <color name="amoled_primary">#232323</color>
+    <color name="amoled_primary">@color/light_icon</color>
     <color name="amoled_primary_variant">#181A1B</color>
-    <color name="amoled_secondary">#44484D</color>
+    <color name="amoled_secondary">@color/light_selected</color>
     <color name="amoled_secondary_variant">#232323</color>
-    <color name="amoled_background_dark">#000000</color>
+    <color name="amoled_background_dark">@color/light_background</color>
     <color name="amoled_on_secondary">#E0E0E0</color>
-    <color name="amoled_on_background">#E0E0E0</color>
+    <color name="amoled_on_background">@color/light_text</color>
     <color name="amoled_error">#B00020</color>
-    <color name="amoled_outline">#232323</color>
+    <color name="amoled_outline">@color/light_outline</color>
     <color name="amoled_icon">#CCCCCC</color>
     <color name="amoled_text_secondary_dark">#B3B3B3</color>
     <!-- Very dark inactive slider color for AMOLED theme -->

@@ -43,7 +43,7 @@ public class AssetOpenCvTest {
         for (AssetManifest.Entry e : entries) {
             File partial = reg.store().partialFileFor(e);
             new AssetDownloader(new okhttp3.OkHttpClient()).download(
-                    reg.manifest().baseUrl() + e.file, partial, (done, total) -> { });
+                    reg.manifest().baseUrl() + e.file, partial, (done, total, percent) -> { });
             pending.add(partial);
         }
         AssetInstaller.installAll(Asset.OPENCV, reg.store(), entries, pending);
