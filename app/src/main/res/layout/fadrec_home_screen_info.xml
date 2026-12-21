@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content">
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/rowCamera"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="@dimen/home_row_margin_b"
+        android:clickable="true"
+        android:focusable="true"
+        android:nextFocusUp="@+id/btnGetPro"
+        android:nextFocusDown="@+id/rowEstimateTime"
+        app:cardBackgroundColor="@android:color/transparent"
+        app:cardCornerRadius="10dp"
+        app:cardElevation="0dp"
+        app:rippleColor="#22FFFFFF"
+        app:strokeWidth="0dp" android:stateListAnimator="@null">
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:paddingStart="@dimen/home_row_padding_h" android:paddingTop="@dimen/home_row_padding_v" android:paddingEnd="@dimen/home_row_padding_h" android:paddingBottom="@dimen/home_row_padding_v" android:clipChildren="false" android:clipToPadding="false">
+
+            <FrameLayout android:layout_width="@dimen/home_row_icon_container_w" android:layout_height="@dimen/home_row_icon_container_h" android:layout_marginEnd="@dimen/home_row_icon_margin_end" android:clipChildren="false" android:clipToPadding="false">
+                <ImageView android:id="@+id/ivCameraIcon" android:layout_width="@dimen/home_row_icon_art" android:layout_height="@dimen/home_row_icon_art" android:layout_gravity="center" android:src="@drawable/ic_camera_back" android:contentDescription="@null" android:importantForAccessibility="no" android:scaleType="fitCenter" />
+            </FrameLayout>
+
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:clipChildren="false" android:clipToPadding="false">
+
+                <com.fadcam.ui.utils.AnimatedTextView android:id="@+id/tvCameraTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Rear Camera" android:textColor="?attr/homeRailTextPrimary" android:textSize="@dimen/home_text_rail_title" android:textStyle="bold" />
+
+                <com.fadcam.ui.utils.AnimatedTextView android:id="@+id/tvCameraSubtitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="4K • 60fps" android:textColor="?attr/homeRailTextSecondary" android:textSize="@dimen/home_text_rail_subtitle" />
+
+            </LinearLayout>
+
+            <ImageView android:layout_width="@dimen/home_chevron_size" android:layout_height="@dimen/home_chevron_size" android:layout_marginStart="2dp" android:src="@drawable/ic_arrow_right" app:tint="#555555" android:contentDescription="@string/desc_open_settings" />
+
+        </LinearLayout>
+
+    </com.google.android.material.card.MaterialCardView>
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginStart="@dimen/home_divider_margin_start"
+        android:layout_marginEnd="@dimen/home_divider_margin_e"
+        android:layout_marginBottom="@dimen/home_divider_margin_b"
+        android:alpha="0.5"
+        android:background="#22FFFFFF" />
+</LinearLayout>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/home_land_gap" app:cardBackgroundColor="?attr/homeRailCardSurface" app:cardCornerRadius="@dimen/home_land_card_radius" app:cardElevation="@dimen/home_land_card_elevation_s" app:strokeColor="?attr/homeRailCardBorder" app:strokeWidth="@dimen/home_land_card_stroke">
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center_vertical" android:padding="@dimen/home_land_gap_l">
+        <include layout="@layout/card_floating_controls" />
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

@@ -15,6 +15,9 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.SystemClock;
 import android.util.DisplayMetrics;
+import android.view.LayoutInflater;
+import android.view.ViewGroup;
+import android.view.ViewStub;
 import android.view.Surface;
 import android.view.View;
 import android.view.WindowManager;
@@ -212,6 +215,35 @@ public class FadRecHomeFragment extends HomeFragment {
         );
     }
 
+    @NonNull
+    @Override
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
+                             @Nullable Bundle savedInstanceState) {
+        View root = super.onCreateView(inflater, container, savedInstanceState);
+        inflater.inflate(R.layout.fadrec_home_header, root.findViewById(R.id.homeHeaderHost), true);
+        for (int slot : new int[]{R.id.screenInfoSlot, R.id.screenClockSlot, R.id.screenControlsSlot}) {
+            ((ViewStub) root.findViewById(slot)).inflate();
+        }
+        // Screen recording keeps its original storage/elapsed and clock/stats/controls columns.
+        View elapsed = root.findViewById(R.id.cardElapsedHero);
+        ((ViewGroup) elapsed.getParent()).removeView(elapsed);
+        ((ViewGroup) root.findViewById(R.id.cardStorage).getParent()).addView(elapsed);
+        for (int id : new int[]{R.id.segment_fadcam, R.id.segment_fadrec, R.id.segment_fadmic}) {
+            View segment = root.findViewById(id);
+            segment.setNextFocusUpId(R.id.btnGetPro);
+            segment.setNextFocusDownId(R.id.rowCamera);
+        }
+        root.findViewById(R.id.rowEstimateTime).setNextFocusUpId(R.id.rowCamera);
+        if (root.findViewById(R.id.cardRailTogglePortrait) != null) {
+            root.findViewById(R.id.rowStorageAvailable).setNextFocusDownId(R.id.cardClock);
+            elapsed.setNextFocusDownId(R.id.cardClock);
+            View stats = root.findViewById(R.id.cardStats);
+            stats.setNextFocusUpId(R.id.cardClock);
+            stats.setNextFocusDownId(R.id.switchFloatingControls);
+        }
+        return root;
+    }
+
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
@@ -223,10 +255,10 @@ public class FadRecHomeFragment extends HomeFragment {
         // Setup button click handlers
         setupButtonHandlers(view);
 
-        // Override the camera row click handler: open screen recording settings
-        // (parent HomeFragment sets it to open VideoSettingsFragment)
+        // The screen-info row opens screen recording settings.
         View rowCamera = view.findViewById(com.fadcam.R.id.rowCamera);
         if (rowCamera != null) {
+            com.fadcam.Utils.attachPressScale(rowCamera, 1.03f, false);
             rowCamera.setOnClickListener(v -> {
                 if (getActivity() != null) {
                     com.fadcam.ui.OverlayNavUtil.show(
@@ -506,47 +538,6 @@ public class FadRecHomeFragment extends HomeFragment {
         updateCardForScreenRecording(rootView);
         configurePreviewCardForScreenRecording(rootView);
         
-        // Hide recording tiles (AF, exposure, zoom - camera specific).
-        // NOTE: the floating-controls card (avatar toggle) is inserted INTO the
-        // AF tile's parent FrameLayout, so the container must stay visible —
-        // only the tile buttons and their value labels are hidden.
-        View tileAfToggle = rootView.findViewById(com.fadcam.R.id.tile_af_toggle);
-        if (tileAfToggle != null) {
-            tileAfToggle.setVisibility(View.GONE);
-        }
-        View tileExp = rootView.findViewById(com.fadcam.R.id.tile_exp);
-        if (tileExp != null) {
-            tileExp.setVisibility(View.GONE);
-        }
-        
-        View tileZoom = rootView.findViewById(com.fadcam.R.id.tile_zoom);
-        if (tileZoom != null) {
-            tileZoom.setVisibility(View.GONE);
-        }
-        
-        // Hide the per-tile value labels too — they are separate TextViews that
-        // would otherwise linger as ghosts next to the floating-controls card.
-        View tileAfStatus = rootView.findViewById(com.fadcam.R.id.tile_af_status_icon);
-        if (tileAfStatus != null) {
-            tileAfStatus.setVisibility(View.GONE);
-        }
-        View tileExpLabel = rootView.findViewById(com.fadcam.R.id.tile_exp_label);
-        if (tileExpLabel != null) {
-            tileExpLabel.setVisibility(View.GONE);
-        }
-        View tileZoomLabel = rootView.findViewById(com.fadcam.R.id.tile_zoom_label);
-        if (tileZoomLabel != null) {
-            tileZoomLabel.setVisibility(View.GONE);
-        }
-        
-        // Hide recording controls title (AF · Exposure · Zoom)
-        View tvRecordingControlsTitle = rootView.findViewById(com.fadcam.R.id.tv_recording_controls_title);
-        if (tvRecordingControlsTitle != null) {
-            tvRecordingControlsTitle.setVisibility(View.GONE);
-            FLog.d(TAG, "Recording controls title hidden");
-        }
-        
-        // Setup floating controls toggle card in the tiles area
         setupFloatingControlsCard(rootView);
         
         FLog.d(TAG, "Camera controls hidden");
@@ -559,78 +550,49 @@ public class FadRecHomeFragment extends HomeFragment {
         }
     }
     
-    /**
-     * Setup floating controls toggle card in the camera tiles area.
-     * Shows toggle switch to enable/disable floating assistive touch overlay.
-     */
+    /** Bind the screen recorder's floating overlay switch. */
     private void setupFloatingControlsCard(View rootView) {
-        // Inflate floating controls card
-        View cardFloatingControls = getLayoutInflater().inflate(
-            com.fadcam.R.layout.card_floating_controls,
-            null
-        );
-        
-        // Insert the card FULL-WIDTH where the tiles row sits (inside the
-        // recording-controls card's vertical container), then hide the tiles
-        // row. Inserting into tile_af_toggle's FrameLayout would squeeze the
-        // card to 1/3 width and push the avatar next to the title.
-        View tilesRow = rootView.findViewById(com.fadcam.R.id.includeRecordingTiles);
-        android.view.ViewGroup tilesParent = null;
-        int insertIndex = 0;
-        if (tilesRow != null && tilesRow.getParent() instanceof android.view.ViewGroup) {
-            tilesParent = (android.view.ViewGroup) tilesRow.getParent();
-            insertIndex = tilesParent.indexOfChild(tilesRow);
-        }
-        
-        if (tilesParent != null) {
-            // Replace the tiles row position with the floating controls card
-            tilesParent.addView(cardFloatingControls, insertIndex);
-            tilesRow.setVisibility(View.GONE);
-            
-            // Setup switch
-            com.fadcam.ui.AvatarToggleView switchFloatingControls = 
-                cardFloatingControls.findViewById(com.fadcam.R.id.switchFloatingControls);
-            
-            if (switchFloatingControls != null) {
-                // Set initial state from SharedPreferences
-                boolean isEnabled = sharedPreferencesManager.isFloatingControlsEnabled();
-                switchFloatingControls.setChecked(isEnabled);
-                
-                // Handle switch toggle
-                switchFloatingControls.setOnCheckedChangeListener((buttonView, isChecked) -> {
-                    if (isChecked) {
-                        // Request overlay permission if not granted
-                        if (!android.provider.Settings.canDrawOverlays(requireContext())) {
-                            // Show permission dialog
-                            requestOverlayPermission();
-                            // Uncheck the switch until permission is granted
-                            switchFloatingControls.setChecked(false);
-                        } else {
-                            // Enable unified annotation overlay
-                            sharedPreferencesManager.setFloatingControlsEnabled(true);
-                            startAnnotationService();
-                        }
-                    } else {
-                        // Disable annotation overlay
-                        sharedPreferencesManager.setFloatingControlsEnabled(false);
-                        stopAnnotationService();
-                    }
-                });
-                
-                // If already enabled and permission granted, start unified annotation service
-                if (isEnabled && android.provider.Settings.canDrawOverlays(requireContext())) {
-                    startAnnotationService();
-                }
-            }
+        View cardFloatingControls = rootView.findViewById(R.id.cardFloatingControls);
+        com.fadcam.ui.AvatarToggleView switchFloatingControls =
+            cardFloatingControls.findViewById(com.fadcam.R.id.switchFloatingControls);
 
-            cardFloatingControls.setOnClickListener(v -> {
-                if (switchFloatingControls != null) {
-                    switchFloatingControls.performClick();
+        if (switchFloatingControls != null) {
+            // Set initial state from SharedPreferences
+            boolean isEnabled = sharedPreferencesManager.isFloatingControlsEnabled();
+            switchFloatingControls.setChecked(isEnabled);
+
+            // Handle switch toggle
+            switchFloatingControls.setOnCheckedChangeListener((buttonView, isChecked) -> {
+                if (isChecked) {
+                    // Request overlay permission if not granted
+                    if (!android.provider.Settings.canDrawOverlays(requireContext())) {
+                        // Show permission dialog
+                        requestOverlayPermission();
+                        // Uncheck the switch until permission is granted
+                        switchFloatingControls.setChecked(false);
+                    } else {
+                        // Enable unified annotation overlay
+                        sharedPreferencesManager.setFloatingControlsEnabled(true);
+                        startAnnotationService();
+                    }
+                } else {
+                    // Disable annotation overlay
+                    sharedPreferencesManager.setFloatingControlsEnabled(false);
+                    stopAnnotationService();
                 }
             });
-            
-            FLog.d(TAG, "Floating controls card added");
+
+            // If already enabled and permission granted, start unified annotation service
+            if (isEnabled && android.provider.Settings.canDrawOverlays(requireContext())) {
+                startAnnotationService();
+            }
         }
+
+        cardFloatingControls.setOnClickListener(v -> {
+            if (switchFloatingControls != null) {
+                switchFloatingControls.performClick();
+            }
+        });
     }
     
     /**
@@ -2112,11 +2074,6 @@ public class FadRecHomeFragment extends HomeFragment {
     }
 
     @Override
-    protected boolean suppressDefaultCameraRowUpdates() {
-        return true;
-    }
-
-    @Override
     protected boolean suppressDefaultElapsedRowUpdates() {
         return true;
     }
@@ -2653,17 +2610,9 @@ public class FadRecHomeFragment extends HomeFragment {
         View rootView = getView();
         View camSwitchBtn = rootView.findViewById(com.fadcam.R.id.buttonCamSwitch);
         View torchBtn = rootView.findViewById(com.fadcam.R.id.buttonTorchSwitch);
-        View tileAfToggle = rootView.findViewById(com.fadcam.R.id.tile_af_toggle);
-        View tileExp = rootView.findViewById(com.fadcam.R.id.tile_exp);
-        View tileZoom = rootView.findViewById(com.fadcam.R.id.tile_zoom);
-        View tvRecordingControlsTitle = rootView.findViewById(com.fadcam.R.id.tv_recording_controls_title);
 
         if (camSwitchBtn != null) camSwitchBtn.setVisibility(View.GONE);
         if (torchBtn != null) torchBtn.setVisibility(View.GONE);
-        if (tileAfToggle != null) tileAfToggle.setVisibility(View.GONE);
-        if (tileExp != null) tileExp.setVisibility(View.GONE);
-        if (tileZoom != null) tileZoom.setVisibility(View.GONE);
-        if (tvRecordingControlsTitle != null) tvRecordingControlsTitle.setVisibility(View.GONE);
         configurePreviewCardForScreenRecording(rootView);
         if (!animate) {
             screenCardInfoInitialized = true;

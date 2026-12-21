@@ -1691,7 +1691,11 @@ public class MainActivity extends AppCompatActivity {
     private void applyBandToFragment(androidx.fragment.app.Fragment fragment) {
         if (fragment == null || fragment.getView() == null) return;
         View root = fragment.getView();
-        View header = root.findViewById(R.id.header_bar);
+        // The shared home shell has a header only when its mode supplies one. Resolve
+        // against this fragment, not the selected tab preference (tabs can be restored hidden).
+        View headerHost = fragment instanceof com.fadcam.ui.HomeFragment
+                ? root.findViewById(R.id.homeHeaderHost) : root;
+        View header = headerHost.findViewById(R.id.header_bar);
         if (header == null) header = root.findViewById(R.id.fixed_header);
         if (header != null) {
             // A header paints the band with its own colour; its content sits below the inset.

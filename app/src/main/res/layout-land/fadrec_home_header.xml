@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:id="@+id/header_bar" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingStart="@dimen/home_land_header_padding_h" android:paddingEnd="@dimen/home_land_header_padding_h" android:paddingTop="@dimen/home_land_header_padding_top" android:paddingBottom="@dimen/home_land_header_padding_bottom" android:clipChildren="false" android:clipToPadding="false">
+
+    <!-- Hamburger menu button -->
+    <FrameLayout
+        android:id="@+id/hamburgerBtnContainer"
+        android:layout_width="@dimen/home_land_row_l"
+        android:layout_height="@dimen/home_land_touch_xl"
+        android:layout_marginEnd="@dimen/home_land_gap_3xl"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent">
+
+        <ImageView
+            android:id="@+id/btnHamburgerMenu"
+            android:layout_width="@dimen/home_land_touch_s"
+            android:layout_height="@dimen/home_land_touch_s"
+            android:layout_gravity="center_vertical|start"
+            android:padding="@dimen/home_land_gap_xs"
+            android:src="@drawable/ic_home_hamburger"
+            app:tint="@color/light_text"
+            android:contentDescription="@string/home_menu"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:clickable="true"
+            android:focusable="true"
+            android:nextFocusDown="@+id/ivAppTitle" />
+
+        <!-- Hamburger Update Badge -->
+        <TextView
+            android:id="@+id/hamburgerBadgeDot"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top|end"
+            android:layout_marginTop="@dimen/home_land_gap_neg_s"
+            android:layout_marginEnd="@dimen/home_land_gap_neg"
+            android:text="Update"
+            android:textSize="@dimen/home_land_text_tiny"
+            android:textStyle="bold"
+            android:textColor="?attr/homeRailSegmentActiveText"
+            android:background="@drawable/badge_update_bg"
+            android:paddingHorizontal="@dimen/home_land_gap"
+            android:paddingVertical="@dimen/home_land_stroke"
+            android:visibility="gone" />
+
+    </FrameLayout>
+
+    <!-- App Title (centered) -->
+    <ImageView android:id="@+id/ivAppTitle" android:layout_width="@dimen/home_land_header_logo_w" android:layout_height="@dimen/home_land_header_logo_h" android:src="@drawable/menu_icon_unknown" android:translationX="@dimen/home_land_stroke" android:focusable="true" android:nextFocusUp="@+id/btnHamburgerMenu" android:nextFocusDown="@+id/btnGetPro" app:layout_constraintTop_toTopOf="parent" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" />
+
+    <!-- Golden Pro Button with Shimmer and Badge -->
+    <FrameLayout
+        android:id="@+id/proBtnContainer"
+        android:layout_width="wrap_content"
+        android:layout_height="@dimen/home_land_touch"
+        android:layout_marginStart="@dimen/home_land_gap_3xl"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <com.fadcam.ui.ShimmerTextView
+            android:id="@+id/btnGetPro"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/home_land_touch"
+            android:paddingHorizontal="@dimen/home_land_gap_xl"
+            android:background="@drawable/bg_golden_header_button"
+            android:text="@string/fadcam_pro_header_button"
+            android:textAllCaps="true"
+            android:textColor="#1A1A1A"
+            android:textSize="@dimen/home_land_text_caption"
+            android:textStyle="bold"
+            android:fontFamily="@font/ubuntu_regular"
+            android:gravity="center_vertical"
+            android:drawableStart="@drawable/ic_pro_crown_small"
+            android:drawablePadding="0dp"
+            android:drawableTint="@null"
+            android:focusable="true"
+            android:clickable="true"
+            android:nextFocusUp="@+id/ivAppTitle"
+            android:nextFocusDown="@+id/rowCamera" />
+
+        <!-- Pro Badge Dot -->
+        <View
+            android:id="@+id/proBadgeDot"
+            android:layout_width="@dimen/home_land_gap_xl"
+            android:layout_height="@dimen/home_land_gap_xl"
+            android:layout_gravity="top|end"
+            android:layout_marginTop="0dp"
+            android:layout_marginEnd="@dimen/home_land_gap_xs"
+            android:background="@drawable/badge_dot_pro_alert"
+            android:visibility="gone" />
+
+    </FrameLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

@@ -241,9 +241,6 @@ public class HomeFragment extends BaseFragment {
     private boolean isTypingIn = true;
     private String currentTip = "";
 
-    private TextView tvCameraTitle;
-    private TextView tvCameraSubtitle;
-    private ImageView ivCameraIcon;
     protected TextView tvEstimateTitle;
     protected TextView tvEstimateSubtitle;
     private ImageView ivEstimateIcon;
@@ -269,8 +266,6 @@ public class HomeFragment extends BaseFragment {
     private LinearLayout layoutElapsedMetaRow;
     private View rowStorageAvailable;
     private View rowEstimateTime;
-    private View rowCamera;
-    private boolean cameraRowUiInitialized = false;
     private View layoutCards;
     private View layoutCardRailSection;
     private View leftPanel;
@@ -455,23 +450,6 @@ public class HomeFragment extends BaseFragment {
     private int lastAnimatedVideoCount = 0;
     private long lastAnimatedSizeMB = 0;
 
-    // Recording tile controls
-    private TextView tileAfToggle;
-    private TextView tileExp;
-    private TextView tileExpLabel;
-    private TextView tileZoomLabel;
-    private TextView tileAfStatusIcon;
-    private TextView tileZoom;
-
-    // overlay (removed - using PickerBottomSheetFragment instead)
-    // private com.fadcam.ui.CompactControlOverlay compactOverlay;
-
-    // local control state
-    private boolean aeLocked = false;
-    private int currentEvIndex = 0; // exposure compensation index
-    private int afMode =
-        android.hardware.camera2.CaptureRequest.CONTROL_AF_MODE_CONTINUOUS_VIDEO;
-
     // deleted WakeLock field
     // private static final String PREF_FIRST_LAUNCH = "first_launch";
 
@@ -495,7 +473,6 @@ public class HomeFragment extends BaseFragment {
     private BroadcastReceiver broadcastOnCameraSwitchFailed;
     private BroadcastReceiver broadcastOnMirrorChanged;
     private BroadcastReceiver broadcastOnZoomChanged;
-    private BroadcastReceiver broadcastOnExposureChanged;
     private volatile boolean isCameraSwitchInProgress = false;
     private volatile long lastCameraSwitchCompleteTime = 0; // Debounce duplicate toasts
     private volatile long lastCameraSwitchTime = 0; // Track when switch completed to prevent button disable
@@ -1329,8 +1306,10 @@ public class HomeFragment extends BaseFragment {
         fetchRecordingState(); // Get current service state
         updateStats(); // Update file count/size stats
         updateStorageInfo(); // Update available storage info
-        updateClock(); // Update clock display
-        startUpdatingClock(); // Start periodic clock updates
+        if (cardClock != null) {
+            updateClock();
+            startUpdatingClock();
+        }
         startUpdatingInfo(); // Start periodic storage/estimate updates
         showCurrentCameraSelection(); // Show selected camera
         // Restore preview state (use centralized SharedPreferencesManager API)
@@ -3501,18 +3480,6 @@ public class HomeFragment extends BaseFragment {
                 applyNormalizedPreviewPan(panX, panY);
                 applyPreviewTransform();
                 updatePreviewZoomHudUi(previewPinchZoomRatio);
-                refreshZoomTileTintFromState();
-            }
-        };
-
-        broadcastOnExposureChanged = new BroadcastReceiver() {
-            @Override
-            public void onReceive(Context context, Intent intent) {
-                currentEvIndex = intent.getIntExtra(
-                    Constants.EXTRA_BROADCAST_EXPOSURE_COMPENSATION,
-                    sharedPreferencesManager.getSavedExposureCompensation()
-                );
-                refreshExposureTileTintFromState();
             }
         };
     }
@@ -3534,14 +3501,12 @@ public class HomeFragment extends BaseFragment {
             IntentFilter failedFilter = new IntentFilter(Constants.BROADCAST_ON_CAMERA_SWITCH_FAILED);
             IntentFilter mirrorFilter = new IntentFilter(Constants.BROADCAST_ON_MIRROR_CHANGED);
             IntentFilter zoomFilter = new IntentFilter(Constants.BROADCAST_ON_ZOOM_CHANGED);
-            IntentFilter exposureFilter = new IntentFilter(Constants.BROADCAST_ON_EXPOSURE_CHANGED);
 
             androidx.core.content.ContextCompat.registerReceiver(context, broadcastOnCameraSwitchStarted, startFilter, androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED);
             androidx.core.content.ContextCompat.registerReceiver(context, broadcastOnCameraSwitchComplete, completeFilter, androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED);
             androidx.core.content.ContextCompat.registerReceiver(context, broadcastOnCameraSwitchFailed, failedFilter, androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED);
             androidx.core.content.ContextCompat.registerReceiver(context, broadcastOnMirrorChanged, mirrorFilter, androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED);
             androidx.core.content.ContextCompat.registerReceiver(context, broadcastOnZoomChanged, zoomFilter, androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED);
-            androidx.core.content.ContextCompat.registerReceiver(context, broadcastOnExposureChanged, exposureFilter, androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED);
             FLog.d(TAG, "Camera switch + control receivers registered successfully");
         } catch (Exception e) {
             FLog.e(TAG, "Error registering camera switch receivers", e);
@@ -3567,9 +3532,6 @@ public class HomeFragment extends BaseFragment {
             }
             if (broadcastOnZoomChanged != null) {
                 context.unregisterReceiver(broadcastOnZoomChanged);
-            }
-            if (broadcastOnExposureChanged != null) {
-                context.unregisterReceiver(broadcastOnExposureChanged);
             }
             FLog.d(TAG, "Camera switch + control receivers unregistered");
         } catch (Exception e) {
@@ -3841,9 +3803,10 @@ public class HomeFragment extends BaseFragment {
         // Request focus on first focusable element for D-pad support (TV/Remote)
         view.post(() -> {
             View firstFocusable = view.findViewById(R.id.btnHamburgerMenu);
+            if (firstFocusable == null) firstFocusable = view.findViewById(R.id.segment_fadcam);
             if (firstFocusable != null && firstFocusable.isFocusable()) {
                 firstFocusable.requestFocus();
-                FLog.d(TAG, "D-pad support: Focus requested on hamburger menu button");
+                FLog.d(TAG, "D-pad support: Focus requested on first home control");
             }
         });
 
@@ -4011,26 +3974,6 @@ public class HomeFragment extends BaseFragment {
         // Apply header logo style preference (default text vs animated avatar)
         applyHeaderLogoStyle();
 
-        // Initialize camera control state from saved preferences
-        currentEvIndex =
-            sharedPreferencesManager.getSavedExposureCompensation();
-        aeLocked = sharedPreferencesManager.isAeLockedSaved();
-        afMode = sharedPreferencesManager.getSavedAfMode();
-        FLog.d(
-            TAG,
-            "Initialized camera control state: EV=" +
-            currentEvIndex +
-            ", AE Lock=" +
-            aeLocked +
-            ", AF Mode=" +
-            afMode
-        );
-
-        String currentTheme =
-            sharedPreferencesManager.sharedPreferences.getString(
-                com.fadcam.Constants.PREF_APP_THEME,
-                Constants.DEFAULT_APP_THEME
-            );
         // Initialize ExecutorService
         if (executorService == null || executorService.isShutdown()) {
             executorService = Executors.newSingleThreadExecutor();
@@ -4039,420 +3982,6 @@ public class HomeFragment extends BaseFragment {
         // Initialize UI components using helper
         fragmentHelper = new HomeFragmentHelper(this);
         fragmentHelper.initializeComponents(view);
-
-        // Fragment result listeners for pickers
-        FLog.d(
-            TAG,
-            "Registering fragment result listener for exposure compensation with key: " +
-            Constants.RK_EXPOSURE_COMPENSATION
-        );
-        getParentFragmentManager().setFragmentResultListener(
-                Constants.RK_EXPOSURE_COMPENSATION,
-                this,
-                (requestKey, bundle) -> {
-                    FLog.d(
-                        "HomeFragment",
-                        "FRAGMENT RESULT RECEIVED: requestKey=" +
-                        requestKey +
-                        ", bundle=" +
-                        bundle
-                    );
-                    FLog.d(
-                        TAG,
-                        "Fragment result listener triggered for exposure: requestKey=" +
-                        requestKey +
-                        ", bundle=" +
-                        bundle
-                    );
-                    if (bundle == null) {
-                        FLog.w(
-                            TAG,
-                            "Exposure listener received null bundle"
-                        );
-                        return;
-                    }
-                    // Slider returns an int under BUNDLE_SLIDER_VALUE; fall back to selected id
-                    // string for backward compatibility
-                    int sliderVal = bundle.getInt(
-                        com.fadcam.ui.picker.PickerBottomSheetFragment.BUNDLE_SLIDER_VALUE,
-                        Integer.MIN_VALUE
-                    );
-                    FLog.d(
-                        TAG,
-                        "Exposure bundle contents: sliderVal=" +
-                        sliderVal +
-                        ", keys=" +
-                        bundle.keySet()
-                    );
-                    if (sliderVal != Integer.MIN_VALUE) {
-                        if (aeLocked) {
-                            FLog.d(
-                                TAG,
-                                "Ignoring exposure slider update while AE lock is enabled"
-                            );
-                            return;
-                        }
-                        currentEvIndex = sliderVal;
-                        // Debug: record that we received slider update (will only write to debug log
-                        // when enabled)
-                        FLog.d(
-                            TAG,
-                            "Received exposure slider value: index=" + sliderVal
-                        );
-                    } else {
-                        String sel = bundle.getString(
-                            com.fadcam.ui.picker.PickerBottomSheetFragment.BUNDLE_SELECTED_ID,
-                            null
-                        );
-                        FLog.d(
-                            TAG,
-                            "Slider value not found, checking selected ID: " +
-                            sel
-                        );
-                        if (sel != null) {
-                            try {
-                                currentEvIndex = Integer.parseInt(sel);
-                            } catch (Exception ignored) {}
-                        }
-                    }
-                    SharedPreferencesManager sp =
-                        SharedPreferencesManager.getInstance(requireContext());
-                    sp.setSavedExposureCompensation(currentEvIndex);
-                    if (
-                        !isMyServiceRunning(
-                            com.fadcam.services.RecordingService.class
-                        )
-                    ) {
-                        FLog.d(
-                            TAG,
-                            "Exposure saved to prefs via picker"
-                        );
-                    } else {
-                        Intent i =
-                            com.fadcam.RecordingControlIntents.setExposureCompensation(
-                                requireContext(),
-                                currentEvIndex
-                            );
-                        requireActivity().startService(i);
-                        FLog.d(
-                            TAG,
-                            "Exposure intent sent via picker"
-                        );
-                    }
-
-                    // Update exposure tile tinting based on current exposure and AE lock state
-                    try {
-                        if (tileExp != null) {
-                            // Show orange tint if AE locked or exposure compensation is not at 0
-                            if (aeLocked || currentEvIndex != 0) {
-                                int orange = getResources().getColor(
-                                    R.color.orange_accent,
-                                    requireContext().getTheme()
-                                );
-                                tileExp.setTextColor(orange);
-                            } else {
-                                // Reset to appropriate default color based on theme
-                                boolean isSnowVeilTheme = "Snow Veil".equals(
-                                    currentTheme
-                                );
-
-                                if (isSnowVeilTheme) {
-                                    tileExp.setTextColor(
-                                        Color.parseColor("#424242")
-                                    ); // Dark gray for Snow Veil
-                                } else {
-                                    // Use theme's colorOnSurface for other themes
-                                    android.util.TypedValue typedValue =
-                                        new android.util.TypedValue();
-                                    requireContext()
-                                        .getTheme()
-                                        .resolveAttribute(
-                                            com.google.android.material.R.attr.colorOnSurface,
-                                            typedValue,
-                                            true
-                                        );
-                                    tileExp.setTextColor(typedValue.data);
-                                }
-                            }
-                        }
-                        updateExposureTileLabel(currentEvIndex);
-                    } catch (Exception ignored) {}
-                }
-            );
-
-        getParentFragmentManager().setFragmentResultListener(
-                Constants.RK_AE_LOCK,
-                this,
-                (requestKey, bundle) -> {
-                    if (bundle == null) return;
-                    boolean state = bundle.getBoolean(
-                        com.fadcam.ui.picker.PickerBottomSheetFragment.BUNDLE_SWITCH_STATE,
-                        aeLocked
-                    );
-                    aeLocked = state;
-
-                    FLog.d(
-                        TAG,
-                        "AE Lock listener triggered: " +
-                        state +
-                        ", tileExp null? " +
-                        (tileExp == null)
-                    );
-
-                    SharedPreferencesManager sp =
-                        SharedPreferencesManager.getInstance(requireContext());
-                    sp.setSavedAeLock(aeLocked);
-                    if (
-                        !isMyServiceRunning(
-                            com.fadcam.services.RecordingService.class
-                        )
-                    ) {
-                        FLog.d(
-                            TAG,
-                            "AE lock saved to prefs via picker"
-                        );
-                    } else {
-                        Intent i =
-                            com.fadcam.RecordingControlIntents.toggleAeLock(
-                                requireContext(),
-                                aeLocked
-                            );
-                        requireActivity().startService(i);
-                        FLog.d(TAG, "AE lock intent sent via picker");
-                    }
-                    // Update exposure tile visual: tint orange when locked, reset when unlocked
-                    try {
-                        if (tileExp != null) {
-                            // theme)-----------
-                            // TextView Material Icons font handling with textColor
-                            if (aeLocked || currentEvIndex != 0) {
-                                int orange = getResources().getColor(
-                                    R.color.orange_accent,
-                                    requireContext().getTheme()
-                                );
-                                tileExp.setTextColor(orange);
-                                FLog.d(
-                                    TAG,
-                                    "Applied orange tint to exposure tile"
-                                );
-                            } else {
-                                // Reset to appropriate default color based on theme
-                                boolean isSnowVeilTheme = "Snow Veil".equals(
-                                    currentTheme
-                                );
-
-                                if (isSnowVeilTheme) {
-                                    tileExp.setTextColor(
-                                        Color.parseColor("#424242")
-                                    ); // Dark gray for Snow Veil
-                                } else {
-                                    // Use theme's colorOnSurface for other themes
-                                    android.util.TypedValue typedValue =
-                                        new android.util.TypedValue();
-                                    requireContext()
-                                        .getTheme()
-                                        .resolveAttribute(
-                                            com.google.android.material.R.attr.colorOnSurface,
-                                            typedValue,
-                                            true
-                                        );
-                                    tileExp.setTextColor(typedValue.data);
-                                }
-                                FLog.d(
-                                    TAG,
-                                    "Cleared tint from exposure tile"
-                                );
-                            }
-                            // theme)-----------
-                            // subtle scale to indicate active
-                            tileExp.setScaleX(aeLocked ? 1.05f : 1f);
-                            tileExp.setScaleY(aeLocked ? 1.05f : 1f);
-                        }
-                        updateExposureTileLabel(currentEvIndex);
-                    } catch (Exception e) {
-                        FLog.e(
-                            TAG,
-                            "Error updating exposure tile tint: " +
-                            e.getMessage()
-                        );
-                    }
-                }
-            );
-
-        getParentFragmentManager().setFragmentResultListener(
-                Constants.RK_AF_MODE,
-                this,
-                (requestKey, bundle) -> {
-                    if (bundle == null) return;
-                    String sel = bundle.getString(
-                        com.fadcam.ui.picker.PickerBottomSheetFragment.BUNDLE_SELECTED_ID,
-                        null
-                    );
-                    if (sel == null) return;
-                    try {
-                        afMode = Integer.parseInt(sel);
-                    } catch (Exception ignored) {}
-                    SharedPreferencesManager sp =
-                        SharedPreferencesManager.getInstance(requireContext());
-                    if (
-                        !isMyServiceRunning(
-                            com.fadcam.services.RecordingService.class
-                        )
-                    ) {
-                        sp.setSavedAfMode(afMode);
-                        FLog.d(
-                            TAG,
-                            "AF mode saved to prefs via picker"
-                        );
-                    } else {
-                        Intent i = com.fadcam.RecordingControlIntents.setAfMode(
-                            requireContext(),
-                            afMode
-                        );
-                        requireActivity().startService(i);
-                        FLog.d(TAG, "AF mode intent sent via picker");
-                    }
-                    // Update AF tile icon when mode changes
-                    try {
-                        if (tileAfToggle != null) {
-                            tileAfToggle.setText(
-                                afMode ==
-                                    android.hardware.camera2.CaptureRequest.CONTROL_AF_MODE_CONTINUOUS_VIDEO
-                                    ? "center_focus_strong"
-                                    : "center_focus_weak"
-                            );
-                        }
-                        // Lock/unlock status icon in the corner (in place of a text label),
-                        // with the same torch-style pop animation as the zoom/EV labels.
-                        if (tileAfStatusIcon != null) {
-                            boolean afOn =
-                                afMode == android.hardware.camera2.CaptureRequest.CONTROL_AF_MODE_CONTINUOUS_VIDEO;
-                            animateTileLabel(tileAfStatusIcon, afOn ? "lock_open" : "lock", !afOn);
-                        }
-                    } catch (Exception ignored) {}
-                }
-            );
-
-        // Listen for Zoom Ratio picker result
-        getParentFragmentManager().setFragmentResultListener(
-                Constants.RK_ZOOM_RATIO,
-                this,
-                (requestKey, bundle) -> {
-                    if (bundle == null) return;
-                    int sliderIndex = bundle.getInt(
-                        com.fadcam.ui.picker.PickerBottomSheetFragment.BUNDLE_SLIDER_VALUE,
-                        -1
-                    );
-                    if (sliderIndex == -1) return;
-
-                    try {
-                        SharedPreferencesManager sp =
-                            SharedPreferencesManager.getInstance(
-                                requireContext()
-                            );
-                        CameraType currentCamera = sp.getCameraSelection();
-
-                        // Rebuild zoom ratios to map index back to actual value
-                        List<Float> zoomRatios = buildZoomRatioOptions(
-                            currentCamera
-                        );
-                        if (
-                            sliderIndex >= 0 && sliderIndex < zoomRatios.size()
-                        ) {
-                            float zoomRatio = zoomRatios.get(sliderIndex);
-                            FLog.d(
-                                TAG,
-                                "Zoom slider changed: " +
-                                zoomRatio +
-                                "x (index: " +
-                                sliderIndex +
-                                ")"
-                            );
-
-                            // Save zoom ratio to preferences
-                            sp.setSpecificZoomRatio(currentCamera, zoomRatio);
-
-                            // Update zoom tile tinting
-                            try {
-                                if (tileZoom != null) {
-                                    boolean isSnowVeilTheme =
-                                        "Snow Veil".equals(currentTheme);
-
-                                    if (Math.abs(zoomRatio - 1.0f) > 0.01f) {
-                                        // Not at 1.0x default
-                                        tileZoom.setTextColor(
-                                            ContextCompat.getColor(
-                                                requireContext(),
-                                                R.color.orange_accent
-                                            )
-                                        );
-                                    } else {
-                                        // Use appropriate default color based on theme
-                                        if (isSnowVeilTheme) {
-                                            tileZoom.setTextColor(
-                                                Color.parseColor("#424242")
-                                            ); // Dark gray for Snow Veil
-                                        } else {
-                                            tileZoom.setTextColor(
-                                                ContextCompat.getColor(
-                                                    requireContext(),
-                                                    android.R.color.white
-                                                )
-                                            );
-                                        }
-                                    }
-                                }
-                            } catch (Exception ignored) {}
-
-                            // If recording service is running, apply zoom immediately
-                            if (
-                                isMyServiceRunning(
-                                    com.fadcam.services.RecordingService.class
-                                )
-                            ) {
-                                Intent intent =
-                                    com.fadcam.RecordingControlIntents.setZoomRatio(
-                                        requireContext(),
-                                        zoomRatio
-                                    );
-                                requireActivity().startService(intent);
-                                FLog.d(
-                                    TAG,
-                                    "Zoom ratio " +
-                                    zoomRatio +
-                                    "x sent to recording service"
-                                );
-                            } else {
-                                FLog.d(
-                                    TAG,
-                                    "Zoom ratio " +
-                                    zoomRatio +
-                                    "x saved to preferences"
-                                );
-                            }
-
-                            // Sync UI scale and update map/HUD
-                            previewPinchZoomRatio = zoomRatio;
-                            previewUiScale = Math.max(1.0f, Math.min(4.0f, zoomRatio));
-                            applyPreviewTransform();
-                            updatePreviewZoomHudUi(zoomRatio);
-                        } else {
-                            FLog.w(
-                                TAG,
-                                "Invalid zoom slider index: " + sliderIndex
-                            );
-                        }
-                    } catch (Exception e) {
-                        FLog.w(
-                            TAG,
-                            "Failed to apply zoom ratio from slider index: " +
-                            sliderIndex +
-                            " - " +
-                            e.getMessage()
-                        );
-                    }
-                }
-            );
 
         // Listen for preview toggles from HomeSidebarFragment (key: "home_sidebar_result")
         getParentFragmentManager().setFragmentResultListener(
@@ -4523,7 +4052,7 @@ public class HomeFragment extends BaseFragment {
         applyModeSwitcherTheming();
         applySnowVeilThemeToUI(view);
         setupStatsCardNavigation(view);
-        applyClockCardColor(sharedPreferencesManager.getClockCardColor());
+        if (cardClock != null) applyClockCardColor(sharedPreferencesManager.getClockCardColor());
 
         vibrator = androidx.core.content.ContextCompat.getSystemService(requireActivity(), Vibrator.class);
         TorchService.setHomeFragment(this);
@@ -4581,7 +4110,7 @@ public class HomeFragment extends BaseFragment {
         }
 
         resetTimers();
-        updateClock();
+        if (cardClock != null) updateClock();
         // Defer non-essential I/O/DB work until after the first frame so the
         // cold-start frame is not blocked (cache-hit paths make these no-ops
         // on subsequent launches).
@@ -4592,8 +4121,6 @@ public class HomeFragment extends BaseFragment {
             FLog.d(TAG, "onViewCreated: Triggering initial stats update.");
             updateStats();
         });
-        // NOTE: Clock update is started in onStart(), not here, to avoid duplicate handlers
-        // startUpdatingClock(); // Removed - handled in onStart()
 
         // updateTip(); // Duplicate call? Check if startTipsAnimation is sufficient
         setupButtonListeners();
@@ -4603,9 +4130,6 @@ public class HomeFragment extends BaseFragment {
         buttonTorchSwitch = view.findViewById(R.id.buttonTorchSwitch);
         initializeTorch();
         setupTorchButton();
-
-        // Setup the small recording tiles row and listeners
-        setupRecordingTiles(view);
 
         // Setup lifecycle observer for background/foreground handling
         setupLifecycleObserver();
@@ -4942,7 +4466,7 @@ public class HomeFragment extends BaseFragment {
                             isPanningPreview = false;
                             dispatchCurrentPreviewZoomPan();
                             // Final pop of the zoom label with the settled value.
-                            updatePreviewZoomHudUi(previewPinchZoomRatio, true);
+                            updatePreviewZoomHudUi(previewPinchZoomRatio);
                             return true;
                         }
                         if (wasPinchGesture) {
@@ -4950,7 +4474,7 @@ public class HomeFragment extends BaseFragment {
                             // tap-to-focus (which would show the focus dot).
                             isPanningPreview = false;
                             // Final pop of the zoom label with the settled value.
-                            updatePreviewZoomHudUi(previewPinchZoomRatio, true);
+                            updatePreviewZoomHudUi(previewPinchZoomRatio);
                             return true;
                         }
                         if ((isRecordingOrPaused() || isPreviewOnlyActive) && textureView != null) {
@@ -5900,15 +5424,6 @@ public class HomeFragment extends BaseFragment {
         handlerClock.post(updateClockRunnable);
     }
 
-    // Method to stop updating the clock
-    private void stopUpdatingClock() {
-        if (updateClockRunnable != null) {
-            handlerClock.removeCallbacks(updateClockRunnable);
-        }
-        updateClockRunnable = null;
-        clockUpdatesRunning = false;
-    }
-
     private void setupClockClickListener() {
         if (cardClock != null) {
             cardClock.setClickable(true);
@@ -5919,30 +5434,6 @@ public class HomeFragment extends BaseFragment {
                 showClockAppearanceDialog();
             });
         }
-    }
-
-    private void animatePressBounce(@NonNull View target, @Nullable Runnable endAction) {
-        target.animate().cancel();
-        AnimatorSet bounce = new AnimatorSet();
-        ObjectAnimator scaleDownX = ObjectAnimator.ofFloat(target, "scaleX", 0.97f);
-        ObjectAnimator scaleDownY = ObjectAnimator.ofFloat(target, "scaleY", 0.97f);
-        scaleDownX.setDuration(50);
-        scaleDownY.setDuration(50);
-        ObjectAnimator scaleUpX = ObjectAnimator.ofFloat(target, "scaleX", 1.0f);
-        ObjectAnimator scaleUpY = ObjectAnimator.ofFloat(target, "scaleY", 1.0f);
-        scaleUpX.setDuration(70);
-        scaleUpY.setDuration(70);
-        bounce.play(scaleDownX).with(scaleDownY);
-        bounce.play(scaleUpX).with(scaleUpY).after(scaleDownX);
-        bounce.addListener(new AnimatorListenerAdapter() {
-            @Override
-            public void onAnimationEnd(Animator animation) {
-                target.setScaleX(1f);
-                target.setScaleY(1f);
-                if (endAction != null) endAction.run();
-            }
-        });
-        bounce.start();
     }
 
     private void addWobbleAnimation() {
@@ -6576,10 +6067,6 @@ public class HomeFragment extends BaseFragment {
 
     }
 
-    protected boolean suppressDefaultCameraRowUpdates() {
-        return false;
-    }
-
     protected boolean suppressDefaultTimeLeftRowUpdates() {
         return false;
     }
@@ -6836,58 +6323,6 @@ public class HomeFragment extends BaseFragment {
             selectedBitrate
         );
 
-        String cameraLabel = "";
-        try {
-            com.fadcam.CameraType camType =
-                sharedPreferencesManager.getCameraSelection();
-            if (camType == com.fadcam.CameraType.FRONT) {
-                cameraLabel = getString(R.string.mainpage_camera_front);
-            } else if (camType.isDual()) {
-                cameraLabel = getString(R.string.button_settings_cam_dual);
-            } else {
-                cameraLabel = getString(R.string.mainpage_camera_back);
-            }
-        } catch (Exception ignored) {
-            cameraLabel = "";
-        }
-
-        final String finalCameraLabel = cameraLabel;
-        final String qualityText = getResolutionDisplayName(selectedRes);
-        final String fpsText = String.format(
-            DisplayLocale.get(getContext()),
-            getString(R.string.home_fps_format),
-            selectedFps
-        );
-
-        // Get orientation setting
-        String orientationText = "";
-        try {
-            String stored = sharedPreferencesManager.getVideoOrientation();
-            String orientation = SharedPreferencesManager.resolveShape(stored, requireContext());
-            String resolvedLabel;
-            if (SharedPreferencesManager.isInvertedOrientation(stored)) {
-                resolvedLabel = getString(
-                        SharedPreferencesManager.isLandscapeOrientation(orientation)
-                                ? R.string.home_orientation_landscape_inverted
-                                : R.string.home_orientation_portrait_inverted);
-            } else if (SharedPreferencesManager.isLandscapeOrientation(orientation)) {
-                resolvedLabel = getString(R.string.home_orientation_landscape);
-            } else {
-                resolvedLabel = getString(R.string.home_orientation_portrait);
-            }
-            if (SharedPreferencesManager.ORIENTATION_AUTO.equals(stored)) {
-                // Show what Auto resolves to right now, so the row is never ambiguous.
-                orientationText = getString(R.string.home_orientation_auto_value, resolvedLabel);
-            } else {
-                orientationText = resolvedLabel;
-            }
-        } catch (Exception ignored) {
-            orientationText = getString(R.string.home_orientation_portrait); // Default fallback
-        }
-
-        final String cameraSubtitle =
-            qualityText + " • " + fpsText + " • " + orientationText;
-
         Locale displayLocale = DisplayLocale.get(getContext());
         Locale numberFormatLocale = (displayLocale != null &&
                 "fr".equalsIgnoreCase(displayLocale.getLanguage()))
@@ -6936,53 +6371,6 @@ public class HomeFragment extends BaseFragment {
         // Update UI on main thread
         if (getActivity() != null) {
             getActivity().runOnUiThread(() -> {
-                    boolean animateCameraRow = cameraRowUiInitialized;
-                    if (!suppressDefaultCameraRowUpdates()) {
-                        // Camera row
-                        if (tvCameraTitle != null) {
-                            String oldCamTitle = tvCameraTitle.getText() != null ? tvCameraTitle.getText().toString() : "";
-                            if (!oldCamTitle.equals(finalCameraLabel)) {
-                                if (animateCameraRow && tvCameraTitle instanceof com.fadcam.ui.utils.AnimatedTextView) {
-                                    ((com.fadcam.ui.utils.AnimatedTextView) tvCameraTitle).animateSlotFull(finalCameraLabel, 400);
-                                } else {
-                                    tvCameraTitle.setText(finalCameraLabel);
-                                }
-                            }
-                        }
-                        if (tvCameraSubtitle != null) {
-                            String oldCamSub = tvCameraSubtitle.getText() != null ? tvCameraSubtitle.getText().toString() : "";
-                            if (!oldCamSub.equals(cameraSubtitle)) {
-                                if (animateCameraRow && tvCameraSubtitle instanceof com.fadcam.ui.utils.AnimatedTextView) {
-                                    ((com.fadcam.ui.utils.AnimatedTextView) tvCameraSubtitle).animateSlotFull(cameraSubtitle, 400);
-                                } else {
-                                    tvCameraSubtitle.setText(cameraSubtitle);
-                                }
-                            }
-                        }
-    
-                        // Update camera icon
-                        try {
-                            com.fadcam.CameraType camType =
-                                sharedPreferencesManager.getCameraSelection();
-                            if (ivCameraIcon != null) {
-                                // Front and back each have their own mark; a dual-camera
-                                // session shows the back one, since that is the primary
-                                // lens. The drawable is swapped, never tinted, because the
-                                // artwork is full colour.
-                                int newIconRes = camType == com.fadcam.CameraType.FRONT
-                                        ? R.drawable.ic_camera_front
-                                        : R.drawable.ic_camera_back;
-                                if (ivCameraIcon.getTag(R.id.ivCameraIcon) == null
-                                        || (int) ivCameraIcon.getTag(R.id.ivCameraIcon) != newIconRes) {
-                                    ivCameraIcon.setImageResource(newIconRes);
-                                    ivCameraIcon.setTag(R.id.ivCameraIcon, newIconRes);
-                                }
-                            }
-                        } catch (Exception ignored) {}
-                    }
-                    cameraRowUiInitialized = true;
-
-
                     // Time-left row
                     if (!suppressDefaultTimeLeftRowUpdates()) {
                         if (tvEstimateTitle != null) {
@@ -7308,46 +6696,6 @@ public class HomeFragment extends BaseFragment {
         }
     }
 
-    /**
-     * Converts a resolution Size to a friendly display name (e.g., "FHD", "4K",
-     * "HD")
-     */
-    private String getResolutionDisplayName(Size resolution) {
-        if (resolution == null) {
-            return "Unknown";
-        }
-
-        String resKey = resolution.getWidth() + "x" + resolution.getHeight();
-        String[] resolutionKeys = getResources().getStringArray(
-            R.array.video_resolutions_keys
-        );
-        String[] resolutionValues = getResources().getStringArray(
-            R.array.video_resolutions_values
-        );
-
-        // Look for exact match in our resolution mapping
-        for (
-            int i = 0;
-            i < resolutionKeys.length && i < resolutionValues.length;
-            i++
-        ) {
-            if (resolutionKeys[i].equals(resKey)) {
-                return resolutionValues[i];
-            }
-        }
-
-        // If no exact match found, return a friendly approximation
-        int width = resolution.getWidth();
-        int height = resolution.getHeight();
-
-        if (width >= 7680 && height >= 4320) return "8K";
-        else if (width >= 3840 && height >= 2160) return "4K";
-        else if (width >= 2560 && height >= 1440) return "2K";
-        else if (width >= 1920 && height >= 1080) return "FHD";
-        else if (width >= 1280 && height >= 720) return "HD";
-        else return "SD";
-    }
-
     private String getRecordingTimeEstimate(long availableBytes, long bitrate) {
         // Prevent division by zero
         if (bitrate <= 0) {
@@ -7574,7 +6922,7 @@ public class HomeFragment extends BaseFragment {
         
         // Resume clock updates
         if (isRecording() || isPaused()) {
-            if (!clockUpdatesRunning) {
+            if (cardClock != null && !clockUpdatesRunning) {
                 if (updateClockRunnable == null) {
                     startUpdatingClock();
                 } else {
@@ -8260,428 +7608,6 @@ public class HomeFragment extends BaseFragment {
         requireActivity().startService(recordingServiceIntent);
     }
 
-    private void setupRecordingTiles(View root) {
-        try {
-            tileAfToggle = root.findViewById(R.id.tile_af_toggle);
-            tileExp = root.findViewById(R.id.tile_exp);
-            tileZoom = root.findViewById(R.id.tile_zoom);
-            tileExpLabel = root.findViewById(R.id.tile_exp_label);
-            tileZoomLabel = root.findViewById(R.id.tile_zoom_label);
-            tileAfStatusIcon = root.findViewById(R.id.tile_af_status_icon);
-            // Initial label values (no animation on first render).
-            if (tileZoomLabel != null) {
-                tileZoomLabel.setText(String.format(
-                        java.util.Locale.US, "%.1fx",
-                        sharedPreferencesManager.getSpecificZoomRatio(
-                                sharedPreferencesManager.getCameraSelection())));
-            }
-            if (tileExpLabel != null) {
-                float step = sharedPreferencesManager.getExposureCompensationStep();
-                tileExpLabel.setText(String.format(
-                        java.util.Locale.US, "%+.1f",
-                        sharedPreferencesManager.getSavedExposureCompensation() * step));
-            }
-
-            // Pill-style tap animations for the AF/exposure/zoom tiles — the
-            // value label overlays scale in sync with their button so the
-            // whole control moves as one unit.
-            Utils.attachPressScaleWithCompanions(tileAfToggle, 1.06f, tileAfStatusIcon);
-            Utils.attachPressScaleWithCompanions(tileExp, 1.06f, tileExpLabel);
-            Utils.attachPressScaleWithCompanions(tileZoom, 1.06f, tileZoomLabel);
-
-            // Initialize AF tile icon from saved afMode and apply Material Icons typeface
-            try {
-                if (tileAfToggle != null) {
-                    // Load Material Icons typeface for ligatures
-                    android.graphics.Typeface materialIconsTypeface = null;
-                    try {
-                        materialIconsTypeface =
-                            androidx.core.content.res.ResourcesCompat.getFont(
-                                requireContext(),
-                                R.font.materialicons
-                            );
-                    } catch (Exception e) {
-                        materialIconsTypeface =
-                            android.graphics.Typeface.DEFAULT;
-                    }
-                    tileAfToggle.setTypeface(materialIconsTypeface);
-                    tileAfToggle.setTextSize(
-                        android.util.TypedValue.COMPLEX_UNIT_PX,
-                        getResources().getDimension(R.dimen.home_tile_icon_size)
-                    );
-                    tileAfToggle.setText(
-                        afMode ==
-                            android.hardware.camera2.CaptureRequest.CONTROL_AF_MODE_CONTINUOUS_VIDEO
-                            ? "center_focus_strong"
-                            : "center_focus_weak"
-                    );
-                    // Lock/unlock status icon in the corner (in place of a text label).
-                    if (tileAfStatusIcon != null) {
-                        tileAfStatusIcon.setText(
-                            afMode ==
-                                android.hardware.camera2.CaptureRequest.CONTROL_AF_MODE_CONTINUOUS_VIDEO
-                                ? "lock_open"
-                                : "lock"
-                        );
-                        tileAfStatusIcon.setTextColor(
-                            afMode ==
-                                android.hardware.camera2.CaptureRequest.CONTROL_AF_MODE_CONTINUOUS_VIDEO
-                                ? android.graphics.Color.WHITE
-                                : ContextCompat.getColor(requireContext(), R.color.orange_accent)
-                        );
-                    }
-
-                    // theme)-----------
-                    // Set appropriate color based on theme
-                    String currentTheme =
-                        sharedPreferencesManager.sharedPreferences.getString(
-                            Constants.PREF_APP_THEME,
-                            Constants.DEFAULT_APP_THEME
-                        );
-                    boolean isSnowVeilTheme = "Snow Veil".equals(currentTheme);
-
-                    if (isSnowVeilTheme) {
-                        tileAfToggle.setTextColor(Color.parseColor("#424242")); // Dark gray for Snow Veil
-                    } else {
-                        // Use theme's colorOnSurface for other themes
-                        android.util.TypedValue typedValue =
-                            new android.util.TypedValue();
-                        requireContext()
-                            .getTheme()
-                            .resolveAttribute(
-                                com.google.android.material.R.attr.colorOnSurface,
-                                typedValue,
-                                true
-                            );
-                        tileAfToggle.setTextColor(typedValue.data);
-                    }
-                    // theme)-----------
-                }
-            } catch (Exception ignored) {}
-            // Apply initial exposure tile adjustments - now it's a TextView with compound
-            // drawable
-            try {
-                if (tileExp != null) {
-                    // Set drawable size to match other icons
-                    android.graphics.drawable.Drawable[] drawables =
-                        tileExp.getCompoundDrawables();
-                    if (drawables[1] != null) {
-                        // drawableTop
-                        drawables[1].setBounds(0, 0, 48, 48); // 24dp * 2 for density
-                        tileExp.setCompoundDrawables(
-                            null,
-                            drawables[1],
-                            null,
-                            null
-                        );
-                    }
-
-                    // CRITICAL: Apply initial exposure tint based on saved preferences
-                    SharedPreferencesManager sp =
-                        SharedPreferencesManager.getInstance(requireContext());
-                    int savedEvIndex = sp.getSavedExposureCompensation();
-                    boolean savedAeLock = sp.isAeLockedSaved();
-
-                    // theme)-----------
-                    // Apply orange tint if AE locked or exposure compensation is not at 0
-                    if (savedAeLock || savedEvIndex != 0) {
-                        int orange = getResources().getColor(
-                            R.color.orange_accent,
-                            requireContext().getTheme()
-                        );
-                        tileExp.setTextColor(orange);
-                        // subtle scale to indicate active
-                        tileExp.setScaleX(savedAeLock ? 1.05f : 1f);
-                        tileExp.setScaleY(savedAeLock ? 1.05f : 1f);
-                        FLog.d(
-                            TAG,
-                            "Applied initial orange tint to exposure tile (EV=" +
-                            savedEvIndex +
-                            ", AeLock=" +
-                            savedAeLock +
-                            ")"
-                        );
-                    } else {
-                        // Reset to appropriate default color based on theme
-                        String currentTheme =
-                            sharedPreferencesManager.sharedPreferences.getString(
-                                Constants.PREF_APP_THEME,
-                                Constants.DEFAULT_APP_THEME
-                            );
-                        boolean isSnowVeilTheme = "Snow Veil".equals(
-                            currentTheme
-                        );
-
-                        if (isSnowVeilTheme) {
-                            tileExp.setTextColor(Color.parseColor("#424242")); // Dark gray for Snow Veil
-                        } else {
-                            // Use theme's colorOnSurface for other themes
-                            android.util.TypedValue typedValue =
-                                new android.util.TypedValue();
-                            requireContext()
-                                .getTheme()
-                                .resolveAttribute(
-                                    com.google.android.material.R.attr.colorOnSurface,
-                                    typedValue,
-                                    true
-                                );
-                            tileExp.setTextColor(typedValue.data);
-                        }
-                        tileExp.setScaleX(1f);
-                        tileExp.setScaleY(1f);
-                        FLog.d(
-                            TAG,
-                            "Applied initial default tint to exposure tile"
-                        );
-                    }
-                    // theme)-----------
-                }
-            } catch (Exception ignored) {}
-
-            // Initialize zoom tile with proper tinting
-            try {
-                if (tileZoom != null) {
-                    android.graphics.Typeface materialIconsTypeface = null;
-                    try {
-                        materialIconsTypeface =
-                            androidx.core.content.res.ResourcesCompat.getFont(
-                                requireContext(),
-                                R.font.materialicons
-                            );
-                    } catch (Exception e) {
-                        materialIconsTypeface =
-                            android.graphics.Typeface.DEFAULT;
-                    }
-                    tileZoom.setTypeface(materialIconsTypeface);
-                    tileZoom.setText(getString(R.string.icon_zoom_in_ligature));
-                    tileZoom.setTextSize(
-                        android.util.TypedValue.COMPLEX_UNIT_PX,
-                        getResources().getDimension(R.dimen.home_tile_icon_size)
-                    );
-
-                    // theme)-----------
-                    // Apply orange tint if zoom is not at default (1.0x)
-                    SharedPreferencesManager sp =
-                        SharedPreferencesManager.getInstance(requireContext());
-                    CameraType currentCamera = sp.getCameraSelection();
-                    float currentZoom = sp.getSpecificZoomRatio(currentCamera);
-                    String currentTheme =
-                        sharedPreferencesManager.sharedPreferences.getString(
-                            Constants.PREF_APP_THEME,
-                            Constants.DEFAULT_APP_THEME
-                        );
-                    boolean isSnowVeilTheme = "Snow Veil".equals(currentTheme);
-
-                    if (Math.abs(currentZoom - 1.0f) > 0.01f) {
-                        // Not at 1.0x default
-                        tileZoom.setTextColor(
-                            ContextCompat.getColor(
-                                requireContext(),
-                                R.color.orange_accent
-                            )
-                        );
-                    } else {
-                        // Use appropriate default color based on theme
-                        if (isSnowVeilTheme) {
-                            tileZoom.setTextColor(Color.parseColor("#424242")); // Dark gray for Snow Veil
-                        } else {
-                            tileZoom.setTextColor(
-                                ContextCompat.getColor(
-                                    requireContext(),
-                                    android.R.color.white
-                                )
-                            );
-                        }
-                    }
-                    // theme)-----------
-                }
-            } catch (Exception ignored) {}
-
-            tileAfToggle.setOnClickListener(v -> {
-                // show overlay to pick AF mode
-                FLog.d(
-                    TAG,
-                    "AF tile clicked. Opening AF mode picker"
-                );
-                ArrayList<com.fadcam.ui.picker.OptionItem> afItems =
-                    new ArrayList<>();
-                // Keep only Continuous (enabled) and Manual (locked) to match common camera app
-                // UX.
-                afItems.add(
-                    new com.fadcam.ui.picker.OptionItem(
-                        String.valueOf(
-                            android.hardware.camera2.CaptureRequest.CONTROL_AF_MODE_CONTINUOUS_VIDEO
-                        ),
-                        getString(R.string.af_continuous_title),
-                        getString(R.string.af_continuous_description),
-                        null, // colorInt
-                        null, // iconResId (we use ligature instead)
-                        null, // trailingIconResId
-                        null, // hasSwitch
-                        null, // switchState
-                        "center_focus_strong" // Material icon ligature for focus
-                    )
-                );
-
-                afItems.add(
-                    new com.fadcam.ui.picker.OptionItem(
-                        String.valueOf(
-                            android.hardware.camera2.CaptureRequest.CONTROL_AF_MODE_OFF
-                        ),
-                        getString(R.string.af_manual_title),
-                        getString(R.string.af_manual_description),
-                        null,
-                        null,
-                        null,
-                        null,
-                        null,
-                        "lock" // Material icon ligature for locked focus
-                    )
-                );
-                com.fadcam.ui.picker.PickerBottomSheetFragment afSheet =
-                    com.fadcam.ui.picker.PickerBottomSheetFragment.newInstance(
-                        getString(R.string.af_mode_title),
-                        afItems,
-                        String.valueOf(afMode),
-                        Constants.RK_AF_MODE,
-                        getString(R.string.af_picker_helper)
-                    );
-                afSheet.show(getParentFragmentManager(), "af_mode_sheet");
-            });
-
-            // AE lock control moved into Exposure slider sheet (handled below)
-
-            tileExp.setOnClickListener(v -> {
-                // Reload exposure value from SharedPreferences before showing picker
-                // This ensures UI reflects any changes made by web/RecordingService
-                currentEvIndex =
-                    sharedPreferencesManager.getSavedExposureCompensation();
-                FLog.d(
-                    TAG,
-                    "Exposure tile clicked. Opening slider exposure picker"
-                );
-                FLog.d(
-                    "HomeFragment",
-                    "EXPOSURE TILE CLICKED - creating picker"
-                );
-                int min = -4,
-                    max = 4,
-                    step = 1;
-                float stepFloat = 1f;
-                try {
-                    if (cameraManager != null && cameraId != null) {
-                        CameraCharacteristics chars =
-                            cameraManager.getCameraCharacteristics(cameraId);
-                        android.util.Range<Integer> range = chars.get(
-                            CameraCharacteristics.CONTROL_AE_COMPENSATION_RANGE
-                        );
-                        if (range != null) {
-                            min = range.getLower();
-                            max = range.getUpper();
-                        }
-                        // CONTROL_AE_COMPENSATION_STEP is provided as a Rational in
-                        // CameraCharacteristics
-                        android.util.Rational stepRat = chars.get(
-                            CameraCharacteristics.CONTROL_AE_COMPENSATION_STEP
-                        );
-                        if (stepRat != null) {
-                            stepFloat = stepRat.floatValue();
-                        }
-                        sharedPreferencesManager.setExposureCompensationRange(
-                            min,
-                            max
-                        );
-                        sharedPreferencesManager.setExposureCompensationStep(
-                            stepFloat
-                        );
-                    }
-                } catch (Exception ignored) {}
-                com.fadcam.ui.picker.PickerBottomSheetFragment evSlider =
-                    com.fadcam.ui.picker.PickerBottomSheetFragment.newInstanceSliderWithSwitch(
-                        getString(R.string.exposure_title),
-                        min,
-                        max,
-                        step,
-                        stepFloat,
-                        currentEvIndex,
-                        Constants.RK_EXPOSURE_COMPENSATION,
-                        getString(R.string.ae_lock_helper),
-                        getString(R.string.ae_lock_switch_label),
-                        aeLocked
-                    );
-                FLog.d(
-                    "HomeFragment",
-                    "EXPOSURE PICKER CREATED - showing dialog"
-                );
-                evSlider.show(getParentFragmentManager(), "ev_slider_sheet");
-            });
-
-            tileZoom.setOnClickListener(v -> {
-                FLog.d(
-                    TAG,
-                    "Zoom tile clicked. Opening zoom slider picker"
-                );
-
-                SharedPreferencesManager sp =
-                    SharedPreferencesManager.getInstance(requireContext());
-                CameraType currentCamera = sp.getCameraSelection();
-
-                com.fadcam.utils.camera.ZoomCapabilities.logCameraReportOnce(requireContext());
-
-                // Build zoom options using the same logic as VideoSettingsFragment
-                List<Float> zoomRatios = buildZoomRatioOptions(currentCamera);
-                if (zoomRatios.isEmpty()) {
-                    Toast.makeText(
-                        requireContext(),
-                        getString(R.string.zoom_not_available_toast),
-                        Toast.LENGTH_SHORT
-                    ).show();
-                    return;
-                }
-
-                float currentZoom = sp.getSpecificZoomRatio(currentCamera);
-                boolean showZoomOutBanner =
-                    com.fadcam.utils.camera.ZoomCapabilities.shouldShowZoomOutBanner(
-                        requireContext(), currentCamera);
-                com.fadcam.utils.camera.ZoomCapabilities.logZoomDecision(
-                    requireContext(), currentCamera, showZoomOutBanner);
-
-                com.fadcam.ui.picker.PickerBottomSheetFragment zoomSlider =
-                    com.fadcam.ui.picker.PickerBottomSheetFragment.newInstanceSliderZoom(
-                        getString(R.string.zoom_slider_title),
-                        zoomRatios,
-                        currentZoom,
-                        Constants.RK_ZOOM_RATIO,
-                        getString(R.string.zoom_slider_helper)
-                    );
-                if (showZoomOutBanner) {
-                    zoomSlider.getArguments().putString(
-                        com.fadcam.ui.picker.PickerBottomSheetFragment.ARG_BANNER_TEXT,
-                        getString(R.string.zoom_lens_unavailable_banner));
-                }
-                zoomSlider.show(
-                    getParentFragmentManager(),
-                    "zoom_slider_sheet"
-                );
-            });
-        } catch (Exception e) {
-            FLog.w(
-                TAG,
-                "setupRecordingTiles: UI not available or error: " +
-                e.getMessage()
-            );
-        }
-    }
-
-    /**
-     * Build zoom ratio options for the given camera type.
-     * Uses the same logic as VideoSettingsFragment to ensure consistency.
-     */
-    private List<Float> buildZoomRatioOptions(CameraType cam) {
-        return com.fadcam.utils.camera.ZoomCapabilities.buildZoomRatioOptions(
-                getHardwareSupportedMaxZoomRatio(cam));
-    }
-
     private void applyPreviewPinchZoom(float scaleFactor, float focusX, float focusY) {
         if (!isAdded() || getContext() == null) return;
         CameraType cam = sharedPreferencesManager.getCameraSelection();
@@ -8817,7 +7743,6 @@ public class HomeFragment extends BaseFragment {
         float normalizedPanY = getCurrentNormalizedPreviewPanY();
         sharedPreferencesManager.setSpecificZoomRatio(cam, previewPinchZoomRatio);
         sharedPreferencesManager.setSpecificPan(cam, normalizedPanX, normalizedPanY);
-        refreshZoomTileTintFromState();
 
         if (!isMyServiceRunning(com.fadcam.services.RecordingService.class)) {
             return;
@@ -8977,10 +7902,6 @@ public class HomeFragment extends BaseFragment {
     }
 
     private void updatePreviewZoomHudUi(float zoomRatio) {
-        updatePreviewZoomHudUi(zoomRatio, false);
-    }
-
-    private void updatePreviewZoomHudUi(float zoomRatio, boolean forceLabelPop) {
         if (containerPreviewZoomHud == null || textPreviewZoomHud == null) return;
         textPreviewZoomHud.setText(String.format(java.util.Locale.getDefault(), "%.1fx", zoomRatio));
         boolean show = zoomRatio > 1.01f;
@@ -8989,83 +7910,6 @@ public class HomeFragment extends BaseFragment {
             btnPreviewZoomReset.setVisibility(show ? View.VISIBLE : View.GONE);
         }
         updatePreviewZoomMapUi();
-        updateZoomTileLabel(zoomRatio, forceLabelPop);
-    }
-
-    /**
-     * Torch-style status label for the zoom tile: shows the live zoom level
-     * (e.g. "1.0x", "2.5x") bottom-right, with the same scale/fade animation
-     * as the torch ON/OFF label. Orange when zoomed, default color otherwise.
-     *
-     * Edge cases:
-     *  - During an active pinch/pan the text is updated IN PLACE (no scale/fade
-     *    per frame — that flickered on every little movement).
-     *  - When the value is unchanged (e.g. pan echo re-broadcasts the same
-     *    ratio) only the color is synced — the animation never re-runs.
-     */
-    private void updateZoomTileLabel(float ratio) {
-        updateZoomTileLabel(ratio, false);
-    }
-
-    private void updateZoomTileLabel(float ratio, boolean forcePop) {
-        if (tileZoomLabel == null || !isAdded()) return;
-        String text = String.format(java.util.Locale.US, "%.1fx", ratio);
-        boolean active = ratio > 1.01f;
-        if (!forcePop && (previewPinchGestureActive || isPanningPreview)) {
-            tileZoomLabel.setText(text);
-            tileZoomLabel.setTextColor(tileLabelColor(active));
-            return;
-        }
-        if (!forcePop && tileZoomLabel.getText().toString().equals(text)) {
-            tileZoomLabel.setTextColor(tileLabelColor(active));
-            return;
-        }
-        animateTileLabel(tileZoomLabel, text, active);
-    }
-
-    /**
-     * Torch-style status label for the exposure tile: shows the EV value
-     * (e.g. "+0.0", "-0.7") bottom-right, with the same scale/fade animation
-     * as the torch ON/OFF label. Orange when AE locked or compensated.
-     * Unchanged values (broadcast echoes) only sync the color — no re-animation.
-     */
-    private void updateExposureTileLabel(int evIndex) {
-        if (tileExpLabel == null || !isAdded()) return;
-        float step = sharedPreferencesManager.getExposureCompensationStep();
-        String text = String.format(java.util.Locale.US, "%+.1f", evIndex * step);
-        boolean active = aeLocked || evIndex != 0;
-        if (tileExpLabel.getText().toString().equals(text)) {
-            tileExpLabel.setTextColor(tileLabelColor(active));
-            return;
-        }
-        animateTileLabel(tileExpLabel, text, active);
-    }
-
-    /** Active → orange, Snow Veil → dark gray, otherwise white. */
-    private int tileLabelColor(boolean active) {
-        if (active) {
-            return ContextCompat.getColor(requireContext(), R.color.orange_accent);
-        }
-        if ("Snow Veil".equals(sharedPreferencesManager.sharedPreferences.getString(
-                Constants.PREF_APP_THEME, Constants.DEFAULT_APP_THEME))) {
-            return Color.parseColor("#424242");
-        }
-        return android.graphics.Color.WHITE;
-    }
-
-    /** Scale/fade/overshoot animation for the tile status labels (torch-style). */
-    private void animateTileLabel(TextView label, String text, boolean active) {
-        label.setText(text);
-        label.setTextColor(tileLabelColor(active));
-        label.animate().cancel();
-        label.setAlpha(0f);
-        label.setScaleX(0.4f);
-        label.setScaleY(0.4f);
-        label.animate()
-                .alpha(1f).scaleX(1f).scaleY(1f)
-                .setDuration(220)
-                .setInterpolator(new android.view.animation.OvershootInterpolator(1.2f))
-                .start();
     }
 
     private void updatePreviewZoomMapUi() {
@@ -9148,71 +7992,6 @@ public class HomeFragment extends BaseFragment {
         }
         applyPreviewTransform();
         updatePreviewZoomHudUi(previewPinchZoomRatio);
-        refreshZoomTileTintFromState();
-    }
-
-    private void refreshExposureTileTintFromState() {
-        if (tileExp == null || !isAdded()) {
-            return;
-        }
-
-        boolean isSnowVeilTheme = "Snow Veil".equals(
-            sharedPreferencesManager.sharedPreferences.getString(
-                Constants.PREF_APP_THEME,
-                Constants.DEFAULT_APP_THEME
-            )
-        );
-
-        if (aeLocked || currentEvIndex != 0) {
-            tileExp.setTextColor(
-                ContextCompat.getColor(requireContext(), R.color.orange_accent)
-            );
-        } else if (isSnowVeilTheme) {
-            tileExp.setTextColor(Color.parseColor("#424242"));
-        } else {
-            android.util.TypedValue typedValue = new android.util.TypedValue();
-            requireContext().getTheme().resolveAttribute(
-                com.google.android.material.R.attr.colorOnSurface,
-                typedValue,
-                true
-            );
-            tileExp.setTextColor(typedValue.data);
-        }
-
-        tileExp.setScaleX(aeLocked ? 1.05f : 1f);
-        tileExp.setScaleY(aeLocked ? 1.05f : 1f);
-        updateExposureTileLabel(currentEvIndex);
-    }
-
-    private void refreshZoomTileTintFromState() {
-        if (tileZoom == null || !isAdded() || sharedPreferencesManager == null) {
-            return;
-        }
-
-        CameraType currentCamera = sharedPreferencesManager.getCameraSelection();
-        float currentZoom = sharedPreferencesManager.getSpecificZoomRatio(currentCamera);
-        boolean isSnowVeilTheme = "Snow Veil".equals(
-            sharedPreferencesManager.sharedPreferences.getString(
-                Constants.PREF_APP_THEME,
-                Constants.DEFAULT_APP_THEME
-            )
-        );
-
-        if (Math.abs(currentZoom - 1.0f) > 0.01f) {
-            tileZoom.setTextColor(
-                ContextCompat.getColor(requireContext(), R.color.orange_accent)
-            );
-        } else if (isSnowVeilTheme) {
-            tileZoom.setTextColor(Color.parseColor("#424242"));
-        } else {
-            android.util.TypedValue typedValue = new android.util.TypedValue();
-            requireContext().getTheme().resolveAttribute(
-                com.google.android.material.R.attr.colorOnSurface,
-                typedValue,
-                true
-            );
-            tileZoom.setTextColor(typedValue.data);
-        }
     }
 
     /**
@@ -10505,19 +9284,6 @@ public class HomeFragment extends BaseFragment {
 
     private void initializeViews(View view) {
         homeRootLayout = (view instanceof ConstraintLayout) ? (ConstraintLayout) view : null;
-        tvCameraTitle = view.findViewById(R.id.tvCameraTitle);
-        tvCameraSubtitle = view.findViewById(R.id.tvCameraSubtitle);
-        ivCameraIcon = view.findViewById(R.id.ivCameraIcon);
-        // Seed the mark before the first camera-state callback, so the row never shows
-        // the XML default for a frame after the user has already chosen a lens.
-        if (ivCameraIcon != null) {
-            int iconRes = com.fadcam.CameraType.FRONT.equals(
-                    SharedPreferencesManager.getInstance(requireContext()).getCameraSelection())
-                    ? R.drawable.ic_camera_front
-                    : R.drawable.ic_camera_back;
-            ivCameraIcon.setImageResource(iconRes);
-            ivCameraIcon.setTag(R.id.ivCameraIcon, iconRes);
-        }
         tvEstimateTitle = view.findViewById(R.id.tvEstimateTitle);
         tvEstimateSubtitle = view.findViewById(R.id.tvEstimateSubtitle);
         ivEstimateIcon = view.findViewById(R.id.ivEstimateIcon);
@@ -10544,15 +9310,12 @@ public class HomeFragment extends BaseFragment {
         layoutElapsedMetaRow = view.findViewById(R.id.layoutElapsedMetaRow);
         rowStorageAvailable = view.findViewById(R.id.rowStorageAvailable);
         rowEstimateTime = view.findViewById(R.id.rowEstimateTime);
-        rowCamera = view.findViewById(R.id.rowCamera);
         // Pill-style tap animation for all tappable rail rows.
         // Wide full-width rows: smaller scale (1.03) so the growth stays subtle.
         Utils.attachPressScale(rowStorageAvailable, 1.03f, false);
         Utils.attachPressScale(rowEstimateTime, 1.03f, false);
-        Utils.attachPressScale(rowCamera, 1.03f, false);
         Utils.attachPressScale(view.findViewById(R.id.cardClock), 1.03f, false);
         Utils.attachPressScale(view.findViewById(R.id.cardStats), 1.03f, false);
-        cameraRowUiInitialized = false;
         layoutCards = view.findViewById(R.id.layoutCards);
         layoutCardRailSection = view.findViewById(R.id.layoutCardRailSection);
         leftPanel = view.findViewById(R.id.leftPanel);
@@ -12838,50 +11601,6 @@ public class HomeFragment extends BaseFragment {
         if (buttonCamSwitch != null) {
             buttonCamSwitch.setTextColor(Color.BLACK);
         }
-
-        // Recording tiles - apply dark colors for Snow Veil theme visibility
-        if (tileAfToggle != null) {
-            // Use dark gray instead of black for better visibility on light background
-            tileAfToggle.setTextColor(Color.parseColor("#424242"));
-        }
-
-        if (tileExp != null) {
-            // Check if exposure is active (orange tint should be preserved)
-            if (aeLocked || currentEvIndex != 0) {
-                // Keep orange tint for active state
-                tileExp.setTextColor(
-                    ContextCompat.getColor(
-                        requireContext(),
-                        R.color.orange_accent
-                    )
-                );
-            } else {
-                // Use dark gray for inactive state
-                tileExp.setTextColor(Color.parseColor("#424242"));
-            }
-        }
-
-        if (tileZoom != null) {
-            // Check if zoom is active (not at 1.0x)
-            SharedPreferencesManager sp = SharedPreferencesManager.getInstance(
-                requireContext()
-            );
-            CameraType currentCamera = sp.getCameraSelection();
-            float currentZoom = sp.getSpecificZoomRatio(currentCamera);
-
-            if (Math.abs(currentZoom - 1.0f) > 0.01f) {
-                // Keep orange tint for active zoom
-                tileZoom.setTextColor(
-                    ContextCompat.getColor(
-                        requireContext(),
-                        R.color.orange_accent
-                    )
-                );
-            } else {
-                // Use dark gray for default zoom
-                tileZoom.setTextColor(Color.parseColor("#424242"));
-            }
-        }
     }
 
     /**
@@ -12948,10 +11667,6 @@ public class HomeFragment extends BaseFragment {
         }
 
         // Update colors for storage widget TextViews - use white for dark background
-        if (tvCameraTitle != null) tvCameraTitle.setTextColor(Color.WHITE);
-        if (tvCameraSubtitle != null) tvCameraSubtitle.setTextColor(
-            Color.WHITE
-        );
         applyTimeLeftAccentPreference();
         if (tvEstimateSubtitle != null) tvEstimateSubtitle.setTextColor(
             Color.parseColor("#B0B0B0")
@@ -13026,21 +11741,6 @@ public class HomeFragment extends BaseFragment {
             rowEstimateTime.setOnClickListener(v -> {
                 performHapticFeedback();
                 showTimeLeftColorSheet();
-            });
-        }
-
-        if (rowCamera != null) {
-            rowCamera.setOnClickListener(v -> {
-                animatePressBounce(v, () -> {
-                    performHapticFeedback();
-                    if (getActivity() != null) {
-                        OverlayNavUtil.show(
-                                getActivity(),
-                                new com.fadcam.ui.VideoSettingsFragment(),
-                                "VideoSettingsFragment"
-                        );
-                    }
-                });
             });
         }
     }
@@ -13205,11 +11905,11 @@ public class HomeFragment extends BaseFragment {
                 R.dimen.home_land_gap_s);
 
         set.connect(R.id.leftPanel, ConstraintSet.START, ConstraintSet.PARENT_ID, ConstraintSet.START, panelMargin);
-        set.connect(R.id.leftPanel, ConstraintSet.TOP, R.id.header_bar, ConstraintSet.BOTTOM, panelMarginTop);
+        set.connect(R.id.leftPanel, ConstraintSet.TOP, R.id.homeHeaderHost, ConstraintSet.BOTTOM, panelMarginTop);
         set.connect(R.id.leftPanel, ConstraintSet.BOTTOM, ConstraintSet.PARENT_ID, ConstraintSet.BOTTOM, 0);
 
-        set.connect(R.id.cardRailToggleLandscape, ConstraintSet.TOP, R.id.header_bar, ConstraintSet.BOTTOM, panelMarginTop);
-        set.connect(R.id.rightPanel, ConstraintSet.TOP, R.id.header_bar, ConstraintSet.BOTTOM, panelMarginTop);
+        set.connect(R.id.cardRailToggleLandscape, ConstraintSet.TOP, R.id.homeHeaderHost, ConstraintSet.BOTTOM, panelMarginTop);
+        set.connect(R.id.rightPanel, ConstraintSet.TOP, R.id.homeHeaderHost, ConstraintSet.BOTTOM, panelMarginTop);
         set.connect(R.id.rightPanel, ConstraintSet.BOTTOM, ConstraintSet.PARENT_ID, ConstraintSet.BOTTOM, 0);
         set.connect(R.id.rightPanel, ConstraintSet.END, ConstraintSet.PARENT_ID, ConstraintSet.END, panelMargin);
 
