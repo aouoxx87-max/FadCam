@@ -137,6 +137,9 @@ public abstract class Constants {
         "ON_PREVIEW_ONLY_STARTED";
     public static final String BROADCAST_ON_PREVIEW_ONLY_STOPPED =
         "ON_PREVIEW_ONLY_STOPPED";
+    public static final String EXTRA_HOME_STATE_REQUEST = "home_state_request";
+    public static final String EXTRA_HOME_AUDIO_PIPELINE = "home_audio_pipeline";
+    public static final String BROADCAST_ON_DUAL_STATE_CALLBACK = "ON_DUAL_STATE_CALLBACK";
     public static final String BROADCAST_ON_RECORDING_STATE_REQUEST =
         "ON_RECORDING_STATE_REQUEST";
     public static final String BROADCAST_ON_RECORDING_STATE_CALLBACK =

@@ -98,7 +98,6 @@ import com.fadcam.pro.ProReminderManager;
 import com.fadcam.pro.ProReminderNotification;
 import com.fadcam.ui.helpers.HomeFragmentHelper;
 import com.fadcam.ui.components.ModeSwitcherComponent;
-import com.fadcam.utils.DebouncedRunnable;
 import com.fadcam.utils.DeviceHelper;
 import com.fadcam.utils.ServiceStartPolicy;
 import com.fadcam.utils.StorageInfoCache;
@@ -213,8 +212,6 @@ public class HomeFragment extends BaseFragment {
     
 
     private long recordingStartTime;
-    private long recordingPauseStartedAt;
-    private long recordingAccumulatedPausedDurationMs;
     private long videoBitrate;
 
     private double latitude;
@@ -226,9 +223,6 @@ public class HomeFragment extends BaseFragment {
     private boolean clockUpdatesRunning;
     private boolean infoUpdatesRunning;
     
-    private DebouncedRunnable debouncedStartRecording;
-    private DebouncedRunnable debouncedStopRecording;
-
     // Storage calculation executor for background processing
     private ExecutorService executorService;
 
@@ -454,9 +448,15 @@ public class HomeFragment extends BaseFragment {
     // private static final String PREF_FIRST_LAUNCH = "first_launch";
 
     private RecordingState recordingState = RecordingState.NONE;
-    /** Last state applied to the UI via the state-callback broadcast; used to skip duplicate resets. */
-    private RecordingState lastAppliedServiceState = null;
-    private boolean lastAppliedPreviewOnlyActive = false;
+    private final CameraHomeState cameraState = new CameraHomeState();
+    private final Runnable cameraTick = this::tickCamera;
+    private final Runnable recheckCamera = this::fetchRecordingState;
+    private MaterialButton cameraStop;
+    private TextView cameraDuration;
+    private ImageView cameraFold;
+    private boolean previewFrameReady;
+    private boolean audioPipelineAvailable;
+    private int cameraStatsTicks;
 
     private BroadcastReceiver broadcastOnRecordingStarted;
     private BroadcastReceiver broadcastOnRecordingResumed;
@@ -592,6 +592,8 @@ public class HomeFragment extends BaseFragment {
      * (card long-press, texture long-press via GestureDetector).
      */
     private void handlePreviewLongPress() {
+        if (cameraDuration != null && (cameraState.needsSync()
+                || recordingState == RecordingState.WAITING_FOR_CAMERA)) return;
         if (!isPreviewOnlyActive && !readyToCapture(false)) return;
         if (previewUiScale > 1.001f) {
             FLog.d(TAG, "Ignoring long-press toggle while zoom/pan gesture mode is active");
@@ -769,6 +771,9 @@ public class HomeFragment extends BaseFragment {
             updateModeSpecificPreviewVisibility();
             return;
         }
+        if (!isPreviewOnlyActive || !isPreviewEnabled) previewFrameReady = false;
+        if (!isPreviewEnabled && pausedPreviewOverlay.getVisibility() == View.VISIBLE) hidePausedOverlay();
+        renderCameraDuration();
 
         // During the iris-close (Preview→Avatar) circular reveal (~480ms), ALL updatePreviewVisibility
         // calls must be ignored.  The service's "recording stopped" broadcast fires ~50ms into the
@@ -865,7 +870,7 @@ public class HomeFragment extends BaseFragment {
                     // Step 2: After wake animation, shrink avatar out + iris-open camera
                     final View capturedAvatar = flAvatar;
                     new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
-                        if (!isAdded() || capturedAvatar == null || textureView == null) return;
+                        if (!isAdded() || !capturedAvatar.isAttachedToWindow() || !isPreviewOpenAnimating) return;
                         capturedAvatar.animate().cancel();
                         capturedAvatar.animate()
                             .alpha(0f).scaleX(0.72f).scaleY(0.72f)
@@ -889,7 +894,7 @@ public class HomeFragment extends BaseFragment {
                         pendingIrisOpenReveal = true;
                         // Fallback: if no camera frame arrives within 2.5 s, reveal anyway.
                         new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
-                            if (pendingIrisOpenReveal && isAdded()) {
+                            if (pendingIrisOpenReveal && isAdded() && capturedAvatar.isAttachedToWindow()) {
                                 pendingIrisOpenReveal = false;
                                 performIrisOpenReveal();
                             }
@@ -945,6 +950,7 @@ public class HomeFragment extends BaseFragment {
                             irisClose.setInterpolator(new android.view.animation.AccelerateInterpolator(1.3f));
                             irisClose.addListener(new AnimatorListenerAdapter() {
                                 @Override public void onAnimationEnd(Animator a) {
+                                    if (!capturedFlAvatar.isAttachedToWindow()) return;
                                     isPreviewCloseAnimating = false;
                                     if (textureView != null) textureView.setVisibility(View.INVISIBLE);
                                     updateGridOverlayVisibility();
@@ -954,7 +960,7 @@ public class HomeFragment extends BaseFragment {
                                     final View anchor = ivPreviewAvatar;
                                     if (anchor != null) {
                                         anchor.postDelayed(() -> {
-                                            if (isAdded()) applyHomeAvatarState(false, true);
+                                            if (isAdded() && anchor == ivPreviewAvatar) applyHomeAvatarState(false, true);
                                         }, 650);
                                     } else {
                                         applyHomeAvatarState(false, true);
@@ -972,6 +978,7 @@ public class HomeFragment extends BaseFragment {
                         if (textureView != null) {
                             textureView.animate().alpha(0f).setDuration(340)
                                 .withEndAction(() -> {
+                                    if (!capturedFlAvatar.isAttachedToWindow()) return;
                                     isPreviewCloseAnimating = false;
                                     textureView.setVisibility(View.INVISIBLE);
                                     textureView.setAlpha(1f);
@@ -1006,7 +1013,6 @@ public class HomeFragment extends BaseFragment {
             }
         }
 
-        // Show fullscreen button only when preview is active and recording
         updateFullscreenButtonVisibility();
     }
 
@@ -1095,8 +1101,6 @@ public class HomeFragment extends BaseFragment {
      */
     private void setHintVisibilityAnimated(boolean show) {
         if (tvPreviewHint == null) return;
-        // Keep the hint above the quick-action icons and clear their space:
-        // raise the bottom margin when the icon row is visible.
         updatePreviewHintPosition();
         if (show) {
             if (tvPreviewHint.getVisibility() == View.VISIBLE && tvPreviewHint.getAlpha() >= 0.99f) return;
@@ -1129,12 +1133,12 @@ public class HomeFragment extends BaseFragment {
         }
     }
 
-    /**
-     * Keeps the preview hint above the quick-action icon row: raises it in z-order
-     * and lifts its bottom margin so the icon row keeps its own space.
-     */
     private void updatePreviewHintPosition() {
         if (tvPreviewHint == null) return;
+        if (cameraDuration != null) {
+            positionCameraHint();
+            return;
+        }
         try {
             tvPreviewHint.bringToFront();
             boolean quickVisible = btnQuickMuteAudio != null
@@ -1179,24 +1183,29 @@ public class HomeFragment extends BaseFragment {
         }
     }
 
-    /**
-     * Clears the recording timeline (elapsed anchor + countdown latch) and repaints the
-     * quick-action timer badge.
-     *
-     * <p>Must be reached from BOTH ways the UI can learn that a recording ended:
-     * {@link #onRecordingStopped()} (stop broadcast, used by the in-app stop button) and
-     * {@link #handleServiceStateUpdate(RecordingState)} with {@code NONE} — the path taken when
-     * the app re-syncs with the service (e.g. a stop performed from the shortcut while the app was
-     * in the background). Missing the state-callback path left the elapsed anchor set and the
-     * countdown badge ticking after the recording had already stopped.
-     */
-    private void resetRecordingTimeline() {
-        quickCountdownSessionActive = false;
-        recordingStartTime = 0L;
-        recordingPauseStartedAt = 0L;
-        recordingAccumulatedPausedDurationMs = 0L;
-        latestElapsedDisplay = buildElapsedDisplayText(0L);
-        refreshQuickTimerValue();
+    private void positionCameraHint() {
+        View parent = (View) tvPreviewHint.getParent();
+        if (parent.getHeight() == 0 || ivPreviewAvatar == null) return;
+        int height = parent.getHeight() - parent.getPaddingTop() - parent.getPaddingBottom();
+        int gap = dpToPxInt(6);
+        int bottom = cameraState.showStop() ? Math.max(cameraStop.getMeasuredHeight(),
+                cameraDuration.getMeasuredHeight()) + gap : 0;
+        int free = height - bottom - tvPreviewHint.getMeasuredHeight() - gap * 2;
+        View avatar = (View) ivPreviewAvatar.getParent();
+        int size = avatar.getMeasuredHeight();
+        if (size == 0) return;
+        float scale = Math.max(0f, Math.min(1f, (float) free / size));
+        avatar.setScaleX(scale);
+        avatar.setScaleY(scale);
+        int margin = Math.max(bottom + gap, Math.min(dpToPxInt(32),
+                (height - size) / 2 - tvPreviewHint.getMeasuredHeight() - gap));
+        avatar.setTranslationY(Math.min(0, (height - size * scale) / 2
+                - margin - tvPreviewHint.getMeasuredHeight() - gap));
+        ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) tvPreviewHint.getLayoutParams();
+        if (params.bottomMargin != margin) {
+            params.bottomMargin = margin;
+            tvPreviewHint.setLayoutParams(params);
+        }
     }
 
     private void resetTimers() {
@@ -1209,8 +1218,6 @@ public class HomeFragment extends BaseFragment {
             return;
         }
         recordingStartTime = 0L;
-        recordingPauseStartedAt = 0L;
-        recordingAccumulatedPausedDurationMs = 0L;
         latestElapsedDisplay = buildElapsedDisplayText(0L);
         updateStorageInfo();
     }
@@ -1302,15 +1309,14 @@ public class HomeFragment extends BaseFragment {
         areCameraResourcesAvailable = hasRequiredRecordingHardware;
         isHardwareSupportToastShown = false;
 
-        // Fetch initial state and update UI
-        fetchRecordingState(); // Get current service state
+        // Service state is queried after receiver registration on resume.
         updateStats(); // Update file count/size stats
         updateStorageInfo(); // Update available storage info
         if (cardClock != null) {
             updateClock();
             startUpdatingClock();
         }
-        startUpdatingInfo(); // Start periodic storage/estimate updates
+        if (usesModeSpecificPreviewBehavior()) startUpdatingInfo();
         showCurrentCameraSelection(); // Show selected camera
         // Restore preview state (use centralized SharedPreferencesManager API)
         isPreviewEnabled = sharedPreferencesManager.isPreviewEnabled();
@@ -1343,8 +1349,6 @@ public class HomeFragment extends BaseFragment {
         // Camera resource availability registration is now handled in
         // registerBroadcastReceivers()
 
-        // Ensure we have the latest state
-        fetchRecordingState();
         updateStartButtonAvailability();
         if (!hasRequiredRecordingHardware) {
             showUnsupportedHardwareMessage();
@@ -1472,193 +1476,173 @@ public class HomeFragment extends BaseFragment {
     }
 
     protected void fetchRecordingState() {
-        // ── Dual Camera: if service is running, restore dual state ─────
-        if (isMyServiceRunning(DualCameraRecordingService.class)) {
-            FLog.d(TAG, "fetchRecordingState: DualCameraRecordingService is running");
-            isDualRecordingActive = true;
-            if (recordingState == RecordingState.NONE) {
-                recordingState = RecordingState.IN_PROGRESS;
-                // Restore timing from SharedPreferences (same keys as normal recording)
-                android.content.SharedPreferences sp = requireContext()
-                        .getSharedPreferences(Constants.PREFS_NAME, Context.MODE_PRIVATE);
-                recordingStartTime = sp.getLong(Constants.PREF_RECORDING_START_TIME, 0L);
-                recordingPauseStartedAt = sp.getLong(Constants.PREF_RECORDING_PAUSE_STARTED_AT, 0L);
-                recordingAccumulatedPausedDurationMs = sp.getLong(
-                        Constants.PREF_RECORDING_ACCUMULATED_PAUSED_DURATION, 0L);
-                setUIForRecordingActive();
-            }
+        if (!cameraPageVisible()) return;
+        requestCameraState(isMyServiceRunning(DualCameraRecordingService.class));
+    }
+
+    private boolean cameraPageVisible() {
+        return cameraDuration != null && isResumed() && !isHidden();
+    }
+
+    private void requestCameraState(boolean dual) {
+        handlerClock.removeCallbacks(recheckCamera);
+        handlerClock.postDelayed(recheckCamera, 2500L);
+        Intent query = new Intent(requireContext(), dual ? DualCameraRecordingService.class : RecordingService.class);
+        query.setAction(Constants.BROADCAST_ON_RECORDING_STATE_REQUEST);
+        query.putExtra(Constants.EXTRA_HOME_STATE_REQUEST, cameraState.request());
+        try {
+            requireContext().startService(query);
+        } catch (RuntimeException e) {
+            FLog.w(TAG, "Camera status request failed", e);
+        }
+    }
+
+    private void receiveCameraState(Intent reply) {
+        if (!cameraPageVisible() || !cameraState.accepts(
+                reply.getLongExtra(Constants.EXTRA_HOME_STATE_REQUEST, 0L))) return;
+        RecordingState state = Utils.getSerializableExtraCompat(
+                reply, Constants.INTENT_EXTRA_RECORDING_STATE, RecordingState.class);
+        if (state == null) return;
+        boolean dual = Constants.BROADCAST_ON_DUAL_STATE_CALLBACK.equals(reply.getAction());
+        if (dual && state == RecordingState.NONE) {
+            requestCameraState(false);
             return;
-        } else {
-            // Service is not running — clear dual flag if it was set
-            if (isDualRecordingActive) {
-                FLog.d(TAG, "fetchRecordingState: DualCameraRecordingService not running, clearing dual flag");
-                isDualRecordingActive = false;
-            }
         }
 
-        Intent startIntent = new Intent(getActivity(), RecordingService.class);
-        startIntent.setAction(Constants.BROADCAST_ON_RECORDING_STATE_REQUEST);
-        requireActivity().startService(startIntent);
+        boolean preview = reply.getBooleanExtra(Constants.EXTRA_PREVIEW_ONLY_ACTIVE, false);
+        boolean live = reply.getBooleanExtra(Constants.INTENT_EXTRA_RECORDING_LIVE_VIEW_ACTIVE, false);
+        long start = reply.getLongExtra(Constants.INTENT_EXTRA_RECORDING_START_TIME, 0L);
+        long pause = reply.getLongExtra(Constants.INTENT_EXTRA_RECORDING_PAUSE_STARTED_AT, 0L);
+        long total = reply.getLongExtra(Constants.INTENT_EXTRA_RECORDING_ACCUMULATED_PAUSED_DURATION, -1L);
+        boolean refreshPreview = cameraState.needsSync() || state != recordingState || start != recordingStartTime
+                || preview != isPreviewOnlyActive || live != pausedWithLiveView || dual != isDualRecordingActive;
+        RecordingState previous = recordingState;
+        handlerClock.removeCallbacks(recheckCamera);
+        cameraState.apply(state, start, pause, total, SystemClock.elapsedRealtime());
+        recordingState = state;
+        recordingStartTime = start;
+        isDualRecordingActive = dual;
+        pausedWithLiveView = live;
+        audioPipelineAvailable = reply.getBooleanExtra(Constants.EXTRA_HOME_AUDIO_PIPELINE, false);
+        quickAudioMuted = reply.getBooleanExtra(Constants.EXTRA_AUDIO_MUTED, false);
+        syncPreviewOnlyState(preview);
+        applyCameraSnapshot(previous, refreshPreview);
     }
 
-    private void onRecordingStarted(boolean toast) {
-        FLog.d(TAG, "📍 onRecordingStarted(toast=" + toast + ") - Timer managed by service in SharedPreferences");
-        // Note: Timer value (recordingStartTime) is managed by RecordingService
-        // Fragment reads it from SharedPreferences when calculating elapsed time
-        // This method only updates UI state
-
-        recordingState = RecordingState.IN_PROGRESS;
-        // Recording is running: any paused state carried over from before is stale.
-        // Without this the paused overlay and the pausedWithLiveView flag survived a
-        // resume, so the overlay stayed on screen while the file was recording.
-        pausedWithLiveView = false;
-        hidePausedOverlay();
-        latestElapsedDisplay = buildElapsedDisplayText(0L);
-        recordingPauseStartedAt = 0L;
-        recordingAccumulatedPausedDurationMs = 0L;
-        setUIForRecordingActive();
-        if (tvElapsedTitle != null) {
-            renderElapsedDisplay(latestElapsedDisplay, false);
-        }
-        if (toast) Utils.showQuickToast(
-            requireContext(),
-            R.string.video_recording_started
-        );
-        // WakeLock moved to service
-        
-        // OPTIMIZATION: Disable debug logging during recording to save CPU/battery
-        Log.setRecordingActive(true);
-        
-        updateStats(); // Update stats when recording starts
-
-        // Always start the info update timer to keep elapsed time current
-        startUpdatingInfo();
-
-        // Respect user's preview preference; only flag animation for preview transitions
-        animateNextPreviewTransition = true;
-        updatePreviewVisibility();
-
-        // When recording starts, ensure we have a valid surface
-        if (textureView != null) {
-            // If TextureView has a valid SurfaceTexture, create a Surface from it
-            if (
-                textureView.isAvailable() &&
-                textureView.getSurfaceTexture() != null
-            ) {
-                // Release any existing surface to avoid leaks
-                if (textureViewSurface != null) {
-                    textureViewSurface.release();
+    private void syncPreviewOnlyState(boolean preview) {
+        boolean previewChanged = preview != isPreviewOnlyActive;
+        isPreviewOnlyActive = preview;
+        if (preview || recordingState != RecordingState.NONE) clearPreviewOnlyPendingState(false);
+        if (previewChanged && preview) {
+            resetTextureView();
+            TextureView current = textureView;
+            current.postDelayed(() -> {
+                if (cameraPageVisible() && current == textureView && isPreviewOnlyActive && isPreviewEnabled
+                        && textureViewSurface != null && textureViewSurface.isValid()) {
+                    updateServiceWithCurrentSurface(textureViewSurface);
                 }
-
-                // Create a new Surface from the SurfaceTexture
-                textureViewSurface = new Surface(
-                    textureView.getSurfaceTexture()
-                );
-                FLog.d(
-                    TAG,
-                    "onRecordingStarted: Created new surface from available TextureView"
-                );
-
-                // Send the surface to the service
-                updateServiceWithCurrentSurface(textureViewSurface);
-            } else {
-                // If no SurfaceTexture is available, reset the TextureView to trigger creation
-                FLog.d(
-                    TAG,
-                    "onRecordingStarted: TextureView not available, forcing a reset"
-                );
-                resetTextureView();
-
-                // Add a delayed retry to create and send the surface
-                handlerClock.postDelayed(
-                    () -> {
-                        if (textureView.getSurfaceTexture() != null) {
-                            textureViewSurface = new Surface(
-                                textureView.getSurfaceTexture()
-                            );
-                            updateServiceWithCurrentSurface(textureViewSurface);
-                            FLog.d(
-                                TAG,
-                                "onRecordingStarted: Created surface after delay"
-                            );
-                        }
-                    },
-                    100
-                );
-            }
+            }, 120L);
+        } else if (previewChanged) {
+            updateMainSwipeGestureGate(false);
         }
     }
 
-    private void onRecordingResumed() {
-        recordingState = RecordingState.IN_PROGRESS;
-        hidePausedOverlay();
-
-        buttonPauseResume.setIcon(
-            AppCompatResources.getDrawable(
-                requireContext(),
-                R.drawable.pause_rounded
-            )
-        );
-        buttonPauseResume.setEnabled(true);
-
-        applyButtonTransition(buttonStartStop, getString(R.string.button_stop),
-                AppCompatResources.getDrawable(requireContext(), R.drawable.stop_rounded), () -> {
-            buttonStartStop.setBackgroundResource(R.drawable.control_button_bg_red);;
-            buttonStartStop.setEnabled(true);
-        });
-        updateStartStopButtonForFoldedState();
-
-        // Re-enable camera switch button (may have been disabled during WAITING_FOR_CAMERA)
-        if (buttonCamSwitch != null) {
-            buttonCamSwitch.setEnabled(true);
-            buttonCamSwitch.setAlpha(1.0f);
+    private void applyCameraSnapshot(RecordingState previous, boolean refreshPreview) {
+        if (recordingState == RecordingState.NONE && previous != RecordingState.NONE) {
+            onRecordingStopped();
+        } else if (isRecording() && previous != recordingState) {
+            animateNextPreviewTransition = previous != RecordingState.PAUSED;
+            Log.setRecordingActive(true);
+            setVideoBitrate();
         }
-
-        // Re-enable torch button (may have been disabled during WAITING_FOR_CAMERA)
-        if (buttonTorchSwitch != null) {
-            buttonTorchSwitch.setEnabled(true);
-            buttonTorchSwitch.setAlpha(1.0f);
+        if (refreshPreview) {
+            updatePreviewVisibility();
+            if (isPaused() && !isPausedWithLiveView() && isPreviewEnabled) showPausedOverlay();
+            else if (pausedPreviewOverlay.getVisibility() == View.VISIBLE) hidePausedOverlay();
         }
-
-        // Restore preview visibility — respect the user's saved preference.
-        // Do NOT force-enable: if the user explicitly disabled preview before pausing,
-        // it should remain disabled after resuming.
-        updatePreviewVisibility();
-
-        startUpdatingInfo();
-        updateStorageInfo();
+        renderCameraControls();
+        refreshCameraClock();
+        if (cameraState.needsSync() || (recordingState == RecordingState.WAITING_FOR_CAMERA && !cameraState.ticking())) {
+            handlerClock.postDelayed(recheckCamera, 1000L);
+        }
     }
 
-    private void onRecordingPaused(boolean liveViewActive) {
-        // Remember the service's decision so tab switches / re-renders use the same
-        // rule instead of guessing "paused means frozen preview".
-        pausedWithLiveView = liveViewActive;
-        recordingState = RecordingState.PAUSED;
+    private void renderCameraControls() {
+        CameraHomeState.Primary action = cameraState.primary();
+        boolean waiting = recordingState == RecordingState.WAITING_FOR_CAMERA;
+        boolean pause = cameraState.showStop() && isRecording();
+        int label = R.string.button_start;
+        if (waiting) label = R.string.camera_waiting;
+        else if (pause) label = R.string.camera_pause;
+        else if (cameraState.showStop() && isPaused()) label = R.string.button_resume;
+        int color = pause ? Color.BLACK : Color.WHITE;
+        buttonStartStop.setText(label);
+        buttonStartStop.setIconResource(pause ? R.drawable.pause_rounded : R.drawable.play_button_rounded);
+        buttonStartStop.setBackgroundResource(pause ? R.drawable.camera_pause : R.drawable.camera_start);
+        buttonStartStop.setIconTint(ColorStateList.valueOf(color));
+        buttonStartStop.setTextColor(color);
+        buttonStartStop.setNextFocusUpId(cameraState.showStop() ? R.id.cameraStop : R.id.cameraFold);
+        cameraStop.setVisibility(cameraState.showStop() ? View.VISIBLE : View.GONE);
+        cameraFold.setNextFocusDownId(cameraState.canStop() ? R.id.cameraStop : R.id.buttonStartStop);
+        enableControl(cameraStop, cameraState.canStop());
+        boolean ready = action != CameraHomeState.Primary.DISABLED && !waiting;
+        boolean canStart = areCameraResourcesAvailable && hasRequiredRecordingHardware;
+        enableControl(buttonStartStop, ready && (action != CameraHomeState.Primary.START || canStart));
+        enableControl(buttonCamSwitch, ready && !isCameraSwitchInProgress
+                && (isDualRecordingActive || !sharedPreferencesManager.getCameraSelection().isDual()));
+        enableControl(buttonTorchSwitch, ready && cameraId != null);
+        enableControl(btnCaptureShotPreview, ready);
+        enableControl(btnFullscreenPreview, ready);
+        updateQuickMuteUi();
+        updatePreviewHintPosition();
+    }
 
-        buttonPauseResume.setIcon(
-            AppCompatResources.getDrawable(requireContext(), R.drawable.play_button_rounded)
-        );
-        buttonPauseResume.setEnabled(true);
+    private static void enableControl(View control, boolean enabled) {
+        control.setEnabled(enabled);
+        control.setAlpha(enabled ? 1f : 0.45f);
+    }
 
-        // Keep camera switch button ENABLED for live switching even when paused
-        // Don't disable it here
+    private void refreshCameraClock() {
+        handlerClock.removeCallbacks(cameraTick);
+        renderCameraDuration();
+        if (!cameraPageVisible() || !cameraState.ticking()) return;
+        long elapsed = cameraState.elapsed(SystemClock.elapsedRealtime());
+        handlerClock.postDelayed(cameraTick, 1000L - elapsed % 1000L);
+    }
 
-        applyButtonTransition(buttonStartStop, getString(R.string.button_stop),
-                AppCompatResources.getDrawable(requireContext(), R.drawable.stop_rounded), () -> {
-            buttonStartStop.setBackgroundResource(R.drawable.control_button_bg_red);;
-        });
-        updateStartStopButtonForFoldedState();
+    private void tickCamera() {
+        refreshCameraClock();
         updateStorageInfo();
-        updateElapsedHeroAppearance();
-        
-        if (liveViewActive) {
-            // The camera/encoder are still running for the live stream, so keep
-            // showing the live preview instead of the paused overlay.
-            hidePausedOverlay();
-        } else {
-            // Real pause: the preview is frozen/stale. Hide it behind the overlay.
-            showPausedOverlay();
+        if (++cameraStatsTicks % 3 == 0) {
+            updateStats();
+            // Camera loss may enter WAITING without a recording event.
+            if (!cameraState.needsSync() && !isDualRecordingActive) fetchRecordingState();
         }
+    }
+
+    private void renderCameraDuration() {
+        if (cameraDuration == null) return;
+        boolean previewReady = isPreviewOnlyActive && isPreviewEnabled && previewFrameReady;
+        boolean show = cameraState.showDuration(previewReady);
+        cameraDuration.setVisibility(show ? View.VISIBLE : View.GONE);
+        if (!show) return;
+        int icon = isPaused() ? R.drawable.camera_paused_dot : recordingState == RecordingState.NONE
+                ? R.drawable.camera_idle_dot : R.drawable.camera_record_dot;
+        if (!Integer.valueOf(icon).equals(cameraDuration.getTag())) {
+            cameraDuration.setCompoundDrawablesRelativeWithIntrinsicBounds(icon, 0, 0, 0);
+            cameraDuration.setTag(icon);
+        }
+        String time = DisplayLocale.digits(cameraState.duration(SystemClock.elapsedRealtime()), getContext());
+        cameraDuration.setText(time);
+        int status = isPaused() ? R.string.home_recording_paused : recordingState == RecordingState.NONE
+                ? R.string.camera_ready : R.string.camera_active;
+        cameraDuration.setContentDescription(getString(status) + " " + time);
+    }
+
+    private void suspendCameraPage() {
+        cameraState.detach();
+        handlerClock.removeCallbacks(cameraTick);
+        handlerClock.removeCallbacks(recheckCamera);
     }
 
     private void showPausedOverlay() {
@@ -1692,67 +1676,14 @@ public class HomeFragment extends BaseFragment {
         textureView.setAlpha(1f);
     }
 
-    // --- Receiver for MediaRecorder Stopped signal ---
-    /**
-     * Called when the BROADCAST_ON_RECORDING_STOPPED is received,
-     * indicating the MediaRecorder engine has stopped and hardware resources
-     * are likely released or being released immediately by the service.
-     * This method resets the UI to the IDLE state.
-     */
     private void onRecordingStopped() {
-        pausedWithLiveView = false;
-        // log removed
-
-        // OPTIMIZATION: Re-enable debug logging now that recording has stopped
         Log.setRecordingActive(false);
-
-        // Clear dual recording flag
-        isDualRecordingActive = false;
-
-        // First update the recording state
-        recordingState = RecordingState.NONE;
-        // Reset timer (service will have cleared its value too)
-        resetRecordingTimeline();
-        // log removed
-
-        // Release wake lock if it was acquired
-        // WakeLock moved to service
-
-        // Reset all buttons to idle state
-        try {
-            resetUIButtonsToIdleState();
-
-            // Handle visual elements for preview and timers
-            // If preview was showing during recording, animate the iris-close transition
-            // (camera feed contracts like an iris, revealing the sleeping avatar).
-            if (isPreviewEnabled && textureView != null
-                    && textureView.getVisibility() == View.VISIBLE) {
-                pendingIrisOpenReveal = false; // cancel any pending iris-open
-                isPreviewOpenAnimating = false; // ensure open guard doesn't block the close anim
-                animateNextPreviewTransition = true;
-            }
-            updatePreviewVisibility(); // Triggers iris-close or direct hide
-            stopUpdatingInfo(); // Stop updating storage info
-            updateStorageInfo(); // Update UI to hide labels per preference (recording is now stopped)
-
-            FLog.d(
-                TAG,
-                "onRecordingStopped: UI reset to IDLE state. Background processing may continue."
-            );
-        } catch (Exception e) {
-            FLog.e(TAG, "Error in onRecordingStopped", e);
+        if (isPreviewEnabled && textureView.getVisibility() == View.VISIBLE && !isPreviewOnlyActive) {
+            pendingIrisOpenReveal = false;
+            isPreviewOpenAnimating = false;
+            animateNextPreviewTransition = true;
         }
-
-        // Check if the service is actually running
-        if (!isMyServiceRunning(RecordingService.class)) {
-            FLog.d(
-                TAG,
-                "RecordingService is not running, force setting recordingState to NONE"
-            );
-            recordingState = RecordingState.NONE;
-            updateStartButtonAvailability();
-        }
-
+        updateStorageInfo();
         // Refresh stats: invalidate cache + update Room DB with new video,
         // then update UI so the Home card shows the correct count/size.
         VideoStatsCache.invalidateStats(sharedPreferencesManager);
@@ -1764,111 +1695,12 @@ public class HomeFragment extends BaseFragment {
         }
     }
 
-    // Inside HomeFragment.java
-
-    /**
-     * Safely resets the main control buttons (Start, Pause, CamSwitch, Torch)
-     * and related UI elements (like preview) to their default IDLE state.
-     * This means recording is stopped and the user can initiate a new one.
-     * Should only be called when the fragment is attached and view is available.
-     * 
-     * Note: Changed from private to protected to allow FadRecHomeFragment to override
-     * with screen recording-specific behavior.
-     */
     protected void resetUIButtonsToIdleState() {
-        // log removed
-        if (!isAdded() || getContext() == null || getView() == null) {
-            FLog.w(
-                TAG,
-                "resetUIButtonsToIdleState: Fragment/context unavailable"
-            );
-            return;
-        }
-        try {
-            String themeName =
-                sharedPreferencesManager.sharedPreferences.getString(
-                    com.fadcam.Constants.PREF_APP_THEME,
-                    Constants.DEFAULT_APP_THEME
-                );
-            boolean isAmoledLocal =
-                "AMOLED".equalsIgnoreCase(themeName) ||
-                "Amoled".equalsIgnoreCase(themeName) ||
-                "Faded Night".equalsIgnoreCase(themeName);
-            if (buttonStartStop != null) {
-                applyButtonTransition(buttonStartStop, getString(R.string.button_start),
-                        AppCompatResources.getDrawable(getContext(), R.drawable.play_button_rounded), () -> {
-                    // Always use green color for start button regardless of theme
-                    buttonStartStop.setBackgroundResource(R.drawable.control_button_bg_green);
-                    // Force enable the button when resetting to idle state, regardless of any debouncing
-                    buttonStartStop.setEnabled(true);
-                    buttonStartStop.setAlpha(1.0f);
-                });
-                updateStartStopButtonForFoldedState();
-                // log removed
-            }
-            if (buttonPauseResume != null) {
-                // Cancel any fade-in animation first: animateControlButton() fades
-                // alpha to 1.0, which would otherwise override the disabled 0.5
-                // alpha below and leave the button looking ENABLED while idle.
-                buttonPauseResume.animate().cancel();
-                buttonPauseResume.setEnabled(false);
-                buttonPauseResume.setAlpha(0.5f);
-                buttonPauseResume.setIcon(
-                    AppCompatResources.getDrawable(
-                        getContext(),
-                        R.drawable.pause_rounded
-                    )
-                );
-            }
-            if (buttonCamSwitch != null) {
-                buttonCamSwitch.setEnabled(true);
-                animateControlButtonScale(buttonCamSwitch, true, null);
-                buttonCamSwitch.setAlpha(1f);
-            }
-            if (buttonTorchSwitch != null) {
-                buttonTorchSwitch.setEnabled(true);
-                buttonTorchSwitch.setAlpha(1f);
-            }
-            updateStartButtonAvailability();
-            FLog.d(
-                TAG,
-                "resetUIButtonsToIdleState: All UI elements reset to idle state"
-            );
-            hidePausedOverlay();
-        } catch (Exception e) {
-            FLog.e(TAG, "Error in resetUIButtonsToIdleState", e);
-        }
+        updateStartButtonAvailability();
     }
 
-    /**
-     * Updates the start button state based on camera resource availability.
-     * 
-     * Note: Changed from private to protected to allow FadRecHomeFragment to override
-     * with screen recording-specific behavior.
-     */
     protected void updateStartButtonAvailability() {
-        if (!isAdded() || buttonStartStop == null) {
-            return;
-        }
-
-        // Only update if we're in a state where the start button would normally be
-        // enabled
-        if (recordingState == RecordingState.NONE) {
-            boolean shouldEnable = areCameraResourcesAvailable && hasRequiredRecordingHardware;
-            buttonStartStop.setEnabled(shouldEnable);
-            buttonStartStop.setAlpha(shouldEnable ? 1.0f : 0.5f);
-
-            // Always maintain green color even when disabled
-            buttonStartStop.setBackgroundResource(R.drawable.control_button_bg_green);;
-
-            if (!shouldEnable) {
-                FLog.d(
-                    TAG,
-                    "Start button disabled due to camera resources/hardware availability"
-                );
-            } else {
-            }
-        }
+        if (cameraDuration != null && isAdded()) renderCameraControls();
     }
 
     private boolean hasRequiredRecordingHardware() {
@@ -1912,46 +1744,6 @@ public class HomeFragment extends BaseFragment {
         ).show();
     }
 
-    /**
-     * Helper for resetUIButtonsToIdleState to check flash without throwing checked
-     * exception
-     */
-    private String getCameraWithFlashQuietly() {
-        // Ensure cameraManager is initialized (e.g., in onViewCreated or onAttach)
-        if (cameraManager == null) {
-            try {
-                cameraManager =
-                    (CameraManager) requireContext().getSystemService(
-                        Context.CAMERA_SERVICE
-                    );
-            } catch (Exception e) {
-                FLog.e(
-                    TAG,
-                    "Failed to get CameraManager in getCameraWithFlashQuietly",
-                    e
-                );
-                return null;
-            }
-        }
-        if (cameraManager == null) return null; // Check again if getSystemService failed
-
-        try {
-            // Assuming getCameraWithFlash is defined elsewhere and throws
-            // CameraAccessException
-            return getCameraWithFlash();
-        } catch (CameraAccessException e) {
-            FLog.w(
-                TAG,
-                "CameraAccessException checking flash quietly: " +
-                e.getMessage()
-            ); // Changed to warning
-            return null;
-        } catch (Exception e) {
-            FLog.e(TAG, "Unexpected error checking flash quietly", e);
-            return null;
-        }
-    }
-
     @Override
     public void onStop() {
         super.onStop();
@@ -1960,9 +1752,7 @@ public class HomeFragment extends BaseFragment {
 
         FLog.d(TAG, "HomeFragment stopped");
 
-        // Reset dedup state so the first callback after next resume always applies.
-        lastAppliedServiceState = null;
-        lastAppliedPreviewOnlyActive = false;
+        suspendCameraPage();
 
         // Do NOT tear the receivers down while our own camera capture screen is on top.
         // PhotoCaptureActivity starts over this fragment and reports back with
@@ -2042,7 +1832,11 @@ public class HomeFragment extends BaseFragment {
         // Note: No need to restore recordingStartTime from SharedPreferences.
         // We'll fetch state from service which will broadcast the correct start time.
         FLog.d(TAG, "onResume: Fetching recording state from service (source of truth)...");
-        fetchRecordingState(); // Service will broadcast state + start time via callback
+        if (cameraDuration != null) {
+            suspendCameraPage();
+            renderCameraControls();
+        }
+        fetchRecordingState();
 
         // Re-load preview state from SharedPreferences to ensure consistency
         isPreviewEnabled = sharedPreferencesManager.isPreviewEnabled();
@@ -2051,9 +1845,6 @@ public class HomeFragment extends BaseFragment {
             TAG,
             "onResume: Loaded isPreviewEnabled state = " + isPreviewEnabled
         );
-
-        // Note: recordingStartTime already restored earlier (before fetchRecordingState)
-        // to prevent reset when onRecordingStarted is called
 
         // Update the preview visibility based on current state
         updatePreviewVisibility();
@@ -2423,6 +2214,7 @@ public class HomeFragment extends BaseFragment {
                             intent.getAction()
                         )
                     ) {
+                        fetchRecordingState();
                         String errorMessage = intent.getStringExtra(
                             Constants.EXTRA_ERROR_MESSAGE
                         );
@@ -2521,246 +2313,41 @@ public class HomeFragment extends BaseFragment {
 
     // --- Initialization Helper Methods ---
 
-    /** Initializes the BroadcastReceiver instances for recording state changes */
+    // Recording events can arrive late or omit the timeline. Only a fresh query owns the UI.
+    private BroadcastReceiver cameraChangeReceiver() {
+        return new BroadcastReceiver() {
+            @Override
+            public void onReceive(Context context, Intent intent) {
+                fetchRecordingState();
+            }
+        };
+    }
+
     private void initializeRecordingStateReceivers() {
-        // Initialize Receiver for START action
         if (broadcastOnRecordingStarted == null) {
-            broadcastOnRecordingStarted = new BroadcastReceiver() {
-                @Override
-                public void onReceive(Context context, Intent i) {
-                    if (!isAdded() || i == null) return;
-
-                    // Get timestamp from the service with current time as fallback
-                    applyRecordingTimelineFromIntent(i);
-
-                    // Perform non-UI actions previously in onRecordingStarted(true)
-                    // WakeLock moved to service
-                    setVideoBitrate();
-
-                    // Call the main UI state updater
-                    handleServiceStateUpdate(RecordingState.IN_PROGRESS);
-
-                    // Note: start vibration is fired by the RecordingService itself
-                    // (works for widgets/tiles/shortcuts too) — not here, to avoid
-                    // a double vibration.
-                }
-            };
-            FLog.d(
-                TAG,
-                "Initialized broadcastOnRecordingStarted receiver (New Handler)"
-            );
-        }
-        // Initialize Receiver for RESUME action
-        if (broadcastOnRecordingResumed == null) {
-            broadcastOnRecordingResumed = new BroadcastReceiver() {
-                @Override
-                public void onReceive(Context c, Intent i) {
-                    if (isAdded()) {
-                        applyRecordingTimelineFromIntent(i);
-                        onRecordingResumed();
-                    }
-                }
-            };
-            FLog.d(TAG, "Initialized broadcastOnRecordingResumed receiver");
-        }
-        // Initialize Receiver for PAUSE action
-        if (broadcastOnRecordingPaused == null) {
-            broadcastOnRecordingPaused = new BroadcastReceiver() {
-                @Override
-                public void onReceive(Context c, Intent i) {
-                    if (isAdded()) {
-                        applyRecordingTimelineFromIntent(i);
-                        onRecordingPaused(i.getBooleanExtra(
-                                Constants.INTENT_EXTRA_RECORDING_LIVE_VIEW_ACTIVE, false));
-                    }
-                }
-            };
-            FLog.d(TAG, "Initialized broadcastOnRecordingPaused receiver");
-        }
-        // Initialize Receiver for STOPPED action (triggers UI Idle)
-        if (broadcastOnRecordingStopped == null) {
-            broadcastOnRecordingStopped = new BroadcastReceiver() {
-                @Override
-                public void onReceive(Context context, Intent i) {
-                    if (isAdded()) onRecordingStopped();
-                }
-            };
-            FLog.d(TAG, "Initialized broadcastOnRecordingStopped receiver");
-        }
-        // Initialize Receiver for SERVICE STATE CALLBACK
-        if (broadcastOnRecordingStateCallback == null) {
+            broadcastOnRecordingStarted = cameraChangeReceiver();
+            broadcastOnRecordingPaused = cameraChangeReceiver();
+            broadcastOnRecordingResumed = cameraChangeReceiver();
+            broadcastOnRecordingStopped = cameraChangeReceiver();
             broadcastOnRecordingStateCallback = new BroadcastReceiver() {
                 @Override
-                public void onReceive(Context context, Intent i) {
-                    if (!isAdded() || i == null) return;
-                    // Get the state reported by the service
-                    RecordingState serviceState = com.fadcam.Utils.getSerializableExtraCompat(
-                            i, Constants.INTENT_EXTRA_RECORDING_STATE, RecordingState.class);
-                    isPreviewOnlyActive = i.getBooleanExtra(
-                        Constants.EXTRA_PREVIEW_ONLY_ACTIVE,
-                        false
-                    );
-                    FLog.i(
-                        TAG,
-                        "Received Service State Callback: " + serviceState + ", previewOnly=" + isPreviewOnlyActive
-                    );
-                    if (serviceState == null) serviceState =
-                        RecordingState.NONE; // Default to NONE
-
-                    long callbackStartTime = i.getLongExtra(
-                        Constants.INTENT_EXTRA_RECORDING_START_TIME,
-                        0L
-                    );
-
-                    // Deduplicate: skip redundant UI resets when the same NONE state arrives
-                    // multiple times in quick succession (e.g. 3x onResume startup queries).
-                    boolean previewOnlyChanged = (isPreviewOnlyActive != lastAppliedPreviewOnlyActive);
-                    boolean stateChanged = (serviceState != lastAppliedServiceState);
-                    boolean startTimeChanged = (callbackStartTime > 0L && callbackStartTime != recordingStartTime);
-                    if (!stateChanged && !previewOnlyChanged && !startTimeChanged) {
-                        return;
-                    }
-                    lastAppliedServiceState = serviceState;
-                    lastAppliedPreviewOnlyActive = isPreviewOnlyActive;
-
-                    applyRecordingTimelineFromIntent(i);
-
-                    // *** CALL the handler method ***
-                    handleServiceStateUpdate(serviceState);
-                    updatePreviewVisibility();
+                public void onReceive(Context context, Intent reply) {
+                    receiveCameraState(reply);
                 }
             };
-            FLog.d(
-                TAG,
-                "Initialized broadcastOnRecordingStateCallback receiver"
-            );
         }
         if (broadcastOnPreviewOnlyStarted == null) {
-            broadcastOnPreviewOnlyStarted = new BroadcastReceiver() {
-                @Override
-                public void onReceive(Context context, Intent i) {
-                    isPreviewOnlyStartPending = false;
-                    previewOnlyStartPendingDeadlineMs = 0L;
-                    if (pendingPreviewOnlyStartTimeoutRunnable != null) {
-                        previewOnlyStartHandler.removeCallbacks(pendingPreviewOnlyStartTimeoutRunnable);
-                    }
-                    isPreviewOnlyActive = true;
-                    isPreviewEnabled = true;
-                    updatePreviewVisibility();
-                    resetTextureView();
-                    if (textureViewSurface != null && textureViewSurface.isValid()) {
-                        updateServiceWithCurrentSurface(textureViewSurface);
-                        if (textureView != null) {
-                            textureView.postDelayed(() -> {
-                                if (textureViewSurface != null && textureViewSurface.isValid()) {
-                                    updateServiceWithCurrentSurface(textureViewSurface);
-                                }
-                            }, 120L);
-                        }
-                    }
-                }
-            };
-        }
-        if (broadcastOnPreviewOnlyStopped == null) {
-            broadcastOnPreviewOnlyStopped = new BroadcastReceiver() {
-                @Override
-                public void onReceive(Context context, Intent i) {
-                    isPreviewOnlyStartPending = false;
-                    previewOnlyStartPendingDeadlineMs = 0L;
-                    if (pendingPreviewOnlyStartTimeoutRunnable != null) {
-                        previewOnlyStartHandler.removeCallbacks(pendingPreviewOnlyStartTimeoutRunnable);
-                    }
-                    isPreviewOnlyActive = false;
-                    updatePreviewVisibility();
-                    updateServiceWithCurrentSurface(null);
-                    updateMainSwipeGestureGate(false);
-                }
-            };
+            broadcastOnPreviewOnlyStarted = cameraChangeReceiver();
+            broadcastOnPreviewOnlyStopped = cameraChangeReceiver();
         }
     }
 
-    private void applyRecordingTimelineFromIntent(@Nullable Intent intent) {
-        if (intent == null) {
-            return;
-        }
-        long startTime = intent.getLongExtra(
-            Constants.INTENT_EXTRA_RECORDING_START_TIME,
-            0L
-        );
-        long pauseStartedAt = intent.getLongExtra(
-            Constants.INTENT_EXTRA_RECORDING_PAUSE_STARTED_AT,
-            0L
-        );
-        long accumulatedPausedDuration = intent.getLongExtra(
-            Constants.INTENT_EXTRA_RECORDING_ACCUMULATED_PAUSED_DURATION,
-            0L
-        );
-        if (startTime > 0L) {
-            recordingStartTime = startTime;
-        }
-        recordingPauseStartedAt = pauseStartedAt;
-        recordingAccumulatedPausedDurationMs = Math.max(0L, accumulatedPausedDuration);
-    }
-
-    // ── Dual Camera Broadcast Receivers ────────────────────────────────
-
-    /**
-     * Initialises broadcast receivers for dual-camera recording events.
-     * These mirror the pattern used by single-camera receivers.
-     */
     private void initializeDualCameraBroadcastReceivers() {
         if (broadcastOnDualRecordingStarted == null) {
-            broadcastOnDualRecordingStarted = new BroadcastReceiver() {
-                @Override
-                public void onReceive(Context context, Intent i) {
-                    if (!isAdded()) return;
-                    FLog.d(TAG, "✅ DUAL_RECORDING_STARTED received");
-                    isDualRecordingActive = true;
-                    recordingState = RecordingState.IN_PROGRESS;
-                    applyRecordingTimelineFromIntent(i);
-                    setUIForRecordingActive();
-                    if (getContext() != null) {
-                        Utils.showQuickToast(requireContext(), R.string.dual_recording_started);
-                    }
-                    // Start vibration is fired by DualCameraRecordingService.
-                }
-            };
-        }
-        if (broadcastOnDualRecordingStopped == null) {
-            broadcastOnDualRecordingStopped = new BroadcastReceiver() {
-                @Override
-                public void onReceive(Context context, Intent i) {
-                    if (!isAdded()) return;
-                    FLog.d(TAG, "⏹️ DUAL_RECORDING_STOPPED received");
-                    isDualRecordingActive = false;
-                    onRecordingStopped();
-                    if (getContext() != null) {
-                        Utils.showQuickToast(requireContext(), R.string.dual_recording_stopped);
-                    }
-                }
-            };
-        }
-        if (broadcastOnDualRecordingPaused == null) {
-            broadcastOnDualRecordingPaused = new BroadcastReceiver() {
-                @Override
-                public void onReceive(Context context, Intent i) {
-                    if (!isAdded()) return;
-                    FLog.d(TAG, "⏸️ DUAL_RECORDING_PAUSED received");
-                    applyRecordingTimelineFromIntent(i);
-                    onRecordingPaused(false);
-                }
-            };
-        }
-        if (broadcastOnDualRecordingResumed == null) {
-            broadcastOnDualRecordingResumed = new BroadcastReceiver() {
-                @Override
-                public void onReceive(Context context, Intent i) {
-                    if (!isAdded()) return;
-                    FLog.d(TAG, "▶️ DUAL_RECORDING_RESUMED received");
-                    applyRecordingTimelineFromIntent(i);
-                    onRecordingResumed();
-                }
-            };
+            broadcastOnDualRecordingStarted = cameraChangeReceiver();
+            broadcastOnDualRecordingStopped = cameraChangeReceiver();
+            broadcastOnDualRecordingPaused = cameraChangeReceiver();
+            broadcastOnDualRecordingResumed = cameraChangeReceiver();
         }
         if (broadcastOnDualCameraError == null) {
             broadcastOnDualCameraError = new BroadcastReceiver() {
@@ -2769,8 +2356,7 @@ public class HomeFragment extends BaseFragment {
                     if (!isAdded()) return;
                     String reason = i != null ? i.getStringExtra("error_reason") : "Unknown error";
                     FLog.e(TAG, "❌ DUAL_CAMERA_ERROR: " + reason);
-                    isDualRecordingActive = false;
-                    onRecordingStopped();
+                    fetchRecordingState();
                     if (getContext() != null) {
                         Toast.makeText(getContext(),
                                 getString(R.string.dual_camera_error, reason),
@@ -2858,207 +2444,6 @@ public class HomeFragment extends BaseFragment {
         }
         isDualBroadcastsRegistered = false;
         FLog.d(TAG, "Dual camera broadcast receivers unregistered");
-    }
-
-    /**
-     * **Definition:** Updates the HomeFragment UI based on the definitive state
-     * reported by the RecordingService's state callback.
-     *
-     * @param reportedState The RecordingState received from the service.
-     */
-    private void handleServiceStateUpdate(RecordingState reportedState) {
-        if (!isAdded()) {
-            // Check if fragment is attached
-            FLog.w(
-                TAG,
-                "handleServiceStateUpdate: Fragment not attached, ignoring state update: " +
-                reportedState
-            );
-            return;
-        }
-
-        // Update the local recording state variable
-        RecordingState previousState = recordingState;
-        recordingState = reportedState;
-
-        // Update UI elements based on the state
-        switch (reportedState) {
-            case IN_PROGRESS:
-                // On a fresh recording start (not re-delivering the same state), respect user's preview
-                // preference and flag the transition for the avatar → preview animation.
-                if (previousState != RecordingState.IN_PROGRESS) {
-                    // Only set animation flag; respect user's saved preview preference
-                    animateNextPreviewTransition = true;
-                }
-                setUIForRecordingActive(); // Call helper to set Stop/Pause buttons etc.
-                break;
-            case PAUSED:
-                setUIForRecordingPaused(); // Call helper to set Stop/Resume buttons etc.
-                break;
-            case WAITING_FOR_CAMERA:
-                // Camera was taken by another app, recording continues with black frames
-                // Show UI similar to paused but indicate camera is being recaptured
-                setUIForWaitingForCamera();
-                break;
-            case NONE:
-            default:
-                // Service state is NONE. Recording is stopped.
-                // UI *should* be idle unless background processing is happening
-                // for a *previous* video. Reset UI directly here as this confirms
-                // the *current* recording attempt is definitely stopped.
-                if (!isPreviewOnlyActive) {
-                    isPreviewOnlyStartPending = false;
-                    previewOnlyStartPendingDeadlineMs = 0L;
-                    if (pendingPreviewOnlyStartTimeoutRunnable != null) {
-                        previewOnlyStartHandler.removeCallbacks(pendingPreviewOnlyStartTimeoutRunnable);
-                    }
-                }
-                resetUIButtonsToIdleState();
-                // The service is the source of truth: when it reports NONE the timeline must be
-                // cleared here too. A recording stopped from the shortcut while the app was in the
-                // background never delivers the stop broadcast, so this is the only place the UI
-                // learns about it — without this the elapsed anchor stayed set and the countdown
-                // badge kept ticking after the recording had ended.
-                if (previousState != RecordingState.NONE) {
-                    resetRecordingTimeline();
-                    Log.setRecordingActive(false);
-                }
-                break;
-        }
-    }
-
-    /** Helper to set UI elements for the ACTIVE recording state */
-    private void setUIForRecordingActive() {
-        if (!isAdded() || getContext() == null) return;
-        try {
-            // Ensure interaction buttons reflect recording
-            applyButtonTransition(buttonStartStop, getString(R.string.button_stop),
-                    AppCompatResources.getDrawable(requireContext(), R.drawable.stop_rounded), () -> {
-                buttonStartStop.setEnabled(true); // Enable STOP
-                buttonStartStop.setBackgroundResource(R.drawable.control_button_bg_red);;
-            });
-
-            buttonPauseResume.setEnabled(true); // Enable PAUSE
-            buttonPauseResume.setIcon(
-                AppCompatResources.getDrawable(
-                    requireContext(),
-                    R.drawable.pause_rounded
-                )
-            );
-            buttonPauseResume.setAlpha(1.0f); // Make fully visible when enabled
-            buttonPauseResume.setBackgroundResource(R.drawable.control_button_bg_orange);;
-
-            // Keep button enabled ALWAYS during recording (for live camera switching)
-            // Even if state updates happen right after a switch, keep it enabled
-            if (buttonCamSwitch != null) {
-                buttonCamSwitch.setEnabled(true);
-            }
-            if (buttonTorchSwitch != null) {
-                boolean hasFlash = getCameraWithFlashQuietly() != null;
-                buttonTorchSwitch.setEnabled(hasFlash);
-                buttonTorchSwitch.setAlpha(hasFlash ? 1.0f : 0.5f);
-            }
-
-            // Manage preview and timers
-            updatePreviewVisibility();
-            startUpdatingInfo();
-            updateStorageInfo();
-        } catch (Exception e) {
-            FLog.e(TAG, "Error setting UI for Active state", e);
-        }
-    }
-
-    /** Helper to set UI elements for the PAUSED recording state */
-    private void setUIForRecordingPaused() {
-        if (!isAdded() || getContext() == null) return;
-        try {
-            // Set buttons for Paused state (Stop ON, Resume(Play) ON, Switch OFF, Torch
-            // OFF)
-            applyButtonTransition(buttonStartStop, getString(R.string.button_stop),
-                    AppCompatResources.getDrawable(requireContext(), R.drawable.stop_rounded), () -> {
-                buttonStartStop.setEnabled(true); // Enable STOP
-                buttonStartStop.setBackgroundResource(R.drawable.control_button_bg_red);;
-            });
-
-            buttonPauseResume.setEnabled(true); // Enable RESUME
-            buttonPauseResume.setIcon(
-                AppCompatResources.getDrawable(
-                    requireContext(),
-                    R.drawable.play_button_rounded
-                )
-            ); // Show
-            // Play
-            // icon for
-            // RESUME
-            buttonPauseResume.setAlpha(1.0f); // Make fully visible when enabled
-            buttonPauseResume.setBackgroundResource(R.drawable.control_button_bg_orange);;
-
-            // Keep button enabled ALWAYS during recording (for live camera switching)
-            // Even during pause, allow camera switch to resume recording
-            if (buttonCamSwitch != null) {
-                buttonCamSwitch.setEnabled(true);
-            }
-            if (buttonTorchSwitch != null) {
-                boolean hasFlash = getCameraWithFlashQuietly() != null;
-                buttonTorchSwitch.setEnabled(hasFlash);
-                buttonTorchSwitch.setAlpha(hasFlash ? 1.0f : 0.5f);
-            }
-
-            // Manage preview and timers
-            updatePreviewVisibility();
-            stopUpdatingInfo(); // Show placeholder/last frame, stop timers
-            updateStorageInfo();
-            updateElapsedHeroAppearance();
-        } catch (Exception e) {
-            FLog.e(TAG, "Error setting UI for Paused state", e);
-        }
-    }
-
-    /**
-     * Helper to set UI elements for the WAITING_FOR_CAMERA state.
-     * This state occurs when another app has taken the camera during recording.
-     * Recording continues with black frames while attempting to recapture camera.
-     */
-    private void setUIForWaitingForCamera() {
-        if (!isAdded() || getContext() == null) return;
-        try {
-            // Similar to PAUSED state but indicates camera is being recaptured
-            applyButtonTransition(buttonStartStop, getString(R.string.button_stop),
-                    AppCompatResources.getDrawable(requireContext(), R.drawable.stop_rounded), () -> {
-                buttonStartStop.setEnabled(true); // Enable STOP (user can still stop recording)
-                buttonStartStop.setBackgroundResource(R.drawable.control_button_bg_red);;
-            });
-
-            // Disable pause button during camera interruption (doesn't make sense)
-            buttonPauseResume.setEnabled(false);
-            buttonPauseResume.setAlpha(0.5f);
-            buttonPauseResume.setIcon(
-                AppCompatResources.getDrawable(
-                    requireContext(),
-                    R.drawable.pause_rounded
-                )
-            );
-
-            // Disable camera switch (camera not available)
-            if (buttonCamSwitch != null) {
-                buttonCamSwitch.setEnabled(false);
-                buttonCamSwitch.setAlpha(0.5f);
-            }
-            // Disable torch (camera not available)
-            if (buttonTorchSwitch != null) {
-                buttonTorchSwitch.setEnabled(false);
-                buttonTorchSwitch.setAlpha(0.5f);
-            }
-
-            // Keep updating timer since recording is still ongoing (black frames)
-            updatePreviewVisibility();
-            // Keep timer running - recording is still in progress
-            if (updateInfoRunnable == null) {
-                startUpdatingInfo();
-            }
-        } catch (Exception e) {
-            FLog.e(TAG, "Error setting UI for WaitingForCamera state", e);
-        }
     }
 
     /** Initializes the BroadcastReceiver for ACTION_RECORDING_COMPLETE */
@@ -3248,6 +2633,7 @@ public class HomeFragment extends BaseFragment {
         IntentFilter intentFilterStateCallback = new IntentFilter(
             Constants.BROADCAST_ON_RECORDING_STATE_CALLBACK
         );
+        intentFilterStateCallback.addAction(Constants.BROADCAST_ON_DUAL_STATE_CALLBACK);
         if (broadcastOnRecordingStateCallback != null) {
             androidx.core.content.ContextCompat.registerReceiver(
                 context,
@@ -3383,8 +2769,7 @@ public class HomeFragment extends BaseFragment {
                 String toType = intent.getStringExtra(Constants.BROADCAST_EXTRA_CAMERA_TYPE_TO);
                 
                 isCameraSwitchInProgress = true;
-                // Keep button ENABLED during switch for responsive UI
-                // The flag prevents multiple simultaneous switches
+                updateStartButtonAvailability();
             }
         };
 
@@ -3397,9 +2782,7 @@ public class HomeFragment extends BaseFragment {
                 
                 isCameraSwitchInProgress = false;
                 lastCameraSwitchTime = System.currentTimeMillis(); // Track when switch completed
-                if (buttonCamSwitch != null) {
-                    buttonCamSwitch.setEnabled(true);
-                }
+                updateStartButtonAvailability();
                 updateMirrorButtonVisibilityAndState();
                 if ((isPreviewOnlyActive || isRecordingOrPaused()) && isPreviewEnabled) {
                     if (textureView != null && textureView.isAvailable()) {
@@ -3429,9 +2812,7 @@ public class HomeFragment extends BaseFragment {
                 FLog.e(TAG, "❌ BROADCAST_ON_CAMERA_SWITCH_FAILED: " + errorReason + " (attempted: " + attemptedType + ")");
                 
                 isCameraSwitchInProgress = false;
-                if (buttonCamSwitch != null) {
-                    buttonCamSwitch.setEnabled(true);
-                }
+                updateStartButtonAvailability();
                 
                 // Show error toast - debounce duplicates (ignore if within 500ms of last)
                 long now = System.currentTimeMillis();
@@ -3797,7 +3178,8 @@ public class HomeFragment extends BaseFragment {
     ) {
         FLog.d(TAG, "[FragmentLifecycle] onCreateView: Inflating layout, container=" + (container == null ? "null" : "exists"));
 
-        View view = inflater.inflate(R.layout.fragment_home, container, false);
+        int layout = usesModeSpecificPreviewBehavior() ? R.layout.fragment_home : R.layout.fragment_camera_home;
+        View view = inflater.inflate(layout, container, false);
         FLog.d(TAG, "[FragmentLifecycle] onCreateView: Layout inflated successfully");
         
         // Request focus on first focusable element for D-pad support (TV/Remote)
@@ -3875,6 +3257,7 @@ public class HomeFragment extends BaseFragment {
      */
     private void restoreCurrentState() {
         // Restore any saved state after orientation change
+        fetchRecordingState();
         FLog.d(TAG, "Restoring fragment state after orientation change");
     }
 
@@ -4048,7 +3431,7 @@ public class HomeFragment extends BaseFragment {
 
         CardView cardPreview = view.findViewById(R.id.cardPreview);
 
-        if (cardPreview != null) cardPreview.setCardBackgroundColor(Color.TRANSPARENT);
+        if (cardPreview != null && usesModeSpecificPreviewBehavior()) cardPreview.setCardBackgroundColor(Color.TRANSPARENT);
         applyModeSwitcherTheming();
         applySnowVeilThemeToUI(view);
         setupStatsCardNavigation(view);
@@ -4123,8 +3506,6 @@ public class HomeFragment extends BaseFragment {
         });
 
         // updateTip(); // Duplicate call? Check if startTipsAnimation is sufficient
-        setupButtonListeners();
-        setupLongPressListener(); // Re-enabled for preview toggle during recording
         updatePreviewVisibility(); // CRUCIAL: Update visibility based on the loaded state
 
         buttonTorchSwitch = view.findViewById(R.id.buttonTorchSwitch);
@@ -4629,6 +4010,9 @@ public class HomeFragment extends BaseFragment {
                 public boolean onSurfaceTextureDestroyed(
                     @NonNull SurfaceTexture surface
                 ) {
+                    if (getView() != null && view != getView()) return true;
+                    previewFrameReady = false;
+                    renderCameraDuration();
                     FLog.d(
                         TAG,
                         "onSurfaceTextureDestroyed: SurfaceTexture is being destroyed."
@@ -4669,12 +4053,16 @@ public class HomeFragment extends BaseFragment {
                 public void onSurfaceTextureUpdated(
                     @NonNull SurfaceTexture surface
                 ) {
+                    if (view != getView()) return;
+                    if (!previewFrameReady && isPreviewOnlyActive && isPreviewEnabled) {
+                        previewFrameReady = true;
+                        renderCameraDuration();
+                    }
                     // Trigger the deferred iris-open reveal on the first camera frame.
                     if (pendingIrisOpenReveal) {
                         pendingIrisOpenReveal = false; // atomic-enough: one thread reads, sets back
                         new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
-                            if (isAdded()) performIrisOpenReveal();
-                            else isPreviewOpenAnimating = false;
+                            if (isAdded() && view == getView() && isPreviewOpenAnimating) performIrisOpenReveal();
                         });
                     }
                 }
@@ -4683,134 +4071,39 @@ public class HomeFragment extends BaseFragment {
     }
 
     private void setupButtonListeners() {
-        // Pill-style tap animations for the main camera controls.
         Utils.attachPressScale(buttonStartStop);
-        Utils.attachPressScale(buttonPauseResume);
         Utils.attachPressScale(buttonCamSwitch);
-        // Mirror switch: its status label scales in sync with the button.
-        Utils.attachPressScaleWithCompanions(buttonMirrorSwitch, 1.06f, mirrorStatusLabel);
-
-        // Initialize debounced runnables for start/stop actions to prevent rapid clicking
-        if (debouncedStartRecording == null) {
-            debouncedStartRecording = new DebouncedRunnable(() -> {
-                if (recordingState.equals(RecordingState.NONE)) {
-                    startRecording();
-                }
-            }, 1000); // 1 second debounce
-        }
-
-        if (debouncedStopRecording == null) {
-            debouncedStopRecording = new DebouncedRunnable(() -> {
-                if (!recordingState.equals(RecordingState.NONE)) {
-                    stopRecording();
-                    updateStats();
-                }
-            }, 500); // 0.5 second debounce for stop (shorter for responsiveness)
-        }
-
-        buttonStartStop.setOnClickListener(v -> performStartStopToggle());
-
-        buttonPauseResume.setOnClickListener(v -> {
-            if (isPaused()) {
-                vibrateTouch();
-                resumeRecording();
-            } else {
-                vibrateTouch();
-                pauseRecording();
-            }
-        });
-
-        buttonCamSwitch.setOnClickListener(v -> {
-            switchCamera();
-        });
-
-        if (buttonMirrorSwitch != null) {
+        buttonCamSwitch.setOnClickListener(v -> switchCamera());
+        if (usesModeSpecificPreviewBehavior()) {
+            Utils.attachPressScale(buttonPauseResume);
+            if (buttonMirrorSwitch == null) return;
+            Utils.attachPressScaleWithCompanions(buttonMirrorSwitch, 1.06f, mirrorStatusLabel);
             buttonMirrorSwitch.setOnClickListener(v -> {
                 boolean enabled = !sharedPreferencesManager.isFrontVideoMirrorEnabled();
                 sharedPreferencesManager.setFrontVideoMirrorEnabled(enabled);
                 pushFrontMirrorToService(enabled);
                 updateMirrorButtonVisibilityAndState();
             });
-        }
-    }
-
-    /**
-     * Start/Stop recording toggle — single source of truth used by both the
-     * Start/Stop button and the volume shutter long-press.
-     */
-    private void performStartStopToggle() {
-        FLog.d(
-            TAG,
-            "Start/Stop toggle. recordingState=" +
-            recordingState +
-            ", enabled=" +
-            buttonStartStop.isEnabled()
-        );
-
-        // Prevent rapid toggling by temporarily disabling the button
-        if (!buttonStartStop.isEnabled()) {
-            FLog.d(TAG, "Toggle ignored - button disabled");
             return;
         }
+        buttonStartStop.setOnClickListener(v -> performCameraPrimary());
+        cameraStop.setOnClickListener(v -> stopRecording());
+    }
 
-        // If service is not running, force recordingState to NONE
-        if (!isMyServiceRunning(RecordingService.class)
-                && !isMyServiceRunning(DualCameraRecordingService.class)) {
-            recordingState = RecordingState.NONE;
-            isDualRecordingActive = false;
-        }
-
-        // Temporarily disable button to prevent rapid toggles
-        buttonStartStop.setEnabled(false);
-
-        // Re-enable after a short delay
-        handlerClock.postDelayed(() -> {
-            if (buttonStartStop != null && isAdded()) {
-                buttonStartStop.setEnabled(true);
-            }
-        }, 1500); // 1.5 second cooldown
-
-        if (recordingState.equals(RecordingState.NONE)) {
-            if (isCardRailCurrentlyFolded()) {
-                applyButtonTransition(buttonStartStop, getString(R.string.button_stop),
-                        AppCompatResources.getDrawable(requireContext(), R.drawable.stop_rounded), () -> {
-                    buttonStartStop.setBackgroundResource(R.drawable.control_button_bg_red);;
-                    buttonStartStop.setAlpha(1.0f);
-                });
-            } else {
-                animateButtonTransition(buttonStartStop, getString(R.string.button_stop),
-                        AppCompatResources.getDrawable(requireContext(), R.drawable.stop_rounded), () -> {
-                    buttonStartStop.setBackgroundResource(R.drawable.control_button_bg_red);;
-                    buttonStartStop.setAlpha(1.0f);
-                }, true);
-            }
-            debouncedStartRecording.run();
-        } else {
-            if (isCardRailCurrentlyFolded()) {
-                applyButtonTransition(buttonStartStop, getString(R.string.button_start),
-                        AppCompatResources.getDrawable(requireContext(), R.drawable.play_button_rounded), () -> {
-                    buttonStartStop.setBackgroundResource(R.drawable.control_button_bg_green);;
-                    buttonStartStop.setAlpha(1.0f);
-                });
-            } else {
-                animateButtonTransition(buttonStartStop, getString(R.string.button_start),
-                        AppCompatResources.getDrawable(requireContext(), R.drawable.play_button_rounded), () -> {
-                    buttonStartStop.setBackgroundResource(R.drawable.control_button_bg_green);;
-                    buttonStartStop.setAlpha(1.0f);
-                }, false);
-            }
-            debouncedStopRecording.run();
+    private void performCameraPrimary() {
+        if (!cameraPageVisible() || !buttonStartStop.isEnabled()) return;
+        switch (cameraState.primary()) {
+            case START: startRecording(); break;
+            case PAUSE: pauseRecording(); break;
+            case RESUME: resumeRecording(); break;
+            default: break;
         }
     }
 
-    /**
-     * Volume shutter long press: start/stop recording.
-     * Called by MainActivity when the user long-presses a volume key while the
-     * home tab is visible. Mirrors the Start/Stop button behavior exactly.
-     */
     public void handleVolumeShutterLongPress() {
-        if (!isAdded() || getView() == null) return;
-        performStartStopToggle();
+        if (!cameraPageVisible()) return;
+        if (cameraState.canStop()) stopRecording();
+        else if (cameraState.primary() == CameraHomeState.Primary.START) performCameraPrimary();
     }
 
     /**
@@ -5042,179 +4335,70 @@ public class HomeFragment extends BaseFragment {
     }
 
     private void startRecording() {
-        if (getContext() == null) {
-            FLog.e(TAG, "Context is null, cannot start recording.");
+        if (!ensureRecordingHardwareSupported() || !readyToCapture(true)) return;
+        boolean dual = sharedPreferencesManager.getCameraSelection() == CameraType.DUAL_PIP;
+        if (dual && sharedPreferencesManager.isRecordingInProgress()) {
+            fetchRecordingState();
             return;
         }
-        if (!ensureRecordingHardwareSupported()) {
-            FLog.w(TAG, "startRecording blocked: required recording hardware missing");
+        if (!dual && com.fadcam.FeatureRegistry.streaming().isStreamingEnabled()
+                && sharedPreferencesManager.getVideoCodec() == VideoCodec.HEVC) {
+            showCodecIncompatibilityDialog();
             return;
         }
-        // Start vibration is fired by the recording service / start receivers —
-        // not here, to avoid a double vibration.
-        if (!readyToCapture(true)) return;
-
-        // ── Dual Camera path ──────────────────────────────────────────
-        CameraType selectedCam = sharedPreferencesManager.getCameraSelection();
-        if (selectedCam == CameraType.DUAL_PIP) {
-            startDualRecording();
-            return;
-        }
-
-        // Check if codec is HEVC - browsers don't support HEVC for HLS live streaming
-        // Only validate if streaming is actually enabled (server running)
-        if (com.fadcam.FeatureRegistry.streaming().isStreamingEnabled()) {
-            VideoCodec selectedCodec = sharedPreferencesManager.getVideoCodec();
-            if (selectedCodec == VideoCodec.HEVC) {
-                // HEVC is not browser-compatible for HLS streaming
-                // Show Material Dialog with option to auto-switch to AVC
-                showCodecIncompatibilityDialog();
-                return; // Block recording start
-            }
-        }
-
-        // Force reset recording state if service is not running
-        if (!isMyServiceRunning(RecordingService.class)) {
-            recordingState = RecordingState.NONE;
-        }
-
-        boolean serviceRunning = isMyServiceRunning(RecordingService.class);
-        boolean allowStartFromPreviewOnly =
-            serviceRunning && isPreviewOnlyActive;
-        // When recordingState is NONE the service is idle (or cleaning up) —
-        // allow start regardless of isMyServiceRunning.
-        if (serviceRunning && !allowStartFromPreviewOnly && recordingState != RecordingState.NONE) {
-            FLog.w(
-                TAG,
-                "Start requested, but service appears to be already running or starting. Current state: " +
-                recordingState
-            );
-            // Query the service for its actual state if unsure
-            Intent queryIntent = new Intent(
-                getContext(),
-                RecordingService.class
-            );
-            queryIntent.setAction(
-                Constants.BROADCAST_ON_RECORDING_STATE_REQUEST
-            );
-            ServiceStartPolicy.startRecordingAction(requireContext(), queryIntent);
-            // UI should update based on the broadcast from the service
-            return; // Don't try to start again if it might be running
-        }
-
-        // Show GPS warning banner if location-dependent watermark features are enabled but GPS is off
         updateGpsWarningBanner();
-
-        Intent serviceIntent = new Intent(getContext(), RecordingService.class);
-        serviceIntent.setAction(Constants.INTENT_ACTION_START_RECORDING);
-
-        // Pass current torch state (from HomeFragment's perspective) to the service
-        // The service will use this to set the initial FLASH_MODE in its CaptureRequest
-        // if it starts successfully.
-        serviceIntent.putExtra(
-            Constants.INTENT_EXTRA_INITIAL_TORCH_STATE,
-            isTorchOn
-        );
-
-        // Pass the surface if preview is enabled and surface is valid
-        if (
-            isPreviewEnabled &&
-            textureViewSurface != null &&
-            textureViewSurface.isValid()
-        ) {
-            serviceIntent.putExtra("SURFACE", textureViewSurface);
-        } else {
-            FLog.w(
-                TAG,
-                "Preview disabled or surface invalid. Service will start without preview surface."
-            );
-            serviceIntent.putExtra("SURFACE", (Surface) null); // Explicitly pass null
+        Intent start = new Intent(requireContext(), dual ? DualCameraRecordingService.class : RecordingService.class);
+        start.setAction(dual ? Constants.INTENT_ACTION_START_DUAL_RECORDING : Constants.INTENT_ACTION_START_RECORDING);
+        if (!dual) {
+            start.putExtra(Constants.INTENT_EXTRA_INITIAL_TORCH_STATE, isTorchOn);
+            start.putExtra("SURFACE", isPreviewEnabled && textureViewSurface != null
+                    && textureViewSurface.isValid() ? textureViewSurface : (Surface) null);
         }
-
-        ServiceStartPolicy.startRecordingAction(requireContext(), serviceIntent);
-        // UI state changes will be handled by broadcast receivers
-        // setUIForRecordingActive(); // Move UI update to onRecordingStarted broadcast
-        // receiver
+        dispatchCameraCommand(start, false);
     }
 
-    // ── Dual Camera Recording ─────────────────────────────────────────
-
-    /**
-     * Starts the {@link DualCameraRecordingService} for simultaneous
-     * front + back PiP recording.
-     */
-    private void startDualRecording() {
-        if (getContext() == null) {
-            FLog.e(TAG, "startDualRecording: Context null");
-            return;
-        }
-        if (!ensureRecordingHardwareSupported()) {
-            FLog.w(TAG, "startDualRecording blocked: required recording hardware missing");
-            return;
-        }
-
-        // Prevent starting if a recording is already active
-        if (sharedPreferencesManager.isRecordingInProgress()) {
-            FLog.w(TAG, "A recording is already in progress — cannot start dual recording");
-            return;
-        }
-
-        isDualRecordingActive = true;
-
-        Intent intent = new Intent(getContext(), DualCameraRecordingService.class);
-        intent.setAction(Constants.INTENT_ACTION_START_DUAL_RECORDING);
-        ServiceStartPolicy.startRecordingAction(requireContext(), intent);
+    private void pauseRecording() {
+        Intent pause = new Intent(requireContext(), isDualRecordingActive
+                ? DualCameraRecordingService.class : RecordingService.class);
+        pause.setAction(isDualRecordingActive ? Constants.INTENT_ACTION_PAUSE_DUAL_RECORDING
+                : Constants.INTENT_ACTION_PAUSE_RECORDING);
+        dispatchCameraCommand(pause, false);
     }
 
-    /**
-     * Stops the running dual-camera recording service.
-     */
-    private void stopDualRecording() {
-        if (getContext() == null) {
-            FLog.w(TAG, "stopDualRecording: Context null");
-            return;
+    private void resumeRecording() {
+        Intent resume = new Intent(requireContext(), isDualRecordingActive
+                ? DualCameraRecordingService.class : RecordingService.class);
+        resume.setAction(isDualRecordingActive ? Constants.INTENT_ACTION_RESUME_DUAL_RECORDING
+                : Constants.INTENT_ACTION_RESUME_RECORDING);
+        if (!isDualRecordingActive && isPreviewEnabled && textureViewSurface != null && textureViewSurface.isValid()) {
+            resume.putExtra("SURFACE", textureViewSurface);
         }
-        FLog.i(TAG, ">> stopDualRecording user action");
-        disableInteractionButtons();
+        dispatchCameraCommand(resume, false);
+    }
 
-        Intent intent = new Intent(getContext(), DualCameraRecordingService.class);
-        intent.setAction(Constants.INTENT_ACTION_STOP_DUAL_RECORDING);
+    private void stopRecording() {
+        if (!cameraPageVisible() || !cameraState.canStop()) return;
+        Intent stop = new Intent(requireContext(), isDualRecordingActive
+                ? DualCameraRecordingService.class : RecordingService.class);
+        stop.setAction(isDualRecordingActive ? Constants.INTENT_ACTION_STOP_DUAL_RECORDING
+                : Constants.INTENT_ACTION_STOP_RECORDING);
+        dispatchCameraCommand(stop, true);
+    }
+
+    private void dispatchCameraCommand(Intent command, boolean stopping) {
+        cameraState.dispatch(stopping, SystemClock.elapsedRealtime());
+        handlerClock.removeCallbacks(recheckCamera);
+        if (stopping) handlerClock.removeCallbacks(cameraTick);
+        renderCameraControls();
+        renderCameraDuration();
+        vibrateTouch();
         try {
-            getContext().startService(intent);
-            FLog.i(TAG, "Sent STOP_DUAL intent.");
-        } catch (Exception e) {
-            FLog.e(TAG, "Error sending STOP_DUAL intent: ", e);
-            resetUIButtonsToIdleState();
+            ServiceStartPolicy.startRecordingAction(requireContext(), command);
+            handlerClock.postDelayed(recheckCamera, 2500L);
+        } catch (RuntimeException e) {
+            FLog.e(TAG, "Camera command failed", e);
+            fetchRecordingState();
         }
-        // Stop vibration is fired by DualCameraRecordingService.
-    }
-
-    /**
-     * Pauses the running dual-camera recording.
-     */
-    private void pauseDualRecording() {
-        FLog.d(TAG, "pauseDualRecording: Pausing dual video recording");
-        buttonPauseResume.setIcon(
-                AppCompatResources.getDrawable(requireContext(), R.drawable.play_button_rounded));
-        buttonPauseResume.setEnabled(false);
-
-        Intent intent = new Intent(getContext(), DualCameraRecordingService.class);
-        intent.setAction(Constants.INTENT_ACTION_PAUSE_DUAL_RECORDING);
-        requireActivity().startService(intent);
-    }
-
-    /**
-     * Resumes a paused dual-camera recording.
-     */
-    private void resumeDualRecording() {
-        FLog.d(TAG, "resumeDualRecording: Resuming dual video recording");
-        buttonPauseResume.setIcon(
-                AppCompatResources.getDrawable(requireContext(), R.drawable.pause_rounded));
-        buttonPauseResume.setEnabled(false);
-
-        Intent intent = new Intent(getContext(), DualCameraRecordingService.class);
-        intent.setAction(Constants.INTENT_ACTION_RESUME_DUAL_RECORDING);
-        requireActivity().startService(intent);
     }
 
     /**
@@ -5252,8 +4436,7 @@ public class HomeFragment extends BaseFragment {
                         Toast.LENGTH_SHORT
                     ).show();
                     
-                    // Proceed with recording start
-                    proceedWithRecordingStart();
+                    if (cameraState.primary() == CameraHomeState.Primary.START) performCameraPrimary();
                 })
                 .setNegativeButton(android.R.string.cancel, (dialog, which) -> {
                     FLog.d(TAG, "User cancelled recording due to codec incompatibility");
@@ -5262,136 +4445,6 @@ public class HomeFragment extends BaseFragment {
                 .setCancelable(true)
                 .create();
         showTrackedDialog(codecDialog);
-    }
-
-    /**
-     * Continue with recording start after codec validation passes.
-     * Contains the actual recording initialization logic.
-     */
-    private void proceedWithRecordingStart() {
-        if (!ensureRecordingHardwareSupported()) {
-            FLog.w(TAG, "proceedWithRecordingStart blocked: required recording hardware missing");
-            return;
-        }
-        // Force reset recording state if service is not running
-        if (!isMyServiceRunning(RecordingService.class)) {
-            recordingState = RecordingState.NONE;
-        }
-
-        boolean serviceRunning = isMyServiceRunning(RecordingService.class);
-        boolean allowStartFromPreviewOnly =
-            serviceRunning && isPreviewOnlyActive;
-        // When recordingState is NONE the service is idle (or cleaning up) —
-        // allow start regardless of isMyServiceRunning.
-        if (serviceRunning && !allowStartFromPreviewOnly && recordingState != RecordingState.NONE) {
-            FLog.w(
-                TAG,
-                "Start requested, but service appears to be already running or starting. Current state: " +
-                recordingState
-            );
-            // Query the service for its actual state if unsure
-            Intent queryIntent = new Intent(
-                getContext(),
-                RecordingService.class
-            );
-            queryIntent.setAction(
-                Constants.BROADCAST_ON_RECORDING_STATE_REQUEST
-            );
-            ServiceStartPolicy.startRecordingAction(requireContext(), queryIntent);
-            // UI should update based on the broadcast from the service
-            return; // Don't try to start again if it might be running
-        }
-
-        // Show GPS warning banner if location-dependent watermark features are enabled but GPS is off
-        updateGpsWarningBanner();
-
-        Intent serviceIntent = new Intent(getContext(), RecordingService.class);
-        serviceIntent.setAction(Constants.INTENT_ACTION_START_RECORDING);
-
-        // Pass current torch state (from HomeFragment's perspective) to the service
-        // The service will use this to set the initial FLASH_MODE in its CaptureRequest
-        // if it starts successfully.
-        serviceIntent.putExtra(
-            Constants.INTENT_EXTRA_INITIAL_TORCH_STATE,
-            isTorchOn
-        );
-
-        // Pass the surface if preview is enabled and surface is valid
-        if (
-            isPreviewEnabled &&
-            textureViewSurface != null &&
-            textureViewSurface.isValid()
-        ) {
-            serviceIntent.putExtra("SURFACE", textureViewSurface);
-        } else {
-            FLog.w(
-                TAG,
-                "Preview disabled or surface invalid. Service will start without preview surface."
-            );
-            serviceIntent.putExtra("SURFACE", (Surface) null); // Explicitly pass null
-        }
-
-        ServiceStartPolicy.startRecordingAction(requireContext(), serviceIntent);
-        // UI state changes will be handled by broadcast receivers
-        // setUIForRecordingActive(); // Move UI update to onRecordingStarted broadcast
-        // receiver
-    }
-
-    // Inside HomeFragment.java
-
-    /**
-     * Helper method to disable buttons typically unavailable during
-     * recording initiation, stopping transitions, or active recording/pausing.
-     * Checks if views exist before modifying them.
-     */
-    private void disableInteractionButtons() {
-        // log removed
-        if (!isAdded() || getView() == null) {
-            // Extra check for view availability
-            FLog.w(
-                TAG,
-                "disableInteractionButtons: View not available, cannot disable buttons."
-            );
-            return;
-        }
-        try {
-            // Null checks are crucial inside helper methods
-            if (buttonStartStop != null) {
-                buttonStartStop.setEnabled(false);
-                // log removed
-            } else FLog.w(
-                TAG,
-                "buttonStartStop is null in disableInteractionButtons"
-            );
-
-            if (buttonPauseResume != null) {
-                buttonPauseResume.setEnabled(false);
-                // log removed
-            } else FLog.w(
-                TAG,
-                "buttonPauseResume is null in disableInteractionButtons"
-            );
-
-            if (buttonCamSwitch != null) {
-                // Keep camera switch button ENABLED during recording for live switching
-                buttonCamSwitch.setEnabled(true);
-                // log removed
-            } else FLog.w(
-                TAG,
-                "buttonCamSwitch is null in disableInteractionButtons"
-            );
-
-            // if (buttonTorchSwitch != null) {
-            // buttonTorchSwitch.setEnabled(false); // Also disable torch during these
-            // states
-            // // log removed
-            // } else FLog.w(TAG,"buttonTorchSwitch is null in disableInteractionButtons");
-
-            // log removed
-        } catch (Exception e) {
-            // Catch potential NPE or other issues if views are somehow null unexpectedly
-            FLog.e(TAG, "Error occurred while disabling interaction buttons", e);
-        }
     }
 
     private void updateRecordingSurface() {
@@ -5956,15 +5009,7 @@ public class HomeFragment extends BaseFragment {
             // is seen, stay in countdown mode until the recording fully stops.
             quickCountdownSessionActive = true;
 
-            // Same elapsed-recording-time math as the stats card (excludes paused time).
-            long elapsedMs = 0L;
-            if (recordingStartTime > 0L) {
-                long anchorTime = (isPaused() && recordingPauseStartedAt > 0L)
-                        ? recordingPauseStartedAt
-                        : SystemClock.elapsedRealtime();
-                elapsedMs = Math.max(0L,
-                        anchorTime - recordingStartTime - recordingAccumulatedPausedDurationMs);
-            }
+            long elapsedMs = cameraState.elapsed(SystemClock.elapsedRealtime());
             long remainingMs = Math.max(0L, limitMs - elapsedMs);
             long remainingSec = (remainingMs + 999L) / 1000L;
             String text = formatCountdown(remainingSec);
@@ -6072,7 +5117,7 @@ public class HomeFragment extends BaseFragment {
     }
 
     protected boolean suppressDefaultElapsedRowUpdates() {
-        return false;
+        return cameraDuration != null;
     }
 
     protected boolean usesModeSpecificPreviewBehavior() {
@@ -6160,18 +5205,7 @@ public class HomeFragment extends BaseFragment {
         long estimatedBytesUsed = 0;
 
         if (isRecording() || isPaused()) {
-            if (recordingStartTime > 0L) {
-                long anchorTime = (isPaused() && recordingPauseStartedAt > 0L)
-                    ? recordingPauseStartedAt
-                    : SystemClock.elapsedRealtime();
-                elapsedTime = Math.max(
-                    0,
-                    anchorTime - recordingStartTime - recordingAccumulatedPausedDurationMs
-                );
-                // Verbose timer logging removed - called too frequently (every 1s during recording)
-            } else {
-                elapsedTime = 0;
-            }
+            elapsedTime = cameraState.elapsed(SystemClock.elapsedRealtime());
 
             // Calculate estimated bytes used during recording
             long effectiveBitrate = 0;
@@ -6403,7 +5437,7 @@ public class HomeFragment extends BaseFragment {
                     boolean totalVisible = sharedPreferencesManager == null
                             || sharedPreferencesManager.sharedPreferences.getBoolean(
                                     Constants.PREF_HOME_STORAGE_SHOW_TOTAL, true);
-                    final String spaceValue = totalVisible ? availableSpace : availableSpaceWithUnit;
+                    final String spaceValue = tvSpaceTotal != null && totalVisible ? availableSpace : availableSpaceWithUnit;
                     if (tvSpaceTitle != null) {
                         String oldSpaceValue = tvSpaceTitle.getText() != null ? tvSpaceTitle.getText().toString() : "";
                         if (!oldSpaceValue.equals(spaceValue)) {
@@ -6546,9 +5580,11 @@ public class HomeFragment extends BaseFragment {
         if (hours > 0) {
             remainingTime.append(durationPart(hours, R.string.duration_unit_hours)).append(' ');
         }
+        if (cameraDuration != null && days > 0) return remainingTime.toString().trim();
         if (minutes > 0) {
             remainingTime.append(durationPart(minutes, R.string.duration_unit_minutes)).append(' ');
         }
+        if (cameraDuration != null && hours > 0) return remainingTime.toString().trim();
         if (seconds > 0 || remainingTime.length() == 0) {
             remainingTime.append(durationPart(seconds, R.string.duration_unit_seconds));
         }
@@ -6880,6 +5916,7 @@ public class HomeFragment extends BaseFragment {
      * This prevents unnecessary CPU/battery drain while app is not visible.
      */
     private void pauseUpdateHandlers() {
+        suspendCameraPage();
         // Stop clock updates
         if (updateClockRunnable != null) {
             handlerClock.removeCallbacks(updateClockRunnable);
@@ -6933,12 +5970,10 @@ public class HomeFragment extends BaseFragment {
             }
 
             // Resume storage + stats updates
-            if (!infoUpdatesRunning) {
+            if (usesModeSpecificPreviewBehavior() && !infoUpdatesRunning) {
                 if (updateInfoRunnable == null) {
-        startUpdatingInfo();
-        
-        // Hide paused overlay with fade-out
-        hidePausedOverlay();
+                    startUpdatingInfo();
+                    hidePausedOverlay();
                 } else {
                     infoUpdatesRunning = true;
                     handlerClock.post(updateInfoRunnable);
@@ -7542,72 +6577,6 @@ public class HomeFragment extends BaseFragment {
         return getSafRecordsListProgressive(treeUri, null);
     }
 
-    private void pauseRecording() {
-        FLog.d(TAG, "pauseRecording: Pausing video recording");
-
-        // ── Dual Camera path ──────────────────────────────────────────
-        if (isDualRecordingActive) {
-            pauseDualRecording();
-            return;
-        }
-
-        buttonPauseResume.setIcon(
-            AppCompatResources.getDrawable(requireContext(), R.drawable.play_button_rounded)
-        );
-        buttonPauseResume.setEnabled(false);
-
-        // Keep camera switch button ENABLED for live switching during pause
-        // Don't disable it here
-
-        Intent stopIntent = new Intent(getActivity(), RecordingService.class);
-        stopIntent.setAction(Constants.INTENT_ACTION_PAUSE_RECORDING);
-        requireActivity().startService(stopIntent);
-        // Do NOT show the paused overlay optimistically. The service decides whether
-        // the live preview keeps running (server on -> hide) or the frame freezes
-        // (server off -> show), and reports that in the pause broadcast. Painting it
-        // here first is what made the two cases inconsistent.
-    }
-
-    private void resumeRecording() {
-        FLog.d(TAG, "resumeRecording: Resuming video recording");
-
-        // ── Dual Camera path ──────────────────────────────────────────
-        if (isDualRecordingActive) {
-            resumeDualRecording();
-            return;
-        }
-
-        buttonPauseResume.setIcon(
-            AppCompatResources.getDrawable(
-                requireContext(),
-                R.drawable.pause_rounded
-            )
-        );
-        buttonPauseResume.setEnabled(false);
-
-        // Keep camera switch button ENABLED for live switching during resume
-        // Don't disable it here
-
-        hidePausedOverlay();
-
-        SurfaceTexture surfaceTexture = textureView.getSurfaceTexture();
-
-        Intent recordingServiceIntent = new Intent(
-            getActivity(),
-            RecordingService.class
-        );
-        recordingServiceIntent.setAction(
-            Constants.INTENT_ACTION_RESUME_RECORDING
-        );
-        if (surfaceTexture != null) {
-            recordingServiceIntent.putExtra(
-                "SURFACE",
-                new Surface(surfaceTexture)
-            );
-        }
-        requireActivity().startService(recordingServiceIntent);
-    }
-
     private void applyPreviewPinchZoom(float scaleFactor, float focusX, float focusY) {
         if (!isAdded() || getContext() == null) return;
         CameraType cam = sharedPreferencesManager.getCameraSelection();
@@ -8101,45 +7070,6 @@ public class HomeFragment extends BaseFragment {
         }
     }
 
-    // --- Stop Recording ---
-    private void stopRecording() {
-        if (!isAdded() || getActivity() == null) {
-            FLog.w(TAG, "Stop: Not attached");
-            return;
-        }
-        if (recordingState == RecordingState.NONE) {
-            FLog.w(TAG, "Stop clicked but state NONE?");
-            return;
-        } // Prevent multi-stop
-
-        // ── Dual Camera path ──────────────────────────────────────────
-        if (isDualRecordingActive) {
-            stopDualRecording();
-            return;
-        }
-
-        FLog.i(TAG, ">> stopRecording user action");
-        disableInteractionButtons();
-        FLog.d(TAG, "stopRecording: Btns disabled.");
-
-        Intent stopIntent = new Intent(getActivity(), RecordingService.class);
-        stopIntent.setAction(Constants.INTENT_ACTION_STOP_RECORDING);
-        try {
-            requireActivity().startService(stopIntent);
-            FLog.i(TAG, "Sent STOP intent.");
-        } catch (Exception e) {
-            FLog.e(TAG, "Error sending STOP intent: ", e);
-            Toast.makeText(
-                getContext(),
-                getString(R.string.home_error_stop_service),
-                Toast.LENGTH_SHORT
-            ).show();
-            resetUIButtonsToIdleState();
-            FLog.d(TAG, "stopIntent fail: UI Reset.");
-        }
-        vibrateTouch();
-    }
-
     public void switchCamera() {
         // Prevent multiple simultaneous camera switches
         if (isCameraSwitchInProgress) {
@@ -8334,6 +7264,32 @@ public class HomeFragment extends BaseFragment {
 
     @Override
     public void onDestroyView() {
+        suspendCameraPage();
+        if (cameraDuration != null) {
+            isCameraSwitchInProgress = false;
+            buttonStartStop.setOnClickListener(null);
+            buttonCamSwitch.setOnClickListener(null);
+            buttonTorchSwitch.setOnClickListener(null);
+            buttonTorchSwitch.setOnLongClickListener(null);
+            btnQuickMuteAudio.setOnClickListener(null);
+            btnCaptureShotPreview.setOnClickListener(null);
+            btnFullscreenPreview.setOnClickListener(null);
+            cameraFold.setOnClickListener(null);
+            cameraStop.setOnClickListener(null);
+            buttonStartStop = null;
+            buttonCamSwitch = null;
+            buttonTorchSwitch = null;
+            btnQuickMuteAudio = null;
+            btnCaptureShotPreview = null;
+            btnFullscreenPreview = null;
+            isPreviewCloseAnimating = false;
+            isPreviewOpenAnimating = false;
+            pendingIrisOpenReveal = false;
+        }
+        cameraDuration = null;
+        cameraStop = null;
+        cameraFold = null;
+        previewFrameReady = false;
         teardownHomeTorchCallback();
         // Clean up preview avatar animators
         stopBubbleRotation(); // calls stopHomeBlinkLoop + breathing + floating
@@ -8380,16 +7336,6 @@ public class HomeFragment extends BaseFragment {
         if (fragmentHelper != null) {
             fragmentHelper.onDestroy();
             fragmentHelper = null;
-        }
-        
-        // Clean up debounced runnables
-        if (debouncedStartRecording != null) {
-            debouncedStartRecording.cancel();
-            debouncedStartRecording = null;
-        }
-        if (debouncedStopRecording != null) {
-            debouncedStopRecording.cancel();
-            debouncedStopRecording = null;
         }
     }
 
@@ -8997,10 +7943,13 @@ public class HomeFragment extends BaseFragment {
                             )
                         );
                         buttonTorchSwitch.setSelected(isOn); // This controls the visual feedback (e.g., tint)
-                        // Yellow border when the torch is ON.
-                        buttonTorchSwitch.setBackgroundResource(isOn
-                                ? R.drawable.control_button_bg_yellow
-                                : R.drawable.control_button_bg);
+                        if (cameraDuration != null) {
+                            androidx.core.view.ViewCompat.setStateDescription(buttonTorchSwitch,
+                                    getString(isOn ? R.string.enabled : R.string.disabled));
+                        } else {
+                            buttonTorchSwitch.setBackgroundResource(isOn
+                                    ? R.drawable.control_button_bg_yellow : R.drawable.control_button_bg);
+                        }
 
                         // ON/OFF label — same green/red + scale/fade/overshoot
                         // animation as the custom AvatarToggleView status label.
@@ -9284,6 +8233,9 @@ public class HomeFragment extends BaseFragment {
 
     private void initializeViews(View view) {
         homeRootLayout = (view instanceof ConstraintLayout) ? (ConstraintLayout) view : null;
+        cameraDuration = view.findViewById(R.id.cameraDuration);
+        cameraStop = view.findViewById(R.id.cameraStop);
+        cameraFold = view.findViewById(R.id.cameraFold);
         tvEstimateTitle = view.findViewById(R.id.tvEstimateTitle);
         tvEstimateSubtitle = view.findViewById(R.id.tvEstimateSubtitle);
         ivEstimateIcon = view.findViewById(R.id.ivEstimateIcon);
@@ -9298,7 +8250,7 @@ public class HomeFragment extends BaseFragment {
         if (tvElapsedReadable != null) {
             tvElapsedReadable.setVisibility(View.GONE);
         }
-        if (sharedPreferencesManager != null) {
+        if (usesModeSpecificPreviewBehavior() && sharedPreferencesManager != null) {
             sharedPreferencesManager.sharedPreferences.edit()
                     .remove(Constants.PREF_SCREEN_RECORDING_ELAPSED_TIME_LABELS)
                     .apply();
@@ -9451,9 +8403,14 @@ public class HomeFragment extends BaseFragment {
         btnPreviewZoomReset = view.findViewById(R.id.btnPreviewZoomReset);
         setupFullscreenButton();
         setupCaptureShotButton();
-        setupQuickMuteButton();
-        setupQuickTimerButton();
-        setupQuickActionsReorder();
+        if (cameraDuration != null) {
+            setupCameraMic();
+            setupCameraSizing(view);
+        } else {
+            setupQuickMuteButton();
+            setupQuickTimerButton();
+            setupQuickActionsReorder();
+        }
         setupPreviewZoomHud();
         // NOTE: quick-action press haptics live inside the reorder gesture's
         // ACTION_DOWN (handleQuickActionGesture) — attaching a second
@@ -10203,6 +9160,72 @@ public class HomeFragment extends BaseFragment {
             FLog.w(TAG, "Failed to refresh quick timer value", e);
         }
     }
+    private void setupCameraSizing(View root) {
+        cameraDuration.setMaxLines(1);
+        tvPreviewHint.setMaxLines(2);
+        tvPreviewHint.setGravity(Gravity.CENTER);
+        tvPreviewHint.setTextColor(Color.rgb(22, 80, 188));
+        tvPreviewHint.setPadding(dpToPxInt(6), 0, dpToPxInt(6), 0);
+        LinearLayout actions = root.findViewById(R.id.layoutControls);
+        for (int i = 0; i < actions.getChildCount(); i++) {
+            TextView button = (TextView) actions.getChildAt(i);
+            androidx.core.widget.TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(
+                    button, 9, button == buttonStartStop ? 15 : 11, 1, android.util.TypedValue.COMPLEX_UNIT_DIP);
+        }
+        androidx.core.widget.TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(
+                cameraStop, 10, 15, 1, android.util.TypedValue.COMPLEX_UNIT_DIP);
+        View.OnLayoutChangeListener adjust = (v, l, t, r, b, oldL, oldT, oldR, oldB) -> {
+            if (root == getView()) updatePreviewHintPosition();
+        };
+        cardPreview.addOnLayoutChangeListener((v, l, t, r, b, oldL, oldT, oldR, oldB) -> {
+            if (root != getView()) return;
+            int width = Math.max(0, r - l - dpToPxInt(32)) / 2;
+            cameraDuration.setMaxWidth(width);
+            cameraStop.setMaxWidth(width);
+            updatePreviewHintPosition();
+        });
+        androidx.core.widget.TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(
+                cameraDuration, 10, 15, 1, android.util.TypedValue.COMPLEX_UNIT_DIP);
+        tvPreviewHint.addOnLayoutChangeListener(adjust);
+        cameraStop.addOnLayoutChangeListener(adjust);
+    }
+
+    private void setupCameraMic() {
+        btnQuickMuteAudio.setOnClickListener(v -> {
+            if (!CaptureAccess.granted(requireContext(), Manifest.permission.RECORD_AUDIO)) {
+                audioPermission.launch(Manifest.permission.RECORD_AUDIO);
+                return;
+            }
+            boolean mute = !quickAudioMuted;
+            Intent command = new Intent(requireContext(), RecordingService.class)
+                    .setAction(Constants.INTENT_ACTION_SET_AUDIO_MUTED)
+                    .putExtra(Constants.EXTRA_AUDIO_MUTED, mute);
+            try {
+                requireContext().startService(command);
+                sharedPreferencesManager.setAudioMuted(mute);
+                enableControl(v, false);
+            } catch (RuntimeException e) {
+                FLog.e(TAG, "Microphone command failed", e);
+            }
+            fetchRecordingState();
+        });
+        updateQuickMuteUi();
+    }
+
+    private void renderCameraMic() {
+        MaterialButton mic = (MaterialButton) btnQuickMuteAudio;
+        boolean granted = CaptureAccess.granted(requireContext(), Manifest.permission.RECORD_AUDIO);
+        boolean available = !cameraState.needsSync() && !isDualRecordingActive
+                && !sharedPreferencesManager.getCameraSelection().isDual()
+                && sharedPreferencesManager.isRecordAudioEnabled()
+                && (granted ? audioPipelineAvailable && isRecordingOrPaused() : !isRecordingOrPaused());
+        enableControl(mic, available);
+        boolean muted = quickAudioMuted || !granted;
+        mic.setIconResource(muted ? R.drawable.ic_mic_off : R.drawable.ic_mic_on);
+        int label = !available ? R.string.camera_mic_unavailable : !granted ? R.string.camera_mic
+                : muted ? R.string.quick_unmute_label : R.string.quick_mute_label;
+        mic.setContentDescription(getString(label));
+    }
 
     /**
      * Wires the realtime audio mute/unmute quick-action. Toggles the LIVE audio
@@ -10247,6 +9270,10 @@ public class HomeFragment extends BaseFragment {
      *  mic when audio is on, red border + mic-with-slash when muted. */
     private void updateQuickMuteUi() {
         if (btnQuickMuteAudio == null) return;
+        if (cameraDuration != null) {
+            renderCameraMic();
+            return;
+        }
         boolean muted = quickAudioMuted || !CaptureAccess.granted(requireContext(), Manifest.permission.RECORD_AUDIO);
         if (ivQuickMuteIcon != null) {
             ivQuickMuteIcon.setImageResource(muted
@@ -10963,6 +9990,10 @@ public class HomeFragment extends BaseFragment {
      * When "always visible" is OFF → show only while recording/paused.
      */
     private void updateFullscreenButtonVisibility() {
+        if (!usesModeSpecificPreviewBehavior()) {
+            updatePreviewHintPosition();
+            return;
+        }
         if (btnFullscreenPreview == null) return;
         boolean alwaysVisible = false;
         try {
@@ -11405,30 +10436,12 @@ public class HomeFragment extends BaseFragment {
             return;
         }
         
-            if (!hidden) {
+        if (!hidden) {
             // Reset stale pending text/state on tab return; real state comes from service callback.
             clearPreviewOnlyPendingState(true);
-            // Tab switched back — resume all operations
-            if (isResumed()) {
-        performResumeOperations();
-        
-        // Restore paused overlay after resume (in case state callback was missed).
-        // A paused session that keeps streaming must show the live preview.
-        if (isPaused() && !isPausedWithLiveView()) {
-            showPausedOverlay();
-        } else if (!isRecording()) {
-            hidePausedOverlay();
-        }
-            }
-            // Restore the overlay only when the session is genuinely paused without
-            // a live view. The previous branch hid it only when already paused, so a
-            // stale paused overlay stayed on screen while recording was running.
-            if (isPaused() && !isPausedWithLiveView()) {
-                showPausedOverlay();
-            } else {
-                hidePausedOverlay();
-            }
-            
+            if (isResumed()) performResumeOperations();
+            if (usesModeSpecificPreviewBehavior()) hidePausedOverlay();
+
             // Camera surface handling
             if (
                 isPreviewEnabled &&
@@ -11453,7 +10466,7 @@ public class HomeFragment extends BaseFragment {
             if (!isLaunchingPhotoCapture) {
                 stopBubbleRotation();
             }
-        if (!isRecordingOrPaused() && (isPreviewOnlyActive || isPreviewOnlyStartPending) && !isLaunchingFullscreen) {
+            if (!isRecordingOrPaused() && (isPreviewOnlyActive || isPreviewOnlyStartPending) && !isLaunchingFullscreen) {
                 dispatchStopPreviewOnly();
                 clearPreviewOnlyPendingState(true);
                 isPreviewOnlyActive = false;
@@ -11564,6 +10577,7 @@ public class HomeFragment extends BaseFragment {
      * Apply tinting only to main action buttons
      */
     private void applyButtonTinting() {
+        if (cameraDuration != null) return;
         // Only tint the main action buttons that we already have references to
         // This avoids searching for IDs that might not exist
 
@@ -11733,7 +10747,11 @@ public class HomeFragment extends BaseFragment {
         if (rowStorageAvailable != null) {
             rowStorageAvailable.setOnClickListener(v -> {
                 performHapticFeedback();
-                showStorageCustomizeSheet();
+                if (cameraDuration != null) {
+                    OverlayNavUtil.show(requireActivity(), new StorageSettingsFragment(), "StorageSettingsFragment");
+                } else {
+                    showStorageCustomizeSheet();
+                }
             });
         }
 
@@ -11760,6 +10778,7 @@ public class HomeFragment extends BaseFragment {
             }
             applyCardRailFoldedState(true);
         };
+        if (cameraFold != null) cameraFold.setOnClickListener(listener);
         if (cardRailTogglePortrait != null) {
             cardRailTogglePortrait.setOnClickListener(listener);
         }
@@ -11776,46 +10795,7 @@ public class HomeFragment extends BaseFragment {
     }
 
     protected void updateStartStopButtonForFoldedState() {
-        if (buttonStartStop == null || !isAdded()) {
-            return;
-        }
-
-        boolean folded = isCardRailCurrentlyFolded();
-        boolean showTimerOnButton = folded && (isRecording() || isPaused());
-        CharSequence currentText = buttonStartStop.getText();
-        String currentValue = currentText != null ? currentText.toString() : "";
-        boolean currentShowsTimer = isElapsedTimerDisplayText(currentText);
-
-        if (showTimerOnButton) {
-            buttonStartStop.setIcon(AppCompatResources.getDrawable(
-                    requireContext(),
-                    R.drawable.stop_rounded));
-            if (!currentValue.equals(latestElapsedDisplay)) {
-                if (buttonStartStop instanceof com.fadcam.ui.utils.AnimatedMaterialButton
-                        && currentShowsTimer) {
-                    com.fadcam.ui.utils.AnimatedMaterialButton animatedButton =
-                            (com.fadcam.ui.utils.AnimatedMaterialButton) buttonStartStop;
-                    animatedButton.animateSlot(latestElapsedDisplay, 400);
-                } else {
-                    buttonStartStop.setText(latestElapsedDisplay);
-                }
-            }
-            return;
-        }
-
-        if (!currentShowsTimer) {
-            return;
-        }
-
-        android.graphics.drawable.Drawable icon = AppCompatResources.getDrawable(
-                requireContext(),
-                recordingState == RecordingState.NONE
-                        ? R.drawable.play_button_rounded
-                        : R.drawable.stop_rounded);
-        buttonStartStop.setIcon(icon);
-        buttonStartStop.setText(recordingState == RecordingState.NONE
-                ? getString(R.string.button_start)
-                : getString(R.string.button_stop));
+        // Only the screen recorder overrides this hook to put elapsed time on its button.
     }
 
     private void applyCardRailFoldedState(boolean animate) {
@@ -11827,7 +10807,14 @@ public class HomeFragment extends BaseFragment {
             TransitionManager.beginDelayedTransition(homeRootLayout, transition);
         }
 
-        if (isLandscapeMode()) {
+        if (cameraFold != null) {
+            layoutCards.setVisibility(folded ? View.GONE : View.VISIBLE);
+            cameraFold.setRotation(folded ? 0f : 180f);
+            cameraFold.setNextFocusUpId(folded ? R.id.segment_fadcam : R.id.rowEstimateTime);
+            for (int segment : new int[]{R.id.segment_fadcam, R.id.segment_fadrec, R.id.segment_fadmic}) {
+                homeRootLayout.findViewById(segment).setNextFocusDownId(folded ? R.id.cameraFold : R.id.rowEstimateTime);
+            }
+        } else if (isLandscapeMode()) {
             if (leftPanel != null) {
                 leftPanel.setVisibility(folded ? View.GONE : View.VISIBLE);
             }
@@ -12794,7 +11781,7 @@ public class HomeFragment extends BaseFragment {
         }
         String colorHex = sharedPreferencesManager.sharedPreferences.getString(
                 Constants.PREF_HOME_TIME_LEFT_COLOR,
-                "#F44336");
+                cameraDuration == null ? "#F44336" : "#132448");
         int accentColor = Color.parseColor(colorHex);
         if (tvEstimateTitle != null) {
             tvEstimateTitle.setTextColor(accentColor);

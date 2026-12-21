@@ -42,6 +42,7 @@ import com.fadcam.RecordingDurationLimitController;
 import com.fadcam.SharedPreferencesManager;
 import com.fadcam.dualcam.DualCameraCapability;
 import com.fadcam.dualcam.DualCameraConfig;
+import com.fadcam.RecordingState;
 import com.fadcam.dualcam.DualCameraState;
 import com.fadcam.opengl.GLRecordingPipeline;
 import com.fadcam.opengl.WatermarkInfoProvider;
@@ -200,6 +201,11 @@ public class DualCameraRecordingService extends Service {
         FLog.d(TAG, "onStartCommand: action=" + action);
 
         switch (action) {
+            case Constants.BROADCAST_ON_RECORDING_STATE_REQUEST:
+                broadcastHomeState(intent.getLongExtra(Constants.EXTRA_HOME_STATE_REQUEST, 0L));
+                if (state == DualCameraState.DISABLED) stopSelf(startId);
+                break;
+
             case Constants.INTENT_ACTION_START_DUAL_RECORDING:
                 handleStartDualRecording();
                 break;
@@ -1881,9 +1887,26 @@ public class DualCameraRecordingService extends Service {
         sendBroadcast(intent);
     }
 
+    private void broadcastHomeState(long request) {
+        RecordingState reported;
+        switch (state) {
+            case INITIALIZING: reported = RecordingState.STARTING; break;
+            case RECORDING: reported = RecordingState.IN_PROGRESS; break;
+            case PAUSED: reported = RecordingState.PAUSED; break;
+            default: reported = RecordingState.NONE;
+        }
+        Intent reply = new Intent(Constants.BROADCAST_ON_DUAL_STATE_CALLBACK);
+        reply.putExtra(Constants.EXTRA_HOME_STATE_REQUEST, request);
+        reply.putExtra(Constants.INTENT_EXTRA_RECORDING_STATE, reported);
+        sendWithTiming(reply);
+    }
+
     /** Sends a broadcast with recording timing extras attached. */
     private void broadcastActionWithTiming(@NonNull String action) {
-        Intent intent = new Intent(action);
+        sendWithTiming(new Intent(action));
+    }
+
+    private void sendWithTiming(Intent intent) {
         intent.setPackage(getPackageName());
         intent.putExtra(Constants.INTENT_EXTRA_RECORDING_START_TIME, recordingStartTime);
         intent.putExtra(Constants.INTENT_EXTRA_RECORDING_PAUSE_STARTED_AT, pauseStartedAt);

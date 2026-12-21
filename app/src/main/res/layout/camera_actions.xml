@@ -1,0 +1,62 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/layoutControls"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center"
+    android:paddingTop="@dimen/camera_action_padding"
+    android:paddingBottom="@dimen/camera_action_padding"
+    android:orientation="horizontal">
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/buttonTorchSwitch"
+        style="@style/CameraAction"
+        android:nextFocusUp="@id/cameraFold"
+        android:contentDescription="@string/onboarding_mini_torch"
+        android:text="@string/camera_flash"
+        app:icon="@drawable/ic_flashlight_on" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnQuickMuteAudio"
+        style="@style/CameraAction"
+        android:nextFocusUp="@id/cameraFold"
+        android:text="@string/camera_mic"
+        app:icon="@drawable/ic_mic_on" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/buttonStartStop"
+        style="@style/CameraPill"
+        android:layout_width="0dp"
+        android:layout_weight="1.65"
+        android:enabled="false"
+        android:textColor="#FFFFFF"
+        android:background="@drawable/camera_start"
+        app:iconTint="#FFFFFF"
+        android:nextFocusUp="@id/cameraFold"
+        android:text="@string/button_start"
+        app:icon="@drawable/play_button_rounded" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnFullscreenPreview"
+        style="@style/CameraAction"
+        android:nextFocusUp="@id/cameraFold"
+        android:contentDescription="@string/watch_fullscreen_desc"
+        android:text="@string/camera_full"
+        app:icon="@drawable/ic_fullscreen" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnCaptureShotPreview"
+        style="@style/CameraAction"
+        android:nextFocusUp="@id/cameraFold"
+        android:contentDescription="@string/watch_fadshot_desc"
+        android:text="@string/camera_shot"
+        app:icon="@drawable/ic_fadshot" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/buttonCamSwitch"
+        style="@style/CameraAction"
+        android:nextFocusUp="@id/cameraFold"
+        android:contentDescription="@string/fullscreen_camera_switch"
+        android:text="@string/camera_flip"
+        app:icon="@drawable/ic_camera_switch" />
+</LinearLayout>

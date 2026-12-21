@@ -2032,8 +2032,10 @@ public class RecordingService extends Service {
             return START_STICKY;
         } else if (Constants.BROADCAST_ON_RECORDING_STATE_REQUEST.equals(action)) {
             // Handle UI state sync requests
-            broadcastOnRecordingStateCallback();
-            if (!isWorkingInProgress()) {
+            long request = intent.getLongExtra(Constants.EXTRA_HOME_STATE_REQUEST, 0L);
+            broadcastOnRecordingStateCallback(request);
+            // The home page queries on STOPPED, before the cleanup thread finishes closing the file.
+            if (!isWorkingInProgress() && (request == 0L || !isStopping)) {
                 stopSelf();
             }
             return START_STICKY;
@@ -6258,12 +6260,16 @@ public class RecordingService extends Service {
         FLog.d(TAG, "Broadcasted: BROADCAST_ON_PREVIEW_ONLY_STOPPED");
     }
 
-    private void broadcastOnRecordingStateCallback() {
+    private void broadcastOnRecordingStateCallback(long request) {
         Intent broadcastIntent = new Intent(Constants.BROADCAST_ON_RECORDING_STATE_CALLBACK);
         broadcastIntent.putExtra(Constants.INTENT_EXTRA_RECORDING_STATE, recordingState);
         broadcastIntent.putExtra(Constants.EXTRA_PREVIEW_ONLY_ACTIVE, previewOnlyActive);
-        // Include start time so late joiners (e.g., fragment after orientation change) can restore elapsed timer
-        if (recordingState == RecordingState.IN_PROGRESS || recordingState == RecordingState.PAUSED) {
+        broadcastIntent.putExtra(Constants.EXTRA_HOME_STATE_REQUEST, request);
+        broadcastIntent.putExtra(Constants.INTENT_EXTRA_RECORDING_LIVE_VIEW_ACTIVE, pausedWithLiveStream);
+        GLRecordingPipeline pipeline = glRecordingPipeline;
+        broadcastIntent.putExtra(Constants.EXTRA_HOME_AUDIO_PIPELINE, pipeline != null);
+        broadcastIntent.putExtra(Constants.EXTRA_AUDIO_MUTED, pipeline != null && pipeline.isAudioMuted());
+        if (isRecordingOrPaused()) {
             broadcastIntent.putExtra(Constants.INTENT_EXTRA_RECORDING_START_TIME, recordingStartTime);
         }
         broadcastIntent.putExtra(Constants.INTENT_EXTRA_RECORDING_PAUSE_STARTED_AT, pauseStartedAt);

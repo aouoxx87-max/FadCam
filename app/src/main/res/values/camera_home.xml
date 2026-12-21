@@ -1,0 +1,13 @@
+<resources>
+    <string name="camera_shot" translatable="false">FadShot</string>
+    <string name="camera_files">Files</string>
+    <string name="camera_flash">Flash</string>
+    <string name="camera_mic">Mic</string>
+    <string name="camera_full">Full</string>
+    <string name="camera_flip">Flip</string>
+    <string name="camera_pause">Pause</string>
+    <string name="camera_waiting">Waiting</string>
+    <string name="camera_ready">Ready</string>
+    <string name="camera_active">Recording</string>
+    <string name="camera_mic_unavailable">Microphone control unavailable</string>
+</resources>

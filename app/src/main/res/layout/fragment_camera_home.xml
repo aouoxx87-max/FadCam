@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent" android:background="?android:colorBackground" android:clipChildren="false" android:clipToPadding="false">
+
+    <!-- Only screen recording adds a header; empty on the camera home. -->
+    <FrameLayout android:id="@+id/homeHeaderHost" android:layout_width="0dp" android:layout_height="wrap_content" android:importantForAccessibility="no" app:layout_constraintTop_toTopOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" />
+
+    <include
+        android:id="@+id/mode_switcher"
+        layout="@layout/mode_switcher_segmented"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="10dp"
+        android:layout_marginEnd="10dp"
+        android:layout_marginTop="4dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/homeHeaderHost" />
+
+    <include
+        layout="@layout/camera_metrics"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="10dp"
+        android:layout_marginEnd="10dp"
+        android:layout_marginTop="6dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/mode_switcher" />
+
+    <ImageButton
+        android:id="@+id/cameraFold"
+        android:layout_width="72dp"
+        android:layout_height="@dimen/camera_fold_height"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/home_cards_fold_toggle"
+        android:src="@drawable/ic_expand_more"
+        android:tint="#174A98"
+        android:nextFocusUp="@id/rowEstimateTime"
+        android:nextFocusDown="@id/buttonStartStop"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/layoutCards" />
+
+    <!-- GPS Warning Banner (shown when location-dependent watermark features need GPS) -->
+    <LinearLayout
+        android:id="@+id/banner_gps_warning"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:background="@drawable/gps_warning_banner_bg"
+        android:paddingStart="12dp"
+        android:paddingEnd="8dp"
+        android:paddingTop="2dp"
+        android:paddingBottom="2dp"
+        android:layout_marginStart="10dp"
+        android:layout_marginEnd="10dp"
+        android:layout_marginTop="0dp"
+        android:layout_marginBottom="2dp"
+        android:visibility="gone"
+        app:layout_constraintTop_toBottomOf="@id/cameraFold"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" android:clipChildren="false" android:clipToPadding="false">
+
+        <ImageView
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:layout_marginEnd="10dp"
+            android:src="@drawable/ic_error"
+            app:tint="#EF5350" />
+
+        <TextView
+            android:id="@+id/text_gps_banner_message"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/watermark_gps_disabled_banner_message"
+            android:textColor="#EF9A9A"
+            android:maxLines="2" android:ellipsize="end" android:textSize="12sp" />
+
+        <ImageView
+            android:id="@+id/btn_dismiss_gps_banner"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:padding="4dp"
+            android:layout_marginStart="4dp"
+            android:src="@drawable/ic_cross"
+            app:tint="#EF9A9A"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:clickable="true"
+            android:focusable="true"
+            android:contentDescription="@string/universal_cancel" />
+    </LinearLayout>
+
+    <androidx.cardview.widget.CardView
+        android:id="@+id/cardPreview"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_marginStart="6dp"
+        android:layout_marginEnd="6dp"
+        app:cardBackgroundColor="#EDF5FF"
+        app:cardCornerRadius="14dp"
+        app:cardElevation="0dp"
+        app:layout_constraintTop_toBottomOf="@id/banner_gps_warning"
+        app:layout_constraintBottom_toTopOf="@id/layoutControls"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+            <include layout="@layout/home_preview_layers" />
+
+            <androidx.appcompat.widget.AppCompatTextView
+                android:id="@+id/cameraDuration"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="bottom|start"
+                android:layout_margin="10dp"
+                android:background="@drawable/camera_duration"
+                android:drawablePadding="6dp"
+                android:fontFamily="monospace"
+                android:gravity="center"
+                android:paddingStart="9dp"
+                android:paddingEnd="9dp"
+                android:paddingTop="5dp"
+                android:paddingBottom="5dp"
+                android:textColor="#FFFFFF"
+                android:textDirection="ltr"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/cameraStop"
+                style="@style/CameraPill"
+                android:layout_width="wrap_content"
+                android:layout_gravity="bottom|end"
+                android:layout_margin="4dp"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:maxWidth="120dp"
+                android:text="@string/button_stop"
+                android:textColor="#101932"
+                android:nextFocusDown="@id/buttonStartStop"
+                android:visibility="gone"
+                app:backgroundTint="#FFFFFF"
+                app:icon="@drawable/stop_rounded"
+                app:iconTint="#FF4136" />
+        </FrameLayout>
+    </androidx.cardview.widget.CardView>
+
+    <include
+        layout="@layout/camera_actions"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent" />
+</androidx.constraintlayout.widget.ConstraintLayout>

@@ -1,0 +1,226 @@
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <!-- Avatar toggle + sleep ambiance container. match_parent so ambiance fills the preview area.
+         Toggled GONE/VISIBLE as one unit when camera preview starts/stops. -->
+    <FrameLayout
+        android:id="@+id/fl_preview_avatar"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" android:clipChildren="false" android:clipToPadding="false">
+
+        <!-- Crescent moon + stars: night/stealth mood behind the sleeping avatar.
+             Hidden automatically when fl_preview_avatar is GONE. -->
+        <ImageView
+            android:id="@+id/iv_sleep_ambiance"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:src="@drawable/ic_sleep_ambiance"
+            android:scaleType="fitCenter"
+            android:contentDescription="@null" />
+
+        <!-- Sun wake-up ambiance: shown when avatar wakes up before preview opens.
+             Starts alpha=0; animated in by Java on applyHomeAvatarState(enabled=true). -->
+        <ImageView
+            android:id="@+id/iv_wake_sun"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:src="@drawable/ic_wake_sun"
+            android:scaleType="fitCenter"
+            android:alpha="0"
+            android:contentDescription="@null" />
+
+        <!-- Inner wrap-content container: avatar + zzZ badge positioned relative to each other,
+             then centered in the full match_parent fl_preview_avatar. -->
+        <FrameLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center" android:clipChildren="false" android:clipToPadding="false">
+
+            <ImageView
+                android:id="@+id/iv_preview_avatar"
+                android:layout_width="@dimen/home_avatar_size"
+                android:layout_height="@dimen/home_avatar_size"
+                android:layout_gravity="center"
+                android:src="@drawable/toggle_off"
+                android:scaleType="fitCenter"
+                android:contentDescription="@string/ui_preview_area" />
+
+            <!-- Eye-color overlay: same size, sits on top of avatar.
+                 Only the eye shapes are drawn (toggle_eyes_only), tinted via SRC_IN. -->
+            <ImageView
+                android:id="@+id/iv_preview_eye_overlay"
+                android:layout_width="@dimen/home_avatar_size"
+                android:layout_height="@dimen/home_avatar_size"
+                android:layout_gravity="center"
+                android:src="@drawable/toggle_eyes_only"
+                android:scaleType="fitCenter"
+                android:alpha="0"
+                android:contentDescription="@null" />
+
+            <!-- zzz badge: shown when preview is disabled (sleeping).
+                 layout_gravity=top|end positions it at top-right of the 120dp avatar. -->
+            <LinearLayout
+                android:id="@+id/zzz_home_badge_group"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="top|end"
+                android:layout_marginEnd="4dp"
+                android:orientation="horizontal"
+                android:gravity="bottom"
+                android:visibility="gone" android:clipChildren="false" android:clipToPadding="false">
+
+                <TextView
+                    android:id="@+id/tv_home_zzz_1"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:tag="preserve_color"
+                    android:text="z"
+                    android:textSize="@dimen/home_zzz_size_1"
+                    android:textColor="#a8d8f0"
+                    android:fontFamily="sans-serif-black"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tv_home_zzz_2"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:tag="preserve_color"
+                    android:text="Z"
+                    android:textSize="@dimen/home_zzz_size_2"
+                    android:textColor="#ceecf8"
+                    android:fontFamily="sans-serif-black"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tv_home_zzz_3"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:tag="preserve_color"
+                    android:text="Z"
+                    android:textSize="@dimen/home_zzz_size_3"
+                    android:textColor="#e8f5fd"
+                    android:fontFamily="sans-serif-black"
+                    android:textStyle="bold" />
+
+            </LinearLayout>
+
+        </FrameLayout>
+
+    </FrameLayout>
+
+    <!-- TextureView for live camera preview (shows on top when recording) -->
+    <TextureView android:id="@+id/textureView" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_gravity="center" />
+
+    <!-- Rule-of-thirds grid overlay (shown only when Grid Lines setting is on) -->
+    <com.fadcam.ui.GridOverlayView
+        android:id="@+id/grid_overlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone" />
+
+    <!-- Paused recording overlay — shown on top of preview when recording is paused -->
+    <LinearLayout
+        android:id="@+id/paused_preview_overlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:background="#CC1a1a1a"
+        android:visibility="gone" android:clipChildren="false" android:clipToPadding="false">
+
+        <TextView
+            android:layout_width="@dimen/home_paused_icon_box"
+            android:layout_height="@dimen/home_paused_icon_box"
+            android:gravity="center"
+            android:text="pause_circle"
+            android:textSize="@dimen/home_text_paused_icon"
+            android:textColor="#FFFFFF"
+            android:alpha="0.9"
+            android:fontFamily="@font/materialicons" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/home_paused_title_margin"
+            android:text="@string/home_recording_paused"
+            android:textSize="@dimen/home_text_paused_title"
+            android:textStyle="bold"
+            android:textColor="#FFFFFF"
+            android:alpha="0.9" />
+
+    </LinearLayout>
+
+    <!-- Hidden placeholder text (replaced by icons) -->
+    <TextView android:id="@+id/tvPreviewPlaceholder" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center" android:text="@string/ui_preview_area" android:textColor="?attr/homeRailTextPrimary" android:textSize="24sp" android:visibility="gone" />
+
+    <!-- Hint text for long press to enable preview (shown when recording with preview disabled) -->
+    <TextView android:id="@+id/tvPreviewHint" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center|bottom" android:layout_marginBottom="@dimen/home_preview_hint_margin_bottom" android:text="@string/preview_enable_hint" android:textColor="?attr/colorHeading" android:textSize="@dimen/home_preview_hint_text" android:alpha="0.75" android:letterSpacing="0.05" android:includeFontPadding="false" android:visibility="gone" />
+
+    <LinearLayout
+        android:id="@+id/containerPreviewZoomHud"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|end"
+        android:layout_marginTop="@dimen/home_zoom_hud_margin"
+        android:layout_marginEnd="@dimen/home_zoom_hud_margin"
+        android:background="@drawable/fullscreen_icon_bg"
+        android:elevation="8dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="8dp"
+        android:paddingTop="6dp"
+        android:paddingEnd="6dp"
+        android:paddingBottom="6dp"
+        android:visibility="gone" android:clipChildren="false" android:clipToPadding="false">
+
+        <TextView
+            android:id="@+id/textPreviewZoomHud"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layoutDirection="ltr"
+            android:textDirection="ltr"
+            android:text="1.0x"
+            android:textColor="@android:color/white"
+            android:textSize="@dimen/home_zoom_hud_text"
+            android:textStyle="bold" />
+
+        <FrameLayout
+            android:id="@+id/containerPreviewZoomMap"
+            android:layout_width="@dimen/home_zoom_map_w"
+            android:layout_height="@dimen/home_zoom_map_h"
+            android:layout_marginStart="@dimen/home_zoom_hud_map_margin"
+            android:clipChildren="true"
+            android:clipToPadding="true"
+            android:background="@drawable/fullscreen_icon_bg">
+
+            <View
+                android:id="@+id/viewPreviewZoomMapViewport"
+                android:layout_width="@dimen/home_zoom_viewport"
+                android:layout_height="@dimen/home_zoom_viewport"
+                android:layout_gravity="top|start"
+                android:background="@drawable/fadcam_zoom_viewport_indicator" />
+        </FrameLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnPreviewZoomReset"
+            style="@style/Widget.Material3.Button"
+            android:layout_width="@dimen/home_zoom_reset_btn"
+            android:layout_height="@dimen/home_zoom_reset_btn"
+            android:layout_marginStart="@dimen/home_zoom_reset_margin"
+            android:insetLeft="0dp"
+            android:insetTop="0dp"
+            android:insetRight="0dp"
+            android:insetBottom="0dp"
+            android:minWidth="0dp"
+            android:padding="0dp"
+            app:backgroundTint="#5A0D1015"
+            app:cornerRadius="10dp"
+            app:icon="@drawable/ic_zoom_out_map"
+            app:iconGravity="textStart"
+            app:iconPadding="0dp"
+            app:iconSize="16dp"
+            app:iconTint="@android:color/white"
+            app:rippleColor="#33FFFFFF"
+            app:strokeColor="#2AFFFFFF"
+            app:strokeWidth="1dp" />
+    </LinearLayout>
+</merge>

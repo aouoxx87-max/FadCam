@@ -1,0 +1,5 @@
+<resources>
+    <dimen name="camera_fold_height">24dp</dimen>
+    <dimen name="camera_action_padding">1dp</dimen>
+    <dimen name="camera_metric_height">44dp</dimen>
+</resources>

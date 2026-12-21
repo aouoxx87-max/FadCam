@@ -1,0 +1,12 @@
+<resources>
+    <string name="camera_files">文件</string>
+    <string name="camera_flash">闪光灯</string>
+    <string name="camera_mic">麦克风</string>
+    <string name="camera_full">全屏</string>
+    <string name="camera_flip">切换</string>
+    <string name="camera_pause">暂停</string>
+    <string name="camera_waiting">等待相机</string>
+    <string name="camera_ready">待录</string>
+    <string name="camera_active">录制中</string>
+    <string name="camera_mic_unavailable">当前无法控制麦克风</string>
+</resources>
