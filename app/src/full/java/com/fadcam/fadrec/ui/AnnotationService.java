@@ -88,6 +88,14 @@ public class AnnotationService extends Service {
 
     private WindowManager windowManager;
     private AnnotationView annotationView;
+    private static volatile java.lang.ref.WeakReference<AnnotationService> ready = new java.lang.ref.WeakReference<>(null);
+    private boolean destroyed;
+
+    public static boolean isReady() {
+        AnnotationService service = ready.get();
+        return service != null && service.toolbarView.isAttachedToWindow() && service.arrowOverlay.isAttachedToWindow();
+    }
+
     private View toolbarView;
     private boolean toolbarHiddenForOpacityGesture = false;
     private int toolbarHideRequestCount = 0;
@@ -740,6 +748,7 @@ public class AnnotationService extends Service {
             // Switch back to main thread for UI operations
             new Handler(Looper.getMainLooper()).post(() -> {
                 try {
+                    if (destroyed) return;
                     setupAnnotationCanvas();
                     setupToolbar();
                     // Removed: setupInlineTextEditor(); - Now using TextEditorActivity
@@ -754,7 +763,9 @@ public class AnnotationService extends Service {
                     registerProjectNamingReceiver();
                     registerProjectSelectionReceiver();
                     registerTextEditorResultReceiver(); // Handle results from TextEditorActivity
+                    ready = new java.lang.ref.WeakReference<>(this);
                 } catch (Exception e) {
+                    stopSelf();
                     FLog.e(TAG, "❌ Error during AnnotationService onCreate initialization", e);
                 } finally {
                     // Broadcast that service is ready (dismiss loading dialog)
@@ -1210,8 +1221,7 @@ public class AnnotationService extends Service {
             if (btnStartStopRec.isEnabled()) {
                 // Stop recording - send intent directly to ScreenRecordingService
                 FLog.d(TAG, "Stop button clicked - sending stop intent to service");
-                Intent stopIntent = new Intent(this, com.fadcam.fadrec.services.ScreenRecordingService.class);
-                stopIntent.setAction(com.fadcam.Constants.INTENT_ACTION_STOP_SCREEN_RECORDING);
+                Intent stopIntent = com.fadcam.fadrec.services.ScreenRecordingService.command(this, com.fadcam.Constants.INTENT_ACTION_STOP_SCREEN_RECORDING);
                 startService(stopIntent);
             }
         });
@@ -1222,14 +1232,12 @@ public class AnnotationService extends Service {
                 if (recordingState == com.fadcam.fadrec.ScreenRecordingState.IN_PROGRESS) {
                     // Pause recording
                     FLog.d(TAG, "Pause button clicked - sending pause intent to service");
-                    Intent pauseIntent = new Intent(this, com.fadcam.fadrec.services.ScreenRecordingService.class);
-                    pauseIntent.setAction(com.fadcam.Constants.INTENT_ACTION_PAUSE_SCREEN_RECORDING);
+                    Intent pauseIntent = com.fadcam.fadrec.services.ScreenRecordingService.command(this, com.fadcam.Constants.INTENT_ACTION_PAUSE_SCREEN_RECORDING);
                     startService(pauseIntent);
                 } else if (recordingState == com.fadcam.fadrec.ScreenRecordingState.PAUSED) {
                     // Resume recording
                     FLog.d(TAG, "Resume button clicked - sending resume intent to service");
-                    Intent resumeIntent = new Intent(this, com.fadcam.fadrec.services.ScreenRecordingService.class);
-                    resumeIntent.setAction(com.fadcam.Constants.INTENT_ACTION_RESUME_SCREEN_RECORDING);
+                    Intent resumeIntent = com.fadcam.fadrec.services.ScreenRecordingService.command(this, com.fadcam.Constants.INTENT_ACTION_RESUME_SCREEN_RECORDING);
                     startService(resumeIntent);
                 }
             }
@@ -3125,50 +3133,26 @@ public class AnnotationService extends Service {
         recordingStateReceiver = new BroadcastReceiver() {
             @Override
             public void onReceive(Context context, Intent intent) {
-                String stateStr = intent.getStringExtra("recordingState");
-                FLog.d(TAG, "[BROADCAST] Recording state broadcast received: " + stateStr);
-                if (stateStr != null) {
-                    try {
-                        com.fadcam.fadrec.ScreenRecordingState oldState = recordingState;
-                        recordingState = com.fadcam.fadrec.ScreenRecordingState.valueOf(stateStr);
-                        FLog.d(TAG, "[BROADCAST] State updated: " + oldState + " -> " + recordingState);
-
-                        // Handle timer based on state changes
-                        if (recordingState == com.fadcam.fadrec.ScreenRecordingState.IN_PROGRESS
-                                && oldState != com.fadcam.fadrec.ScreenRecordingState.IN_PROGRESS) {
-                            // Recording started or resumed
-                            FLog.d(TAG, "[BROADCAST] Starting timer due to state change");
-                            startRecordingTimer();
-                        } else if (recordingState == com.fadcam.fadrec.ScreenRecordingState.NONE) {
-                            // Recording stopped completely
-                            FLog.d(TAG, "[BROADCAST] Stopping timer due to state change");
-                            stopRecordingTimer();
-                        } else if (recordingState == com.fadcam.fadrec.ScreenRecordingState.PAUSED) {
-                            // Recording paused - stop updating but keep timer visible with current value
-                            if (recordingTimerRunnable != null && recordingTimerHandler != null) {
-                                recordingTimerHandler.removeCallbacks(recordingTimerRunnable);
-                            }
-                            // Update one last time to show paused value
-                            updateTimerDisplay();
-                            FLog.d(TAG, "Timer paused at current value");
-                        }
-
-                        updateRecordingButtons();
-                        FLog.d(TAG, "Recording state updated: " + recordingState);
-                    } catch (IllegalArgumentException e) {
-                        FLog.e(TAG, "Invalid state: " + stateStr, e);
-                    }
-                }
+                syncSession();
             }
         };
-
         IntentFilter filter = new IntentFilter(com.fadcam.Constants.BROADCAST_ON_SCREEN_RECORDING_STATE_CALLBACK);
-        // Use LocalBroadcastManager for guaranteed delivery on Android 12+
-        androidx.core.content.ContextCompat.registerReceiver(this, recordingStateReceiver, filter, androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED);
-        FLog.d(TAG, "[BROADCAST] Recording state receiver registered via LocalBroadcastManager");
+        androidx.core.content.ContextCompat.registerReceiver(this, recordingStateReceiver, filter,
+                androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED);
+        syncSession();
     }
 
-
+    private void syncSession() {
+        recordingState = com.fadcam.fadrec.services.ScreenRecordingService.snapshot().state();
+        stopRecordingTimer();
+        if (recordingState == com.fadcam.fadrec.ScreenRecordingState.IN_PROGRESS) {
+            startRecordingTimer();
+        } else if (recordingState != com.fadcam.fadrec.ScreenRecordingState.NONE && recordingTimerText != null) {
+            recordingTimerText.setVisibility(View.VISIBLE);
+            updateTimerDisplay();
+        }
+        updateRecordingButtons();
+    }
 
     private void registerColorPickerReceiver() {
         colorPickerReceiver = new BroadcastReceiver() {
@@ -3903,16 +3887,11 @@ public class AnnotationService extends Service {
             return;
         }
 
-        // Get recording start time from SharedPreferences (same as service uses)
-        long recordingStartTime = sharedPreferencesManager.sharedPreferences
-                .getLong("screen_recording_start_time", 0);
-
-        if (recordingStartTime == 0) {
-            recordingTimerText.setText("00:00");
+        long elapsed = com.fadcam.fadrec.services.ScreenRecordingService.snapshot().elapsed(SystemClock.elapsedRealtime());
+        if (elapsed < 0) {
+            recordingTimerText.setText("—");
             return;
         }
-
-        long elapsed = SystemClock.elapsedRealtime() - recordingStartTime;
         long seconds = elapsed / 1000;
         long minutes = seconds / 60;
         long hours = minutes / 60;
@@ -4305,6 +4284,8 @@ public class AnnotationService extends Service {
 
     @Override
     public void onDestroy() {
+        destroyed = true;
+        if (ready.get() == this) ready.clear();
         super.onDestroy();
         FLog.d(TAG, "AnnotationService destroyed");
 

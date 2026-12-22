@@ -99,7 +99,6 @@ public class ScreenRecordingTileService extends TileService {
     private void startScreenRecording() {
         FLog.i(TAG, "Launching TransparentPermissionActivity to request screen capture consent");
         Intent intent = new Intent(this, TransparentPermissionActivity.class);
-        intent.putExtra(TransparentPermissionActivity.EXTRA_START_RECORDING_ON_GRANT, true);
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         launchActivitySafely(intent);
         // Clear any stale "recording" state left behind by a dead process.
@@ -125,8 +124,7 @@ public class ScreenRecordingTileService extends TileService {
 
         FLog.i(TAG, "Sending stop request to ScreenRecordingService");
         try {
-            Intent intent = new Intent(this, ScreenRecordingService.class);
-            intent.setAction(Constants.INTENT_ACTION_STOP_SCREEN_RECORDING);
+            Intent intent = ScreenRecordingService.command(this, Constants.INTENT_ACTION_STOP_SCREEN_RECORDING);
             startService(intent);
         } catch (Exception e) {
             FLog.e(TAG, "Failed to send stop request", e);
@@ -168,23 +166,7 @@ public class ScreenRecordingTileService extends TileService {
     }
 
     private boolean isRecordingSessionActive() {
-        ScreenRecordingState state = readPersistedState();
-        if (state != ScreenRecordingState.IN_PROGRESS
-                && state != ScreenRecordingState.PAUSED) {
-            return false;
-        }
-        // A stale preference left behind by a dead process must not leave the tile
-        // stuck on "recording".
-        return ServiceUtils.isServiceRunning(this, ScreenRecordingService.class);
-    }
-
-    private ScreenRecordingState readPersistedState() {
-        String raw = SharedPreferencesManager.getInstance(this).getScreenRecordingState();
-        try {
-            return ScreenRecordingState.valueOf(raw);
-        } catch (IllegalArgumentException | NullPointerException e) {
-            return ScreenRecordingState.NONE;
-        }
+        return ScreenRecordingService.isSessionActive();
     }
 
         // Lint cannot see that the Android 14 requirement is met below: the 3-argument
@@ -228,7 +210,7 @@ private void registerStateReceiver() {
         Tile tile = getQsTile();
         if (tile == null) return;
 
-        ScreenRecordingState state = readPersistedState();
+        ScreenRecordingState state = ScreenRecordingService.snapshot().state();
         boolean active = isRecordingSessionActive();
         boolean paused = active && state == ScreenRecordingState.PAUSED;
         FLog.d(TAG, "refreshTile - screen recording active: " + active + ", state: " + state);

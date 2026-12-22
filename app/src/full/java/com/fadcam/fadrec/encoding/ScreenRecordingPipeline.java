@@ -122,6 +122,27 @@ public class ScreenRecordingPipeline {
     private int previewSurfaceWidth = -1;
     private int previewSurfaceHeight = -1;
     private FragmentedMp4MuxerWrapper mediaMuxer;
+    private int encoderBitrate;
+    private FragmentedMp4MuxerWrapper.SaveStatus saved = FragmentedMp4MuxerWrapper.SaveStatus.COMPLETE;
+
+    public int encodedWidth() { return screenWidth; }
+    public int encodedHeight() { return screenHeight; }
+    public int encodedBitrate() { return encoderBitrate; }
+    public FragmentedMp4MuxerWrapper.SaveStatus saveStatus() { return saved; }
+
+    private void closeSegment() {
+        try {
+            if (muxerStarted) mediaMuxer.stop();
+        } catch (RuntimeException e) {
+            saved = FragmentedMp4MuxerWrapper.SaveStatus.FAILED;
+            FLog.e(TAG, "Error finalizing segment", e);
+        } finally {
+            mediaMuxer.release();
+            var status = mediaMuxer.saveStatus();
+            if (status.ordinal() > saved.ordinal()) saved = status;
+            mediaMuxer = null;
+        }
+    }
     private int videoTrackIndex = -1;
     
     // OpenGL watermarking pipeline: GLWatermarkRenderer handles watermarks + preview for all Android versions
@@ -197,9 +218,9 @@ public class ScreenRecordingPipeline {
     private Handler rolloverHandler;
     
     // State management
-    private boolean isRecording = false;
-    private boolean isPaused = false;
-    private boolean isStopped = false;
+    private volatile boolean isRecording = false;
+    private volatile boolean isPaused = false;
+    private volatile boolean isStopped = false;
     private boolean muxerStarted = false;
     private volatile boolean audioMuted = false;
     // ── Audio diagnostics (counters only — no behavior change) ────────────
@@ -576,6 +597,7 @@ public class ScreenRecordingPipeline {
 
         MediaFormat format = MediaFormat.createVideoFormat(videoMimeType, width, height);
         format.setInteger(MediaFormat.KEY_COLOR_FORMAT, MediaCodecInfo.CodecCapabilities.COLOR_FormatSurface);
+        encoderBitrate = effectiveBitrate;
         format.setInteger(MediaFormat.KEY_BIT_RATE, effectiveBitrate);
         format.setInteger(MediaFormat.KEY_FRAME_RATE, videoFramerate);
         format.setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, VIDEO_IFRAME_INTERVAL);
@@ -765,7 +787,7 @@ public class ScreenRecordingPipeline {
                     .build();
                 
                 FLog.d(TAG, "AudioRecord initialized with AudioPlaybackCapture (internal audio)");
-            } else {
+            } else if (Constants.AUDIO_SOURCE_MIC.equals(audioSource)) {
                 // MIC source — audio input device selection is INDEPENDENT of video
                 // mode (issue #334: cast previously inherited video's WIRED device
                 // selection and force-routed to a device matched by type only, which
@@ -783,18 +805,14 @@ public class ScreenRecordingPipeline {
                 android.media.AudioDeviceInfo preferredDevice =
                         com.fadcam.utils.AudioDeviceResolver.resolvePreferredInput(
                                 context, inputSource, savedDeviceType, savedDeviceName);
+                if (com.fadcam.SharedPreferencesManager.AUDIO_INPUT_SOURCE_WIRED.equals(inputSource) && preferredDevice == null) {
+                    throw new IOException("Selected microphone unavailable");
+                }
                 isBtSco = preferredDevice != null && isBluetoothDeviceType(preferredDevice.getType());
 
                 // Deterministic routing: setAudioDevice() BEFORE build (API 23+).
                 // setPreferredDevice() after build is best-effort and unreliable.
                 audioRecord = buildAudioRecord(sampleRate, channelConfig, audioFormat, bufferSize, preferredDevice);
-                if (audioRecord == null || audioRecord.getState() != AudioRecord.STATE_INITIALIZED) {
-                    FLog.w(TAG, "FadRec: AudioRecord with forced device "
-                            + (preferredDevice != null ? preferredDevice.getProductName() : "null")
-                            + " failed to initialize — retrying with system default routing");
-                    audioRecord = buildAudioRecord(sampleRate, channelConfig, audioFormat, bufferSize, null);
-                }
-
                 if (audioRecord != null && preferredDevice != null
                         && audioRecord.getState() == AudioRecord.STATE_INITIALIZED) {
                     FLog.i(TAG, "FadRec: AudioRecord routed to " + preferredDevice.getProductName()
@@ -814,7 +832,7 @@ public class ScreenRecordingPipeline {
                 }
             }
             
-            if (audioRecord.getState() != AudioRecord.STATE_INITIALIZED) {
+            if (audioRecord == null || audioRecord.getState() != AudioRecord.STATE_INITIALIZED) {
                 throw new IOException("AudioRecord not initialized - source: " + audioSource);
             }
             // Diagnostics: capture-session baseline — routing, buffering and
@@ -847,8 +865,7 @@ public class ScreenRecordingPipeline {
     /**
      * Builds the MIC AudioRecord, optionally force-routed to {@code device} via
      * setPreferredDevice() (the only routing API for AudioRecord; same as video
-     * mode). Returns null on build failure so the caller can retry with system
-     * routing.
+     * mode). A failed explicit route must not switch to a different microphone.
      */
     @Nullable
     // AudioRecord is only constructed when ScreenRecordingService has already confirmed
@@ -869,6 +886,10 @@ public class ScreenRecordingPipeline {
                     .build();
             if (device != null) {
                 boolean routed = record.setPreferredDevice(device);
+                if (!routed) {
+                    record.release();
+                    return null;
+                }
                 FLog.i(TAG, "FadRec: setPreferredDevice -> " + device.getProductName()
                         + ": " + (routed ? "SUCCESS" : "FAILED"));
             }
@@ -1460,15 +1481,7 @@ public class ScreenRecordingPipeline {
 
             // Stop and release the current muxer
             if (mediaMuxer != null) {
-                try {
-                    if (muxerStarted) {
-                        mediaMuxer.stop();
-                    }
-                    mediaMuxer.release();
-                } catch (Exception e) {
-                    FLog.e(TAG, "Error releasing muxer during rollover", e);
-                }
-                mediaMuxer = null;
+                closeSegment();
                 muxerStarted = false;
             }
 
@@ -1604,15 +1617,7 @@ public class ScreenRecordingPipeline {
 
                 // Stop and release the current muxer
                 if (mediaMuxer != null) {
-                    try {
-                        if (muxerStarted) {
-                            mediaMuxer.stop();
-                        }
-                        mediaMuxer.release();
-                    } catch (Exception e) {
-                        FLog.e(TAG, "Error releasing muxer during async rollover", e);
-                    }
-                    mediaMuxer = null;
+                    closeSegment();
                     muxerStarted = false;
                 }
 
@@ -1800,15 +1805,7 @@ public class ScreenRecordingPipeline {
         
         // Release muxer
         if (mediaMuxer != null) {
-            try {
-                if (muxerStarted) {
-                    mediaMuxer.stop();
-                }
-                mediaMuxer.release();
-            } catch (Exception e) {
-                FLog.e(TAG, "Error releasing muxer", e);
-            }
-            mediaMuxer = null;
+            closeSegment();
         }
         
         // Stop encoding threads

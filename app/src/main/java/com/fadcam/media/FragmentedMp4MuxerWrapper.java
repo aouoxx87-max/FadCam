@@ -101,7 +101,20 @@ public class FragmentedMp4MuxerWrapper {
     private final java.util.List<Integer> fragmentAudioOffsets = new java.util.ArrayList<>();
     private final java.util.List<Integer> fragmentVideoOffsets = new java.util.ArrayList<>();
 
-    /** Last hybrid-finalization outcome (also reported via ungated critical log). */
+    private volatile boolean writeFailed;
+    private boolean closeFailed;
+    private boolean finalized;
+
+    public enum SaveStatus { COMPLETE, FRAGMENTS, FAILED }
+
+    public SaveStatus saveStatus() {
+        if (writeFailed || fragmentVideoCounts.stream().noneMatch(n -> n > 0)) {
+            return SaveStatus.FAILED;
+        }
+        return !closeFailed && finalized
+                ? SaveStatus.COMPLETE : SaveStatus.FRAGMENTS;
+    }
+
     private String lastFinalizeOutcome = "never ran";
 
     /** Bounded AVC corruption tracing (first fragment only, non-flooding). */
@@ -392,6 +405,7 @@ public class FragmentedMp4MuxerWrapper {
                 }
             }
             } catch (MuxerException e) {
+                writeFailed = true;
                 FLog.e(TAG, "Failed to write sample data", e);
                 throw new RuntimeException("Failed to write sample data: " + e.getMessage(), e);
             }
@@ -419,6 +433,7 @@ public class FragmentedMp4MuxerWrapper {
                 try {
                     muxer.close();
                 } catch (MuxerException e) {
+                    closeFailed = true;
                     // ROOT-CAUSE FIX (#332): a close() failure must NOT skip finalization —
                     // the media data on disk may still be perfectly recoverable.
                     FLog.e(TAG, "Error closing media3 muxer — proceeding with hybrid finalization attempt", e);
@@ -468,6 +483,7 @@ public class FragmentedMp4MuxerWrapper {
                             fileOutputStream.flush();
                             FLog.d(TAG, "FileOutputStream flushed successfully");
                         } catch (IOException e) {
+                            writeFailed = true;
                             FLog.w(TAG, "Failed to flush FileOutputStream", e);
                         }
                         fileOutputStream.close();
@@ -475,6 +491,7 @@ public class FragmentedMp4MuxerWrapper {
                     }
                 }
             } catch (IOException e) {
+                writeFailed = true;
                 FLog.e(TAG, "Error releasing muxer", e);
             }
         }
@@ -886,6 +903,7 @@ public class FragmentedMp4MuxerWrapper {
             finalizeWithChannel(fileOutputStream.getChannel());
             logFileState("after finalization (original channel)");
             FLog.i(TAG, "Hybrid MP4 finalization succeeded (original channel)");
+            finalized = true;
             lastFinalizeOutcome = "OK (original channel)";
             // ── Post-finalize self-audit: read back the FIRST VIDEO sample of
             // each fragment from the file as written and report its framing.
@@ -925,6 +943,7 @@ public class FragmentedMp4MuxerWrapper {
                 finalizeWithChannel(fresh);
                 logFileState("after finalization (re-opened channel)");
                 FLog.i(TAG, "Hybrid MP4 finalization succeeded (re-opened channel) — data preserved");
+                finalized = true;
                 lastFinalizeOutcome = "OK (re-opened channel)";
             } catch (Exception e2) {
                 lastFinalizeOutcome = "FAILED on re-opened channel: " + e2.getMessage();
@@ -1285,6 +1304,7 @@ public class FragmentedMp4MuxerWrapper {
                     + ") — hot-swapping to a fresh stream", e);
             java.io.FileOutputStream fresh = reopenStreamForWrite();
             if (fresh == null) {
+                writeFailed = true;
                 FLog.e(TAG, "Segment write recovery FAILED — no fresh stream available; segment lost (failures="
                         + segmentWriteFailures + ")");
                 return;
@@ -1298,6 +1318,7 @@ public class FragmentedMp4MuxerWrapper {
             try {
                 writeSegmentBytes(data, isInit);
             } catch (IOException e2) {
+                writeFailed = true;
                 FLog.e(TAG, "Segment write failed AGAIN after re-open — segment lost", e2);
             }
         }

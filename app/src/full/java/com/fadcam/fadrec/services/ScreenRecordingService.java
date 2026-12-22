@@ -2,6 +2,8 @@ package com.fadcam.fadrec.services;
 
 import com.fadcam.Log;
 import com.fadcam.FLog;
+import com.fadcam.fadrec.ScreenSession;
+import com.fadcam.fadrec.ScreenSession.Result;
 import android.Manifest;
 import android.app.Activity;
 import android.app.Notification;
@@ -57,15 +59,21 @@ import java.util.Locale;
  * Follows the architecture pattern of RecordingService.
  */
 public class ScreenRecordingService extends Service {
-    private static volatile ScreenRecordingService live;
+    private static volatile ScreenSession latest = ScreenSession.IDLE;
+    private long sessionId;
+    private boolean starting, revoked, muted;
+    private String source = Constants.AUDIO_SOURCE_NONE;
+    private int width, height, fps, bitrate;
+    private String tree;
+    private Result result = Result.NONE;
 
-    public static boolean isSessionActive() {
-        ScreenRecordingService service = live;
-        return service != null && (service.recordingState == ScreenRecordingState.IN_PROGRESS
-                || service.recordingState == ScreenRecordingState.PAUSED
-                || service.recordingState == ScreenRecordingState.STOPPING);
+    public static ScreenSession snapshot() { return latest; }
+    public static boolean isSessionActive() { return latest.active(); }
+
+    public static Intent command(Context context, String action) {
+        return new Intent(context, ScreenRecordingService.class).setAction(action)
+                .putExtra("session", latest.id());
     }
-
 
     private static final String TAG = "ScreenRecordingService";
     private static final int NOTIFICATION_ID = 2; // Different from RecordingService (ID=1)
@@ -94,7 +102,6 @@ public class ScreenRecordingService extends Service {
     private long recordingStartTime;
     private long pauseStartTime; // Track when pause started
     private long totalPausedTime; // Accumulate total paused duration
-    private boolean forceNoAudioForThisStart = false;
     private boolean enableAudioForSession = false;
     private boolean previewOnlyActive = false;
     /**
@@ -128,7 +135,6 @@ public class ScreenRecordingService extends Service {
     @Override
     public void onCreate() {
         super.onCreate();
-        live = this;
         FLog.d(TAG, "onCreate: ScreenRecordingService creating...");
         
         // Initialize SharedPreferencesManager
@@ -171,19 +177,42 @@ public class ScreenRecordingService extends Service {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
-        if (intent == null) {
-            FLog.w(TAG, "onStartCommand: null intent, stopping service");
-            stopSelf();
-            return START_NOT_STICKY;
-        }
-
-        String action = intent.getAction();
-
+        String action = intent == null ? null : intent.getAction();
         if (action == null) {
-            stopSelf();
+            if (sessionId == 0) stopSelf(startId);
             return START_NOT_STICKY;
         }
+        boolean begin = Constants.INTENT_ACTION_START_SCREEN_RECORDING.equals(action)
+                || Constants.INTENT_ACTION_START_SCREEN_PREVIEW_ONLY.equals(action);
+        if (!claim(intent, begin)) {
+            if (sessionId == 0) stopSelf(startId);
+            return START_NOT_STICKY;
+        }
+        try {
+            dispatch(action, intent);
+        } catch (RuntimeException failure) {
+            FLog.e(TAG, "Screen command failed", failure);
+            if (begin) failStart();
+            else handleQueryRecordingState();
+        }
+        if (sessionId == 0) stopSelf(startId);
+        return START_NOT_STICKY;
+    }
 
+    private boolean claim(Intent intent, boolean begin) {
+        long expected = intent.getLongExtra("session", sessionId);
+        if (!begin) return expected == sessionId;
+        if (starting || previewOnlyActive || recordingState != ScreenRecordingState.NONE || expected != latest.id()) {
+            return false;
+        }
+        sessionId = SystemClock.elapsedRealtimeNanos();
+        result = Result.NONE;
+        revoked = false;
+        recordingStartTime = pauseStartTime = 0;
+        return true;
+    }
+
+    private void dispatch(String action, Intent intent) {
         switch (action) {
             case Constants.INTENT_ACTION_START_SCREEN_RECORDING:
                 handleStartRecording(intent);
@@ -226,7 +255,6 @@ public class ScreenRecordingService extends Service {
                 break;
         }
 
-        return START_STICKY;
     }
 
     /**
@@ -236,7 +264,10 @@ public class ScreenRecordingService extends Service {
     private void handleQueryRecordingState() {
         FLog.d(TAG, "handleQueryRecordingState: state=" + recordingState);
 
-        // Broadcast current state
+        latest = new ScreenSession(sessionId, latest.sequence() + 1, recordingState, starting,
+                previewOnlyActive, currentPreviewSurface != null && currentPreviewSurface.isValid(),
+                recordingStartTime, pauseStartTime, source, enableAudioForSession, muted, width, height,
+                fps, bitrate, isStreamOnlySession, tree, result);
         Intent stateIntent = new Intent(Constants.BROADCAST_ON_SCREEN_RECORDING_STATE_CALLBACK);
         stateIntent.putExtra("recordingState", recordingState.name());
         stateIntent.putExtra(Constants.EXTRA_SCREEN_PREVIEW_ONLY_ACTIVE, previewOnlyActive);
@@ -253,7 +284,7 @@ public class ScreenRecordingService extends Service {
         updatePreviewSurfaceFromIntent(intent);
 
         if (currentPreviewSurface == null || !currentPreviewSurface.isValid()) {
-            FLog.w(TAG, "handleStartPreviewOnly: No valid preview surface");
+            failStart();
             return;
         }
 
@@ -267,20 +298,19 @@ public class ScreenRecordingService extends Service {
 
         previewOnlyActive = true;
         refreshPreviewOnlyVirtualDisplay();
+        if (previewOnlyVirtualDisplay == null) throw new IllegalStateException("Missing display");
         handleQueryRecordingState();
     }
 
     private void handleStopPreviewOnly() {
-        FLog.d(TAG, "handleStopPreviewOnly");
+        if (!previewOnlyActive) return;
+        clearSurface();
         previewOnlyActive = false;
         releasePreviewOnlyVirtualDisplay();
-        if (recordingState == ScreenRecordingState.NONE) {
-            releaseProjectionIfIdle();
-            com.fadcam.Utils.stopForegroundCompat(ScreenRecordingService.this, true);
-            stopSelf();
-        } else {
-            handleQueryRecordingState();
-        }
+        releaseProjectionIfIdle();
+        handleQueryRecordingState();
+        com.fadcam.Utils.stopForegroundCompat(this, true);
+        stopSelf();
     }
 
     private void handleChangePreviewSurface(Intent intent) {
@@ -289,7 +319,7 @@ public class ScreenRecordingService extends Service {
         boolean surfaceValid = currentPreviewSurface != null && currentPreviewSurface.isValid();
         FLog.d(TAG, "handleChangePreviewSurface: surface=" + (surfaceValid ? "valid " + currentPreviewSurfaceWidth + "x" + currentPreviewSurfaceHeight : "null/invalid"));
 
-        if (recordingPipeline != null) {
+        if (canControl()) {
             recordingPipeline.setPreviewSurface(
                 currentPreviewSurface,
                 currentPreviewSurfaceWidth,
@@ -298,9 +328,7 @@ public class ScreenRecordingService extends Service {
         } else if (previewOnlyActive) {
             refreshPreviewOnlyVirtualDisplay();
         }
-        // NOTE: do NOT call handleQueryRecordingState() here — the recording state has not changed,
-        // only the preview surface. Broadcasting state on every surface-size change (animation
-        // frames) floods logcat and causes redundant SharedPrefs writes.
+        if (latest.attached() != surfaceValid) handleQueryRecordingState();
     }
 
     /**
@@ -310,57 +338,45 @@ public class ScreenRecordingService extends Service {
     private void handleStartRecording(Intent intent) {
         FLog.d(TAG, "handleStartRecording: Starting screen recording");
         
-        if (recordingState != ScreenRecordingState.NONE) {
-            FLog.w(TAG, "Recording already in progress, ignoring start request");
+        boolean forceNoAudioForThisStart = intent.getBooleanExtra(Constants.EXTRA_SCREEN_RECORDING_FORCE_NO_AUDIO, false);
+        source = forceNoAudioForThisStart ? Constants.AUDIO_SOURCE_NONE : sharedPreferencesManager.getScreenRecordingAudioSource();
+        boolean mic = Constants.AUDIO_SOURCE_MIC.equals(source);
+        boolean internal = Constants.AUDIO_SOURCE_INTERNAL.equals(source);
+        if ((!mic && !internal && !Constants.AUDIO_SOURCE_NONE.equals(source))
+                || !com.fadcam.ui.CaptureAccess.canSave(this)
+                || (internal && Build.VERSION.SDK_INT < Build.VERSION_CODES.Q)
+                || ((mic || internal) && checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED)) {
+            failStart();
             return;
         }
-        
-        // Start foreground immediately to avoid crash
-        recordingState = ScreenRecordingState.NONE;
-        Notification notification = createNotification();
-        
-        // Type-bearing overload is API 29+; O/P only have the two-argument form.
-        androidx.core.app.ServiceCompat.startForeground(this, NOTIFICATION_ID,
-                notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION
-                            | locationFgTypeIfNeeded());
-        
-        forceNoAudioForThisStart = intent.getBooleanExtra(
-            Constants.EXTRA_SCREEN_RECORDING_FORCE_NO_AUDIO,
-            false
-        );
-        updatePreviewSurfaceFromIntent(intent);
-        if (!ensureMediaProjection(intent)) {
-            return;
-        }
-        previewOnlyActive = false;
-        releasePreviewOnlyVirtualDisplay();
-        
-        // Start recording on background thread
+        enableAudioForSession = mic || internal;
+        starting = true;
+        handleQueryRecordingState();
+        int types = ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION | locationFgTypeIfNeeded();
+        if (mic) types |= ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE;
+        androidx.core.app.ServiceCompat.startForeground(this, NOTIFICATION_ID, createNotification(), types);
+        if (!ensureMediaProjection(intent)) return;
         backgroundHandler.post(() -> {
             try {
                 startScreenRecording();
-            } catch (IOException e) {
-                String errorMsg = e.getMessage() != null ? e.getMessage() : "I/O error";
-                FLog.e(TAG, "IOException starting screen recording: " + errorMsg, e);
-                mainHandler.post(() -> {
-                    Toast.makeText(this, getString(R.string.screen_rec_failed, errorMsg), Toast.LENGTH_SHORT).show();
-                    stopSelf();
-                });
             } catch (Exception e) {
-                String errorMsg = e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName();
-                FLog.e(TAG, "Error starting screen recording: " + errorMsg, e);
-                mainHandler.post(() -> {
-                    Toast.makeText(this, getString(R.string.screen_rec_failed, errorMsg), Toast.LENGTH_SHORT).show();
-                    stopSelf();
-                });
+                FLog.e(TAG, "Screen start failed", e);
+                mainHandler.post(this::failStart);
             }
         });
     }
 
+    private void failStart() {
+        starting = previewOnlyActive = false;
+        clearSurface();
+        cleanupPipeline();
+        handleQueryRecordingState();
+        Toast.makeText(this, R.string.fadrec_screen_recording_start_failed, Toast.LENGTH_SHORT).show();
+        stopSelf();
+    }
+
     private boolean ensureMediaProjection(Intent intent) {
-        if (mediaProjection != null) {
-            return true;
-        }
+        if (mediaProjection != null) throw new IllegalStateException("Projection already owned");
 
         int resultCode = intent.getIntExtra("resultCode", Activity.RESULT_CANCELED);
         if (resultCode != Activity.RESULT_OK) {
@@ -375,8 +391,7 @@ public class ScreenRecordingService extends Service {
         try {
             Intent permissionIntent = com.fadcam.Utils.getParcelableExtraCompat(intent, "permissionData", Intent.class);
             if (permissionIntent == null) {
-                FLog.d(TAG, "permissionData not found, using intent extras directly");
-                permissionIntent = intent;
+                throw new IllegalArgumentException("Missing projection grant");
             }
 
             mediaProjection = mediaProjectionManager.getMediaProjection(resultCode, permissionIntent);
@@ -384,21 +399,14 @@ public class ScreenRecordingService extends Service {
                 throw new RuntimeException("MediaProjectionManager.getMediaProjection() returned null");
             }
 
+            MediaProjection owner = mediaProjection;
             mediaProjection.registerCallback(new MediaProjection.Callback() {
-                @Override
-                public void onStop() {
-                    FLog.d(TAG, "MediaProjection stopped externally");
-                    previewOnlyActive = false;
-                    releasePreviewOnlyVirtualDisplay();
-                    if (recordingState != ScreenRecordingState.NONE) {
-                        handleStopRecording();
-                    } else {
-                        releaseProjectionIfIdle();
-                        com.fadcam.Utils.stopForegroundCompat(ScreenRecordingService.this, true);
-                        stopSelf();
-                    }
+                @Override public void onStop() {
+                    if (owner != mediaProjection) return;
+                    if (starting) revoked = true;
+                    else handleStopRecording();
                 }
-            }, backgroundHandler);
+            }, mainHandler);
             return true;
         } catch (SecurityException e) {
             FLog.e(TAG, "SecurityException creating MediaProjection - permission may have been revoked", e);
@@ -413,17 +421,27 @@ public class ScreenRecordingService extends Service {
         return false;
     }
 
-    private void updatePreviewSurfaceFromIntent(@Nullable Intent intent) {
-        if (intent == null || !intent.hasExtra("SURFACE")) {
-            return;
-        }
+    private void clearSurface() {
+        if (currentPreviewSurface != null) currentPreviewSurface.release();
+        currentPreviewSurface = null;
+    }
+
+    private void updatePreviewSurfaceFromIntent(Intent intent) {
+        if (!intent.hasExtra("SURFACE")) return;
+        clearSurface();
         currentPreviewSurface = com.fadcam.Utils.getParcelableExtraCompat(intent, "SURFACE", android.view.Surface.class);
         currentPreviewSurfaceWidth = intent.getIntExtra("SURFACE_WIDTH", -1);
         currentPreviewSurfaceHeight = intent.getIntExtra("SURFACE_HEIGHT", -1);
     }
 
     private void refreshPreviewOnlyVirtualDisplay() {
-        releasePreviewOnlyVirtualDisplay();
+        if (previewOnlyVirtualDisplay != null) {
+            if (currentPreviewSurfaceWidth > 0 && currentPreviewSurfaceHeight > 0) {
+                previewOnlyVirtualDisplay.resize(currentPreviewSurfaceWidth, currentPreviewSurfaceHeight, screenDensity);
+            }
+            previewOnlyVirtualDisplay.setSurface(currentPreviewSurface);
+            return;
+        }
         if (!previewOnlyActive || mediaProjection == null || currentPreviewSurface == null || !currentPreviewSurface.isValid()) {
             return;
         }
@@ -494,28 +512,12 @@ public class ScreenRecordingService extends Service {
         }
         
         // Get audio config
-        String audioSource = sharedPreferencesManager.getScreenRecordingAudioSource();
-        boolean prefersAudio = Constants.AUDIO_SOURCE_MIC.equals(audioSource)
-            || Constants.AUDIO_SOURCE_INTERNAL.equals(audioSource);
-        boolean needsMicPermission = Constants.AUDIO_SOURCE_MIC.equals(audioSource);
-        boolean hasMicPermission = ContextCompat.checkSelfPermission(
-            this,
-            android.Manifest.permission.RECORD_AUDIO
-        ) == PackageManager.PERMISSION_GRANTED;
-        // Internal audio only requires RECORD_AUDIO permission too (for AudioRecord)
-        boolean enableAudio = prefersAudio && !forceNoAudioForThisStart && hasMicPermission;
-        enableAudioForSession = enableAudio;
-        boolean initialMuted = sharedPreferencesManager.isScreenRecordingMuted();
-        if (prefersAudio && !hasMicPermission) {
-            FLog.w(TAG, "Audio permission missing - forcing muted screen recording (source: " + audioSource + ")");
-            sharedPreferencesManager.setScreenRecordingMuted(true);
-        }
-        if (forceNoAudioForThisStart) {
-            FLog.d(TAG, "Force-no-audio flag set for this recording session");
-        }
-        
-        // Calculate bitrate based on resolution
-        int fps = sharedPreferencesManager.getScreenRecordingFrameRate();
+        String audioSource = source;
+        boolean enableAudio = enableAudioForSession;
+        muted = enableAudio && sharedPreferencesManager.isScreenRecordingMuted();
+        fps = sharedPreferencesManager.getScreenRecordingFrameRate();
+        tree = SharedPreferencesManager.STORAGE_MODE_CUSTOM.equals(sharedPreferencesManager.getStorageMode())
+                ? sharedPreferencesManager.getCustomStorageUri() : null;
         String screenOrientation = sharedPreferencesManager.getScreenRecordingOrientation();
         // Auto resolves to a concrete shape here, once, at capture start: the encoder's
         // dimensions cannot change mid-file. Screen recording has no inverted options, so the
@@ -674,7 +676,7 @@ public class ScreenRecordingService extends Service {
             }
 
             recordingPipeline = pipelineBuilder.build();
-            recordingPipeline.setAudioMuted(initialMuted);
+            recordingPipeline.setAudioMuted(muted);
             recordingPipeline.setPreviewSurface(
                 currentPreviewSurface,
                 currentPreviewSurfaceWidth,
@@ -700,11 +702,10 @@ public class ScreenRecordingService extends Service {
             // ===== FIX: Set state to IN_PROGRESS BEFORE starting pipeline =====
             // CRITICAL: If queries arrive during pipeline init (which they do), they must see
             // IN_PROGRESS state, not NONE. Otherwise MediaCodec fails with CodecException.
-            recordingState = ScreenRecordingState.IN_PROGRESS;
-            sharedPreferencesManager.setScreenRecordingState(ScreenRecordingState.IN_PROGRESS.name());
-            
-            // NOW start recording pipeline with correct internal state
             recordingPipeline.startRecording();
+            width = recordingPipeline.encodedWidth();
+            height = recordingPipeline.encodedHeight();
+            bitrate = recordingPipeline.encodedBitrate();
             recordingStartTime = SystemClock.elapsedRealtime();
             // Tactile confirmation that screen recording started (service-side,
             // gated by the Haptic feedback setting).
@@ -740,20 +741,14 @@ public class ScreenRecordingService extends Service {
             // Update UI on main thread
             mainHandler.post(() -> {
                 // Acquire WakeLock
-                acquireWakeLock();
-                
-                // Start foreground service with notification
-                int fgTypes = ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION
-                        | locationFgTypeIfNeeded();
-                if (enableAudioForSession) {
-                    fgTypes |= ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE;
+                starting = false;
+                recordingState = ScreenRecordingState.IN_PROGRESS;
+                if (revoked) {
+                    handleStopRecording();
+                    return;
                 }
-                // Type-bearing overload is API 29+; guard it instead of calling it
-                // unconditionally, which would fail on Android 7-9.
-                androidx.core.app.ServiceCompat.startForeground(this, NOTIFICATION_ID,
-                createNotification(), fgTypes);
-                
-                // Start notification updates
+                acquireWakeLock();
+                updateNotification();
                 startNotificationUpdates();
                 
                 // Broadcast recording started (FadRecHomeFragment will show toast)
@@ -804,7 +799,8 @@ public class ScreenRecordingService extends Service {
     }
 
     private void handleSetMute(Intent intent) {
-        boolean muted = intent.getBooleanExtra(Constants.EXTRA_SCREEN_RECORDING_MUTED, false);
+        if (!enableAudioForSession || !canControl()) return;
+        muted = intent.getBooleanExtra(Constants.EXTRA_SCREEN_RECORDING_MUTED, false);
         sharedPreferencesManager.setScreenRecordingMuted(muted);
         if (recordingPipeline != null) {
             recordingPipeline.setAudioMuted(muted);
@@ -812,7 +808,7 @@ public class ScreenRecordingService extends Service {
         Intent broadcast = new Intent(Constants.BROADCAST_ON_SCREEN_RECORDING_MUTE_CHANGED);
         broadcast.putExtra(Constants.EXTRA_SCREEN_RECORDING_MUTED, muted);
         this.sendBroadcast(broadcast.setPackage(this.getPackageName()));
-        FLog.d(TAG, "Screen recording mute updated: " + muted);
+        handleQueryRecordingState();
     }
     
     /**
@@ -859,6 +855,7 @@ public class ScreenRecordingService extends Service {
                 safRecordingPfd.close();
                 FLog.d(TAG, "SAF ParcelFileDescriptor closed");
             } catch (Exception e) {
+                result = Result.FAILED;
                 FLog.e(TAG, "Error closing SAF ParcelFileDescriptor", e);
             }
             safRecordingPfd = null;
@@ -887,16 +884,21 @@ public class ScreenRecordingService extends Service {
     /**
      * Handles stop recording request.
      */
+    private boolean canControl() {
+        return recordingState == ScreenRecordingState.IN_PROGRESS || recordingState == ScreenRecordingState.PAUSED;
+    }
+
     private void handleStopRecording() {
-        FLog.d(TAG, "handleStopRecording: Stopping screen recording");
-        
-        if (recordingState == ScreenRecordingState.NONE) {
-            FLog.w(TAG, "No recording in progress");
+        if (previewOnlyActive) {
+            handleStopPreviewOnly();
             return;
         }
-        
+        if (starting) revoked = true;
+        if (!canControl()) return;
+        if (pauseStartTime == 0) pauseStartTime = SystemClock.elapsedRealtime();
         recordingState = ScreenRecordingState.STOPPING;
-        
+        stopNotificationUpdates();
+        handleQueryRecordingState();
         backgroundHandler.post(this::stopScreenRecording);
     }
 
@@ -908,29 +910,13 @@ public class ScreenRecordingService extends Service {
         
         try {
             // Stop recording pipeline
-            if (recordingPipeline != null) {
-                try {
-                    recordingPipeline.stopRecording();
-                    FLog.d(TAG, "Recording pipeline stopped");
-                } catch (RuntimeException e) {
-                    FLog.w(TAG, "Pipeline stop failed: " + e.getMessage());
-                }
-            }
-            
-            // Cleanup resources
+            recordingPipeline.stopRecording();
+            result = switch (recordingPipeline.saveStatus()) {
+                case COMPLETE -> Result.SAVED;
+                case FRAGMENTS -> Result.FRAGMENTS;
+                case FAILED -> Result.FAILED;
+            };
             cleanupPipeline();
-            forceNoAudioForThisStart = false;
-            enableAudioForSession = false;
-            previewOnlyActive = false;
-
-            // Persist state on background thread before any UI callbacks.
-            sharedPreferencesManager.setScreenRecordingState(ScreenRecordingState.NONE.name());
-            
-            // Calculate duration
-            long duration = SystemClock.elapsedRealtime() - recordingStartTime;
-            FLog.i(TAG, String.format("Recording stopped. Duration: %.1f seconds", duration / 1000.0));
-            // Tactile confirmation that screen recording stopped (service-side,
-            // gated by the Haptic feedback setting).
             com.fadcam.Utils.vibrateRecordingStop(this);
 
             // STREAM_ONLY: delete the temporary recording file so it is never kept on disk.
@@ -962,85 +948,42 @@ public class ScreenRecordingService extends Service {
                 com.fadcam.utils.StorageInfoCache.clearCache();
             }
 
-            final boolean streamOnlySkipNotify = isStreamOnly;
-
-            // Update UI on main thread
-            mainHandler.post(() -> {
-                // Stop notification updates
-                stopNotificationUpdates();
-                
-                // Release WakeLock
-                releaseWakeLock();
-                
-                // Broadcast recording stopped (sends STOPPING state)
-                broadcastRecordingStopped();
-
-                // Save state
-                sharedPreferencesManager.setScreenRecordingInProgress(false);
-                recordingState = ScreenRecordingState.NONE;
-                sharedPreferencesManager.setScreenRecordingState(ScreenRecordingState.NONE.name());
-
-                // CRITICAL: Broadcast the NONE state so AnnotationService can update
-                // its in-memory recordingState from STOPPING to NONE.
-                // Without this, the overlay recording button stays stuck on STOPPING
-                // and never allows a new recording to start.
-                handleQueryRecordingState();
-                
-                // Clear recording start time
-                sharedPreferencesManager.sharedPreferences.edit()
-                    .remove("screen_recording_start_time")
-                    .apply();
-
-                if (streamOnlySkipNotify) {
-                    // STREAM_ONLY: file was deleted above — no library entry, no notification.
-                    FLog.i(TAG, "STREAM_ONLY: skipping recording-complete broadcast and notification");
-                } else {
-                    // Show completion notification and broadcast (for both internal and SAF storage)
-                    boolean recordingSuccessful = (outputFile != null && outputFile.exists()) || (safRecordingUri != null);
-
-                    if (recordingSuccessful) {
-                        // Broadcast recording complete for RecordsFragment to refresh
-                        try {
-                            Intent recordingCompleteIntent = new Intent(Constants.ACTION_RECORDING_COMPLETE)
-                                    .setPackage(getPackageName());
-                            if (outputFile != null) {
-                                recordingCompleteIntent.putExtra("videoPath", outputFile.getAbsolutePath());
-                            } else if (safRecordingUri != null) {
-                                recordingCompleteIntent.putExtra("videoUri", safRecordingUri.toString());
-                            }
-                            sendBroadcast(recordingCompleteIntent);
-                            FLog.d(TAG, "Broadcasted ACTION_RECORDING_COMPLETE for list refresh");
-                        } catch (Exception e) {
-                            FLog.e(TAG, "Error broadcasting recording complete", e);
-                        }
-
-                        // Show completion notification with action to view recording
-                        // For SAF mode, pass null (notification still opens Records tab)
-                        showCompletionNotification(outputFile);
-                    }
-                }
-
-                // Clear SAF URI
-                safRecordingUri = null;
-                releaseProjectionIfIdle();
-                
-                // Stop service
-                com.fadcam.Utils.stopForegroundCompat(ScreenRecordingService.this, true);
-                stopSelf();
-            });
-            
+            if (isStreamOnly) result = Result.STREAM_ONLY;
         } catch (Exception e) {
-            FLog.e(TAG, "Error stopping screen recording", e);
-            sharedPreferencesManager.setScreenRecordingState(ScreenRecordingState.NONE.name());
-            recordingState = ScreenRecordingState.NONE;
-            releaseProjectionIfIdle();
-            mainHandler.post(() -> stopSelf());
+            FLog.e(TAG, "Screen stop failed", e);
+            result = Result.FAILED;
+            cleanupPipeline();
+        } finally {
+            mainHandler.post(this::finishRecording);
         }
     }
 
-    /**
-     * Handles pause recording request.
-     */
+    private void finishRecording() {
+        recordingState = ScreenRecordingState.NONE;
+        clearSurface();
+        enableAudioForSession = false;
+        releaseWakeLock();
+        releaseProjectionIfIdle();
+        sharedPreferencesManager.setScreenRecordingInProgress(false);
+        sharedPreferencesManager.setScreenRecordingState(recordingState.name());
+        sharedPreferencesManager.sharedPreferences.edit().remove("screen_recording_start_time").apply();
+        broadcastRecordingStopped();
+        com.fadcam.Utils.stopForegroundCompat(this, true);
+        stopSelf();
+        if (result == Result.SAVED) {
+            Intent complete = new Intent(Constants.ACTION_RECORDING_COMPLETE).setPackage(getPackageName());
+            if (outputFile != null) complete.putExtra("videoPath", outputFile.getAbsolutePath());
+            else complete.putExtra("videoUri", safRecordingUri.toString());
+            sendBroadcast(complete);
+            showCompletionNotification(outputFile);
+            Toast.makeText(this, R.string.screen_recording_saved, Toast.LENGTH_SHORT).show();
+        } else if (result != Result.STREAM_ONLY) {
+            Toast.makeText(this, result == Result.FRAGMENTS ? R.string.screen_fragments : R.string.generic_save_failed,
+                    Toast.LENGTH_LONG).show();
+        }
+        safRecordingUri = null;
+    }
+
     private void handlePauseRecording() {
         FLog.d(TAG, "handlePauseRecording: Pausing screen recording");
         
@@ -1074,6 +1017,7 @@ public class ScreenRecordingService extends Service {
                 FLog.i(TAG, "Screen recording paused");
             } catch (Exception e) {
                 FLog.e(TAG, "Error pausing recording", e);
+                handleQueryRecordingState();
             }
         } else {
             FLog.w(TAG, "Pause not supported on Android < N");
@@ -1132,6 +1076,7 @@ public class ScreenRecordingService extends Service {
                 FLog.i(TAG, "Screen recording resumed");
             } catch (Exception e) {
                 FLog.e(TAG, "Error resuming recording", e);
+                handleQueryRecordingState();
             }
         }
     }
@@ -1140,7 +1085,7 @@ public class ScreenRecordingService extends Service {
      * Calculate appropriate bitrate based on resolution and frame rate.
      * Formula: pixels * fps * bpp (bits per pixel)
      */
-    private int calculateBitrate(int width, int height, int fps) {
+    public static int calculateBitrate(int width, int height, int fps) {
         int pixels = width * height;
 
         // Use 0.07 bits per pixel for good quality
@@ -1240,10 +1185,9 @@ public class ScreenRecordingService extends Service {
         );
         
         // Create stop action
-        Intent stopIntent = new Intent(this, ScreenRecordingService.class);
-        stopIntent.setAction(Constants.INTENT_ACTION_STOP_SCREEN_RECORDING);
+        Intent stopIntent = command(this, Constants.INTENT_ACTION_STOP_SCREEN_RECORDING).putExtra("session", sessionId);
         PendingIntent stopPendingIntent = PendingIntent.getService(
-            this, 0, stopIntent, 
+            this, (int) sessionId, stopIntent,
             PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT
         );
         
@@ -1260,21 +1204,19 @@ public class ScreenRecordingService extends Service {
         // Add pause/resume action if supported
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             if (recordingState == ScreenRecordingState.PAUSED) {
-                Intent resumeIntent = new Intent(this, ScreenRecordingService.class);
-                resumeIntent.setAction(Constants.INTENT_ACTION_RESUME_SCREEN_RECORDING);
+                Intent resumeIntent = command(this, Constants.INTENT_ACTION_RESUME_SCREEN_RECORDING);
                 PendingIntent resumePendingIntent = PendingIntent.getService(
-                    this, 1, resumeIntent, 
+                    this, (int) sessionId, resumeIntent,
                     PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT
                 );
-                builder.addAction(R.drawable.ic_notification_play, "Resume", resumePendingIntent);
+                builder.addAction(R.drawable.ic_notification_play, getString(R.string.button_resume), resumePendingIntent);
             } else if (recordingState == ScreenRecordingState.IN_PROGRESS) {
-                Intent pauseIntent = new Intent(this, ScreenRecordingService.class);
-                pauseIntent.setAction(Constants.INTENT_ACTION_PAUSE_SCREEN_RECORDING);
+                Intent pauseIntent = command(this, Constants.INTENT_ACTION_PAUSE_SCREEN_RECORDING);
                 PendingIntent pausePendingIntent = PendingIntent.getService(
-                    this, 1, pauseIntent, 
+                    this, (int) sessionId, pauseIntent,
                     PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT
                 );
-                builder.addAction(R.drawable.ic_notification_pause, "Pause", pausePendingIntent);
+                builder.addAction(R.drawable.ic_notification_pause, getString(R.string.screen_pause), pausePendingIntent);
             }
         }
         
@@ -1328,8 +1270,9 @@ public class ScreenRecordingService extends Service {
      * Gets notification text with recording duration.
      */
     private String getNotificationText() {
+        if (recordingState == ScreenRecordingState.NONE) return getString(R.string.screen_recording_notif_title);
         if (recordingState == ScreenRecordingState.PAUSED) {
-            return "Recording paused";
+            return getString(R.string.fadrec_screen_recording_paused);
         }
         
         long elapsed = SystemClock.elapsedRealtime() - recordingStartTime;
@@ -1338,10 +1281,10 @@ public class ScreenRecordingService extends Service {
         long hours = minutes / 60;
         
         if (hours > 0) {
-            return String.format(Locale.US, "Recording: %02d:%02d:%02d", 
+            return String.format(Locale.US, "%02d:%02d:%02d",
                 hours, minutes % 60, seconds % 60);
         } else {
-            return String.format(Locale.US, "Recording: %02d:%02d", 
+            return String.format(Locale.US, "%02d:%02d",
                 minutes, seconds % 60);
         }
     }
@@ -1442,11 +1385,12 @@ public class ScreenRecordingService extends Service {
         FLog.d(TAG, "onDestroy: Cleaning up");
         
         // Stop recording if still in progress
-        if (recordingState != ScreenRecordingState.NONE) {
+        if (canControl()) {
             stopScreenRecording();
         }
         
         // Release resources
+        previewOnlyActive = false;
         releaseWakeLock();
         stopNotificationUpdates();
         releasePreviewOnlyVirtualDisplay();
@@ -1465,7 +1409,11 @@ public class ScreenRecordingService extends Service {
         }
         
         FLog.d(TAG, "ScreenRecordingService destroyed");
-        if (live == this) live = null;
+        clearSurface();
+        if (latest.id() == sessionId && (latest.starting() || latest.previewOnly())) {
+            previewOnlyActive = starting = false;
+            handleQueryRecordingState();
+        }
         super.onDestroy();
     }
 

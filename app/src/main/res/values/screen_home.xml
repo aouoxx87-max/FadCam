@@ -1,0 +1,16 @@
+<resources>
+    <string name="screen_fragments">Finalization incomplete. Check the recording in Files.</string>
+    <string name="screen_start">Start recording</string>
+    <string name="screen_pause">Pause</string>
+    <string name="screen_menu">Menu</string>
+    <string name="screen_mic">Mic</string>
+    <string name="screen_internal">Device</string>
+    <string name="screen_off">Off</string>
+    <string name="screen_label">Screen</string>
+    <string name="screen_no_audio">No audio track. Choose an audio source before the next recording.</string>
+    <string name="screen_home_options">Home options</string>
+    <string name="screen_remaining">%1$dh %2$02dm</string>
+    <string name="screen_quality">%1$dp · %2$d fps</string>
+    <string name="screen_command_failed">Unable to apply recording action</string>
+    <string name="screen_stopping">Stopping…</string>
+</resources>

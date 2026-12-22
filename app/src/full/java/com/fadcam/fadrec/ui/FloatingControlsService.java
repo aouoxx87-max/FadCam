@@ -183,10 +183,10 @@ public class FloatingControlsService extends Service {
             if (btnStartStop.isEnabled()) {
                 if (recordingState == ScreenRecordingState.NONE) {
                     // Start recording
-                    sendBroadcast(new Intent(Constants.ACTION_START_SCREEN_RECORDING_FROM_OVERLAY).setPackage(getPackageName()));
+                    startActivity(new Intent(this, TransparentPermissionActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
                 } else {
                     // Stop recording (works for both IN_PROGRESS and PAUSED)
-                    sendBroadcast(new Intent(Constants.ACTION_STOP_SCREEN_RECORDING).setPackage(getPackageName()));
+                    startService(com.fadcam.fadrec.services.ScreenRecordingService.command(this, Constants.INTENT_ACTION_STOP_SCREEN_RECORDING));
                 }
             }
         });
@@ -195,10 +195,10 @@ public class FloatingControlsService extends Service {
             if (btnPauseResume.isEnabled()) {
                 if (recordingState == ScreenRecordingState.IN_PROGRESS) {
                     // Pause recording
-                    sendBroadcast(new Intent(Constants.ACTION_PAUSE_SCREEN_RECORDING).setPackage(getPackageName()));
+                    startService(com.fadcam.fadrec.services.ScreenRecordingService.command(this, Constants.INTENT_ACTION_PAUSE_SCREEN_RECORDING));
                 } else if (recordingState == ScreenRecordingState.PAUSED) {
                     // Resume recording
-                    sendBroadcast(new Intent(Constants.ACTION_RESUME_SCREEN_RECORDING).setPackage(getPackageName()));
+                    startService(com.fadcam.fadrec.services.ScreenRecordingService.command(this, Constants.INTENT_ACTION_RESUME_SCREEN_RECORDING));
                 }
             }
         });

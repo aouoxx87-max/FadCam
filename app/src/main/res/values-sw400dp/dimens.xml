@@ -49,8 +49,8 @@
     <dimen name="home_text_paused_icon">48sp</dimen>
     <dimen name="home_text_paused_title">16sp</dimen>
     <dimen name="home_focus_indicator_size">80dp</dimen>
-    <dimen name="home_switcher_height">28dp</dimen>
-    <dimen name="home_switcher_text">11sp</dimen>
+    <dimen name="home_switcher_height">36dp</dimen>
+    <dimen name="home_switcher_text">14sp</dimen>
     <dimen name="home_switcher_margin_h">16dp</dimen>
     <dimen name="home_switcher_margin_top">4dp</dimen>
     <dimen name="home_quick_row_margin">4dp</dimen>

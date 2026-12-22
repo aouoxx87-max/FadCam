@@ -1466,8 +1466,8 @@ public class MainActivity extends AppCompatActivity {
             View currentlyFocused = getCurrentFocus();
             boolean focusLost = currentlyFocused == null || currentlyFocused.getId() == R.id.main_root_layout;
             if (focusLost && currentFragment != null && currentFragment.getView() != null) {
-                View anchor = currentFragment.getView().findViewById(R.id.btnHamburgerMenu);
-                if (anchor == null) anchor = currentFragment.getView().findViewById(R.id.buttonStartStop);
+                View anchor = currentFragment.getView().findViewById(R.id.segment_fadcam);
+                if (anchor == null || !anchor.isShown()) anchor = currentFragment.getView().findViewById(R.id.buttonStartStop);
                 if (anchor != null && anchor.isEnabled()) {
                     anchor.requestFocus();
                     return true;

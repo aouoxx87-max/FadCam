@@ -16,8 +16,8 @@
     <dimen name="home_tile_label_margin_bottom">4dp</dimen>
     <dimen name="home_tile_label_margin_end">5dp</dimen>
     <dimen name="home_tile_status_text">9sp</dimen>
-    <dimen name="home_switcher_height">24dp</dimen>
-    <dimen name="home_switcher_text">10sp</dimen>
+    <dimen name="home_switcher_height">27dp</dimen>
+    <dimen name="home_switcher_text">14sp</dimen>
 
     <dimen name="home_quick_slot_w">44dp</dimen>
     <dimen name="home_quick_btn_w">40dp</dimen>

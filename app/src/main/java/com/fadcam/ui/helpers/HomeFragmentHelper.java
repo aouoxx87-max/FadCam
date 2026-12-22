@@ -35,9 +35,6 @@ public final class HomeFragmentHelper {
         activity.forceRecreateFragment(0, fragment.getView());
     }
 
-    public ModeSwitcherComponent getModeSwitcherComponent() {
-        return switcher;
-    }
 
     public void syncModeSwitcherToCurrentPreference() {
         if (switcher != null) switcher.setActiveMode(preferences.getCurrentRecordingMode());

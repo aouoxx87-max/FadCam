@@ -1,0 +1,16 @@
+<resources>
+    <string name="screen_fragments">封装未完成，请在文件库检查录屏片段。</string>
+    <string name="screen_start">开始录屏</string>
+    <string name="screen_pause">暂停</string>
+    <string name="screen_menu">菜单</string>
+    <string name="screen_mic">麦克风</string>
+    <string name="screen_internal">内录</string>
+    <string name="screen_off">无声</string>
+    <string name="screen_label">录屏</string>
+    <string name="screen_no_audio">本次没有音轨，请在下次录屏前选择音源。</string>
+    <string name="screen_home_options">首页选项</string>
+    <string name="screen_remaining">%1$d时 %2$02d分</string>
+    <string name="screen_quality">%1$dp · %2$d 帧</string>
+    <string name="screen_command_failed">录屏操作未成功</string>
+    <string name="screen_stopping">正在停止…</string>
+</resources>

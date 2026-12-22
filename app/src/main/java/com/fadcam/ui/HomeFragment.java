@@ -97,7 +97,6 @@ import com.fadcam.dualcam.service.DualCameraRecordingService;
 import com.fadcam.pro.ProReminderManager;
 import com.fadcam.pro.ProReminderNotification;
 import com.fadcam.ui.helpers.HomeFragmentHelper;
-import com.fadcam.ui.components.ModeSwitcherComponent;
 import com.fadcam.utils.DeviceHelper;
 import com.fadcam.utils.ServiceStartPolicy;
 import com.fadcam.utils.StorageInfoCache;
@@ -151,9 +150,6 @@ public class HomeFragment extends BaseFragment {
     private static final String ELAPSED_FLAG_RESULT_KEY = "home_elapsed_flag_picker";
     private static final String ELAPSED_BACKGROUND_RESULT_KEY = "home_elapsed_background_picker";
     private static final String ELAPSED_CUSTOMIZE_RESULT_KEY = "home_elapsed_customize_picker";
-    private static final String STORAGE_INDICATOR_STYLE_RESULT_KEY = "home_storage_indicator_style_picker";
-    private static final String STORAGE_CUSTOMIZE_RESULT_KEY = "home_storage_customize_picker";
-    private static final String STORAGE_TOTAL_RESULT_KEY = "home_storage_total_picker";
     private static final String TIME_LEFT_COLOR_RESULT_KEY = "home_time_left_color_picker";
     private static final String CLOCK_CUSTOMIZE_RESULT_KEY = "home_clock_customize_picker";
     private static final String CLOCK_DISPLAY_RESULT_KEY = "home_clock_display_picker";
@@ -176,8 +172,6 @@ public class HomeFragment extends BaseFragment {
     private static final String STORAGE_INDICATOR_RING = "ring";
     private static final String STORAGE_INDICATOR_MICRO_PILL = "micro_pill_bar";
     private static final String STORAGE_INDICATOR_VERTICAL_BAR = "vertical_bar";
-    private static final String STORAGE_TOTAL_VISIBLE = "visible";
-    private static final String STORAGE_TOTAL_HIDDEN = "hidden";
     private static final String CLOCK_HOUR_FORMAT_12 = "12h";
     private static final String CLOCK_HOUR_FORMAT_24 = "24h";
 
@@ -244,7 +238,6 @@ public class HomeFragment extends BaseFragment {
     // inline total will be rendered in tvSpaceTitle using spans
     
     /**
-     * Changed from private to protected to allow FadRecHomeFragment to update timer displays.
      */
     protected TextView tvElapsedTitle;
     protected TextView tvElapsedSubtitle;
@@ -261,13 +254,6 @@ public class HomeFragment extends BaseFragment {
     private View rowStorageAvailable;
     private View rowEstimateTime;
     private View layoutCards;
-    private View layoutCardRailSection;
-    private View leftPanel;
-    private View rightPanel;
-    private View cardRailTogglePortrait;
-    private View cardRailToggleLandscape;
-    private ImageView ivCardRailTogglePortrait;
-    private ImageView ivCardRailToggleLandscape;
     
     private ImageView btnHamburgerMenu;
     private TextView hamburgerBadgeDot;
@@ -276,7 +262,6 @@ public class HomeFragment extends BaseFragment {
     private TextView tvPreviewHint; // Hint text for long press to enable preview
     
     /**
-     * Changed from private to protected to allow FadRecHomeFragment to access in overridden methods.
      */
     protected MaterialButton buttonStartStop;
     protected MaterialButton buttonPauseResume;
@@ -3178,14 +3163,13 @@ public class HomeFragment extends BaseFragment {
     ) {
         FLog.d(TAG, "[FragmentLifecycle] onCreateView: Inflating layout, container=" + (container == null ? "null" : "exists"));
 
-        int layout = usesModeSpecificPreviewBehavior() ? R.layout.fragment_home : R.layout.fragment_camera_home;
+        int layout = R.layout.fragment_camera_home;
         View view = inflater.inflate(layout, container, false);
         FLog.d(TAG, "[FragmentLifecycle] onCreateView: Layout inflated successfully");
         
         // Request focus on first focusable element for D-pad support (TV/Remote)
         view.post(() -> {
-            View firstFocusable = view.findViewById(R.id.btnHamburgerMenu);
-            if (firstFocusable == null) firstFocusable = view.findViewById(R.id.segment_fadcam);
+            View firstFocusable = view.findViewById(com.fadcam.BuildConfig.LITE_EDITION ? R.id.rowEstimateTime : R.id.segment_fadcam);
             if (firstFocusable != null && firstFocusable.isFocusable()) {
                 firstFocusable.requestFocus();
                 FLog.d(TAG, "D-pad support: Focus requested on first home control");
@@ -3517,63 +3501,6 @@ public class HomeFragment extends BaseFragment {
         // NOTE: torch flash detection is done once in initializeTorch() above —
         // the duplicate block that animated the wrapper here was removed (it
         // caused the control row to re-center with a slide on cold start).
-
-        View btnGetPro = view.findViewById(R.id.btnGetPro);
-        View proBadgeDot = view.findViewById(R.id.proBadgeDot);
-        
-        if (btnGetPro != null) {
-            // The pill states what this APK IS: owners see their tier, everyone else is invited
-            // to it. The screen behind it switches to the owner view on the same signal.
-            String runningTier = com.fadcam.BuildConfig.TIER;
-            boolean isProBuild = !"FREE".equals(runningTier);
-            if (isProBuild && btnGetPro instanceof android.widget.TextView) {
-                ((android.widget.TextView) btnGetPro).setText(
-                        "PRO_PLUS".equals(runningTier)
-                                ? R.string.pro_screen_tier_plus
-                                : R.string.pro_screen_tier);
-            }
-            btnGetPro.setContentDescription(getString(isProBuild
-                    ? R.string.pro_screen_navigation_owned : R.string.pro_screen_navigation));
-            // Update badge visibility based on pro feature state
-            if (proBadgeDot != null) {
-                if (isProBuild) {
-                    // Owners already have it — an upsell dot would be noise.
-                    proBadgeDot.setVisibility(View.GONE);
-                } else {
-                    try {
-                        MainActivity mainActivity = (MainActivity) getActivity();
-                        if (mainActivity != null && mainActivity.shouldShowProBadge()) {
-                            proBadgeDot.setVisibility(View.VISIBLE);
-                        } else {
-                            proBadgeDot.setVisibility(View.GONE);
-                        }
-                    } catch (Exception e) {
-                        FLog.e(TAG, "Error checking pro badge state", e);
-                    }
-                }
-            }
-            
-            btnGetPro.setOnClickListener(v -> {
-                // Mark pro feature as seen when clicking Pro button
-                try {
-                    com.fadcam.ui.utils.NewFeatureManager.markFeatureAsSeen(requireContext(), "pro");
-                    // Hide badge after clicking
-                    if (proBadgeDot != null) {
-                        proBadgeDot.setVisibility(View.GONE);
-                    }
-                } catch (Exception e) {
-                    FLog.e(TAG, "Error marking pro as seen", e);
-                }
-                
-                // Open FadCam Pro Activity; its own cinematic is the entrance.
-                Intent intent = new Intent(getActivity(), FadCamProActivity.class);
-                intent.addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION);
-                startActivity(intent);
-                if (getActivity() != null) {
-                    getActivity().overridePendingTransition(0, 0);
-                }
-            });
-        }
 
         // -----
         View headerBar = view.findViewById(R.id.header_bar);
@@ -4234,10 +4161,9 @@ public class HomeFragment extends BaseFragment {
         if (buttonMirrorSwitch == null || sharedPreferencesManager == null) return;
         CameraType selectedCamera = sharedPreferencesManager.getCameraSelection();
         boolean shouldShow =
-            (selectedCamera == CameraType.FRONT || selectedCamera.isDual()) &&
-            !getClass().getName().contains("FadRecHomeFragment");
+            selectedCamera == CameraType.FRONT || selectedCamera.isDual();
 
-        View mirrorWrapper = getView() != null ? getView().findViewById(R.id.mirror_btn_wrapper) : null;
+        View mirrorWrapper = buttonMirrorSwitch;
         if (mirrorWrapper == null) return;
         if (animate) {
             // Scale in/out (grow/shrink + fade) — NO slide, consistent with the
@@ -5069,7 +4995,6 @@ public class HomeFragment extends BaseFragment {
 
     /**
      * Update storage info and timer displays.
-     * Changed from private to protected to allow FadRecHomeFragment to override with screen recording logic.
      */
     protected void updateStorageInfo() {
         // NOTE: Logging here is minimized to reduce spam during 1s update loop in startUpdatingInfo()
@@ -5471,9 +5396,6 @@ public class HomeFragment extends BaseFragment {
 
                     if (!suppressDefaultElapsedRowUpdates()) {
                         renderElapsedDisplay(elapsedTimeText, true);
-                    }
-                    if (!suppressDefaultElapsedRowUpdates()) {
-                        updateStartStopButtonForFoldedState();
                     }
 
                 });
@@ -7360,7 +7282,7 @@ public class HomeFragment extends BaseFragment {
         cameraManager = (CameraManager) requireContext().getSystemService(
             Context.CAMERA_SERVICE
         );
-        View wrapper = getView() != null ? getView().findViewById(R.id.torch_btn_wrapper) : null;
+        View wrapper = buttonTorchSwitch;
         try {
             cameraId = getCameraWithFlash();
             if (cameraId == null) {
@@ -8238,81 +8160,19 @@ public class HomeFragment extends BaseFragment {
         cameraFold = view.findViewById(R.id.cameraFold);
         tvEstimateTitle = view.findViewById(R.id.tvEstimateTitle);
         tvEstimateSubtitle = view.findViewById(R.id.tvEstimateSubtitle);
-        ivEstimateIcon = view.findViewById(R.id.ivEstimateIcon);
         tvSpaceTitle = view.findViewById(R.id.tvSpaceTitle);
         tvSpaceSubtitle = view.findViewById(R.id.tvSpaceSubtitle);
-        storageProgressRing = view.findViewById(R.id.storageProgressRing);
         // ...existing code...
-        tvElapsedTitle = view.findViewById(R.id.tvElapsedTitle);
-        viewElapsedCompact = view.findViewById(R.id.viewElapsedCompact);
-        tvElapsedSubtitle = view.findViewById(R.id.tvElapsedSubtitle);
-        tvElapsedReadable = view.findViewById(R.id.tvElapsedReadable);
-        if (tvElapsedReadable != null) {
-            tvElapsedReadable.setVisibility(View.GONE);
-        }
-        if (usesModeSpecificPreviewBehavior() && sharedPreferencesManager != null) {
-            sharedPreferencesManager.sharedPreferences.edit()
-                    .remove(Constants.PREF_SCREEN_RECORDING_ELAPSED_TIME_LABELS)
-                    .apply();
-        }
-        cardElapsedHero = view.findViewById(R.id.cardElapsedHero);
-        tvElapsedStateIcon = view.findViewById(R.id.tvElapsedStateIcon);
-        ivElapsedAccent = view.findViewById(R.id.ivElapsedAccent);
-        layoutElapsedContent = view.findViewById(R.id.layoutElapsedContent);
-        layoutElapsedMetaRow = view.findViewById(R.id.layoutElapsedMetaRow);
         rowStorageAvailable = view.findViewById(R.id.rowStorageAvailable);
         rowEstimateTime = view.findViewById(R.id.rowEstimateTime);
         // Pill-style tap animation for all tappable rail rows.
         // Wide full-width rows: smaller scale (1.03) so the growth stays subtle.
         Utils.attachPressScale(rowStorageAvailable, 1.03f, false);
         Utils.attachPressScale(rowEstimateTime, 1.03f, false);
-        Utils.attachPressScale(view.findViewById(R.id.cardClock), 1.03f, false);
         Utils.attachPressScale(view.findViewById(R.id.cardStats), 1.03f, false);
         layoutCards = view.findViewById(R.id.layoutCards);
-        layoutCardRailSection = view.findViewById(R.id.layoutCardRailSection);
-        leftPanel = view.findViewById(R.id.leftPanel);
-        rightPanel = view.findViewById(R.id.rightPanel);
-        cardRailTogglePortrait = view.findViewById(R.id.cardRailTogglePortrait);
-        // Tiny arrow (38x16dp): bigger press scale so the animation is visible.
-        Utils.attachPressScale(cardRailTogglePortrait, 1.15f);
-        cardRailToggleLandscape = view.findViewById(R.id.cardRailToggleLandscape);
-        ivCardRailTogglePortrait = view.findViewById(R.id.ivCardRailTogglePortrait);
-        ivCardRailToggleLandscape = view.findViewById(R.id.ivCardRailToggleLandscape);
         tvRemainingTitle = null;
         tvRemainingSubtitle = null;
-        btnHamburgerMenu = view.findViewById(R.id.btnHamburgerMenu);
-        // Small 24dp icon: bigger press scale so the animation is clearly visible.
-        Utils.attachPressScale(btnHamburgerMenu, 1.15f);
-        hamburgerBadgeDot = view.findViewById(R.id.hamburgerBadgeDot);
-        ivAppTitle = view.findViewById(R.id.ivAppTitle);
-        if (ivAppTitle != null) {
-            // Both editions ship their own header wordmark; same dimensions, different art.
-            ivAppTitle.setImageResource(com.fadcam.utils.BrandAssets.logo());
-        }
-        // Set up header logo click handler for Privacy Black Mode
-        if (ivAppTitle != null) {
-            ivAppTitle.setOnClickListener(v -> {
-                if (sharedPreferencesManager.isPrivacyBlackModeEnabled()) {
-                    Intent intent = new Intent(requireContext(), PrivacyBlackActivity.class);
-                    startActivity(intent);
-                } else {
-                    Toast.makeText(requireContext(), R.string.privacy_black_enable_needed_hint, Toast.LENGTH_SHORT).show();
-                }
-            });
-        }
-
-        // Hamburger badge only shows "Update" when an update is available.
-        // (The "What's New" badge is handled by the sidebar fragment itself.)
-        // It starts GONE from XML — the update check in onStart() will show it.
-
-        // Set up hamburger menu click handler
-        if (btnHamburgerMenu != null) {
-            btnHamburgerMenu.setOnClickListener(v -> {
-                HomeSidebarFragment sidebar = HomeSidebarFragment.newInstance();
-                sidebar.show(getParentFragmentManager(), "HomeSidebar");
-            });
-        }
-
         // When a control button appears/disappears, the center-aligned row
         // re-lays out — animate those position changes so the remaining buttons
         // SLIDE horizontally to make space instead of teleporting. The appearing/
@@ -8337,9 +8197,7 @@ public class HomeFragment extends BaseFragment {
         tvPreviewPlaceholder = view.findViewById(R.id.tvPreviewPlaceholder);
         tvPreviewHint = view.findViewById(R.id.tvPreviewHint);
         buttonStartStop = view.findViewById(R.id.buttonStartStop);
-        buttonPauseResume = view.findViewById(R.id.buttonPauseResume);
         buttonCamSwitch = view.findViewById(R.id.buttonCamSwitch);
-        buttonMirrorSwitch = view.findViewById(R.id.buttonMirrorSwitch);
         cardPreview = view.findViewById(R.id.cardPreview); // Assuming R.id.cardPreview exists
 
         // MaterialButton applies a theme background tint over custom backgrounds,
@@ -8349,10 +8207,7 @@ public class HomeFragment extends BaseFragment {
             com.google.android.material.button.MaterialButton[] glassButtons = {
                 (com.google.android.material.button.MaterialButton) view.findViewById(R.id.buttonTorchSwitch),
                 (com.google.android.material.button.MaterialButton) view.findViewById(R.id.buttonStartStop),
-                (com.google.android.material.button.MaterialButton) view.findViewById(R.id.buttonPauseResume),
-                (com.google.android.material.button.MaterialButton) view.findViewById(R.id.buttonFadRecMute),
                 (com.google.android.material.button.MaterialButton) view.findViewById(R.id.buttonCamSwitch),
-                (com.google.android.material.button.MaterialButton) view.findViewById(R.id.buttonMirrorSwitch)
             };
             for (com.google.android.material.button.MaterialButton b : glassButtons) {
                 if (b != null) b.setBackgroundTintList(null);
@@ -8391,11 +8246,6 @@ public class HomeFragment extends BaseFragment {
         btnFullscreenPreview = view.findViewById(R.id.btnFullscreenPreview);
         btnCaptureShotPreview = view.findViewById(R.id.btnCaptureShotPreview);
         btnQuickMuteAudio = view.findViewById(R.id.btnQuickMuteAudio);
-        btnQuickTimer = view.findViewById(R.id.btnQuickTimer);
-        tvQuickTimerValue = view.findViewById(R.id.tvQuickTimerValue);
-        ivQuickMuteIcon = view.findViewById(R.id.ivQuickMuteIcon);
-        tvQuickMuteLabel = view.findViewById(R.id.tvQuickMuteLabel);
-        quickActionsRow = view.findViewById(R.id.quick_actions_row);
         containerPreviewZoomHud = view.findViewById(R.id.containerPreviewZoomHud);
         textPreviewZoomHud = view.findViewById(R.id.textPreviewZoomHud);
         containerPreviewZoomMap = view.findViewById(R.id.containerPreviewZoomMap);
@@ -8425,17 +8275,9 @@ public class HomeFragment extends BaseFragment {
         }
 
         // Clock related views
-        cardClock = view.findViewById(R.id.cardClock); // Corrected ID
-        tvClock = view.findViewById(R.id.tvClock);
-        tvDateEnglish = view.findViewById(R.id.tvDateEnglish);
-        tvDateArabic = view.findViewById(R.id.tvDateArabic);
-        layoutClockInner = view.findViewById(R.id.layoutClockInner);
-        layoutClockContent = view.findViewById(R.id.layoutClockContent);
 
         // Stats views — split label/value layout
         tvVideoCount = view.findViewById(R.id.tvVideoCount);
-        tvVideoSize = view.findViewById(R.id.tvVideoSize);
-        tvSpaceTotal = view.findViewById(R.id.tvSpaceTotal);
         setupHomeCustomizationListeners();
         syncElapsedDisplayModeViews();
         applyElapsedAlignmentPreference();
@@ -8453,7 +8295,6 @@ public class HomeFragment extends BaseFragment {
         // consistently)
         buttonTorchSwitch = view.findViewById(R.id.buttonTorchSwitch);
         torchStatusLabel = view.findViewById(R.id.torch_status_label);
-        mirrorStatusLabel = view.findViewById(R.id.mirror_status_label);
         updateMirrorButtonVisibilityAndState(false); // instant on cold start
 
         // Bind preview avatar views (replace bubble + CCTV icon)
@@ -9720,7 +9561,7 @@ public class HomeFragment extends BaseFragment {
             barLp.topMargin = Math.round(2f * density); // matches label marginTop
             skeleton.addView(bar, barLp);
             skeleton.setTag(outline); // keep ref for active-state styling
-            skeleton.setTag(R.id.ivQuickMuteIcon, bar);
+            skeleton.setTag(R.id.btnQuickMuteAudio, bar);
             // Insert BELOW the row so the dragged icon (and its label) always
             // draws on top of the slot skeletons — professional drag UX.
             int insertAt = Math.max(0, parent.indexOfChild(quickActionsRow));
@@ -9740,7 +9581,7 @@ public class HomeFragment extends BaseFragment {
         if (!(marker instanceof android.widget.LinearLayout)) return;
         android.widget.LinearLayout skeleton = (android.widget.LinearLayout) marker;
         View outline = (View) skeleton.getTag();
-        View bar = (View) skeleton.getTag(R.id.ivQuickMuteIcon);
+        View bar = (View) skeleton.getTag(R.id.btnQuickMuteAudio);
         if (outline != null) {
             outline.setBackgroundResource(active ? R.drawable.quick_snap_outline_active
                                                  : R.drawable.quick_snap_outline);
@@ -9798,7 +9639,6 @@ public class HomeFragment extends BaseFragment {
         if ("mute".equals(token)) return R.id.btnQuickMuteAudio;
         if ("full".equals(token)) return R.id.btnFullscreenPreview;
         if ("fadshot".equals(token)) return R.id.btnCaptureShotPreview;
-        if ("timer".equals(token)) return R.id.btnQuickTimer;
         return 0;
     }
 
@@ -9806,7 +9646,6 @@ public class HomeFragment extends BaseFragment {
         if (id == R.id.btnQuickMuteAudio) return "mute";
         if (id == R.id.btnFullscreenPreview) return "full";
         if (id == R.id.btnCaptureShotPreview) return "fadshot";
-        if (id == R.id.btnQuickTimer) return "timer";
         return null;
     }
 
@@ -10543,23 +10382,10 @@ public class HomeFragment extends BaseFragment {
      * Apply Snow Veil theme specific fixes for text contrast and colors
      */
     private void applySnowVeilSpecificFixes(View rootView) {
-        // Find storage card and ensure all text is black
-        CardView cardStorage = rootView.findViewById(R.id.cardStorage);
-        if (cardStorage != null) {
-            // Force all text in storage card to black for better contrast on white
-            // background
-            setTextColorsRecursive(
-                cardStorage,
-                Color.BLACK,
-                Color.parseColor("#424242")
-            );
-        }
-
         // Find any other text views that might need contrast fixes
         // This ensures all text is properly visible on the light theme
         View[] textContainers = {
             rootView.findViewById(R.id.cardStats),
-            rootView.findViewById(R.id.cardClock),
         };
 
         for (View container : textContainers) {
@@ -10651,18 +10477,12 @@ public class HomeFragment extends BaseFragment {
     private void ensureCardTextContrast(View rootView) {
         // Find cards by their actual IDs from the layout
         CardView cardStats = rootView.findViewById(R.id.cardStats);
-        CardView cardStorage = rootView.findViewById(R.id.cardStorage);
-        CardView cardClock = rootView.findViewById(R.id.cardClock);
 
         // Stats card text — tvVideoCount and tvVideoSize preserve their XML colors
         // via android:tag="preserve_color" so no extra colour handling is needed here.
         if (cardStats != null) {
             // Force all text in the stats card to black (Snow Veil theme — white background).
             applyCardTextColor(cardStats);
-        }
-
-        if (cardStorage != null) {
-            applyCardTextColor(cardStorage);
         }
 
         // Direct access to known TextViews for clock
@@ -10680,20 +10500,11 @@ public class HomeFragment extends BaseFragment {
 
         // Update colors for storage widget TextViews - use white for dark background
         applyTimeLeftAccentPreference();
-        if (tvEstimateSubtitle != null) tvEstimateSubtitle.setTextColor(
-            Color.parseColor("#B0B0B0")
-        );
-        if (tvSpaceTitle != null) tvSpaceTitle.setTextColor(Color.WHITE);
-        if (tvSpaceSubtitle != null) tvSpaceSubtitle.setTextColor(Color.WHITE);
+        if (tvEstimateSubtitle != null) tvEstimateSubtitle.setTextColor(requireContext().getColor(R.color.light_text));
+        if (tvSpaceTitle != null) tvSpaceTitle.setTextColor(requireContext().getColor(R.color.light_text));
+        if (tvSpaceSubtitle != null) tvSpaceSubtitle.setTextColor(requireContext().getColor(R.color.light_text));
         updateElapsedHeroAppearance();
 
-        // The camera icon follows the rail's primary text colour (white on dark
-        // cards, dark on the Snow Veil light card); no per-theme override here.
-
-        // Handle other icons by finding them in the storage card
-        if (cardStorage != null) {
-            findAndColorIconsByText(cardStorage);
-        }
     }
 
     /**
@@ -10745,11 +10556,7 @@ public class HomeFragment extends BaseFragment {
         if (rowStorageAvailable != null) {
             rowStorageAvailable.setOnClickListener(v -> {
                 performHapticFeedback();
-                if (cameraDuration != null) {
-                    OverlayNavUtil.show(requireActivity(), new StorageSettingsFragment(), "StorageSettingsFragment");
-                } else {
-                    showStorageCustomizeSheet();
-                }
+                OverlayNavUtil.show(requireActivity(), new StorageSettingsFragment(), "StorageSettingsFragment");
             });
         }
 
@@ -10777,12 +10584,6 @@ public class HomeFragment extends BaseFragment {
             applyCardRailFoldedState(true);
         };
         if (cameraFold != null) cameraFold.setOnClickListener(listener);
-        if (cardRailTogglePortrait != null) {
-            cardRailTogglePortrait.setOnClickListener(listener);
-        }
-        if (cardRailToggleLandscape != null) {
-            cardRailToggleLandscape.setOnClickListener(listener);
-        }
     }
 
     protected boolean isCardRailCurrentlyFolded() {
@@ -10790,10 +10591,6 @@ public class HomeFragment extends BaseFragment {
                 && sharedPreferencesManager.sharedPreferences.getBoolean(
                 Constants.PREF_HOME_CARD_RAIL_FOLDED,
                 false);
-    }
-
-    protected void updateStartStopButtonForFoldedState() {
-        // Only the screen recorder overrides this hook to put elapsed time on its button.
     }
 
     private void applyCardRailFoldedState(boolean animate) {
@@ -10808,157 +10605,12 @@ public class HomeFragment extends BaseFragment {
         if (cameraFold != null) {
             layoutCards.setVisibility(folded ? View.GONE : View.VISIBLE);
             cameraFold.setRotation(folded ? 0f : 180f);
-            cameraFold.setNextFocusUpId(folded ? R.id.segment_fadcam : R.id.rowEstimateTime);
+            int previous = com.fadcam.FeatureRegistry.features().hasScreenRecording() ? R.id.segment_fadcam : View.NO_ID;
+            cameraFold.setNextFocusUpId(folded ? previous : R.id.rowEstimateTime);
             for (int segment : new int[]{R.id.segment_fadcam, R.id.segment_fadrec}) {
                 homeRootLayout.findViewById(segment).setNextFocusDownId(folded ? R.id.cameraFold : R.id.rowEstimateTime);
             }
-        } else if (isLandscapeMode()) {
-            if (leftPanel != null) {
-                leftPanel.setVisibility(folded ? View.GONE : View.VISIBLE);
-            }
-            applyLandscapeFoldConstraints(folded);
-            if (ivCardRailToggleLandscape != null) {
-                ivCardRailToggleLandscape.animate().cancel();
-                if (animate) {
-                    ivCardRailToggleLandscape.animate()
-                            .rotation(folded ? 0f : 180f)
-                            .setDuration(220)
-                            .start();
-                } else {
-                    ivCardRailToggleLandscape.setRotation(folded ? 0f : 180f);
-                }
-            }
-            if (cardRailToggleLandscape != null) {
-                cardRailToggleLandscape.setVisibility(View.VISIBLE);
-                cardRailToggleLandscape.setAlpha(0.9f);
-            }
-            if (cardRailTogglePortrait != null) {
-                cardRailTogglePortrait.setVisibility(View.GONE);
-            }
-        } else {
-            if (layoutCardRailSection != null) {
-                layoutCardRailSection.setVisibility(folded ? View.GONE : View.VISIBLE);
-            } else if (layoutCards != null) {
-                layoutCards.setVisibility(folded ? View.GONE : View.VISIBLE);
-            }
-            if (ivCardRailTogglePortrait != null) {
-                ivCardRailTogglePortrait.animate().cancel();
-                if (animate) {
-                    ivCardRailTogglePortrait.animate()
-                            .rotation(folded ? 0f : 180f)
-                            .setDuration(220)
-                            .start();
-                } else {
-                    ivCardRailTogglePortrait.setRotation(folded ? 0f : 180f);
-                }
-            }
-            if (cardRailTogglePortrait != null) {
-                cardRailTogglePortrait.setVisibility(View.VISIBLE);
-                cardRailTogglePortrait.setTranslationY(0f);
-                cardRailTogglePortrait.setAlpha(0.9f);
-            }
-            if (cardRailToggleLandscape != null) {
-                cardRailToggleLandscape.setVisibility(View.GONE);
-            }
         }
-        updateStartStopButtonForFoldedState();
-        
-        // Refresh ModeSwitcherComponent indicator position after layout changes
-        // This ensures the red pill is repositioned when rail is folded/unfolded
-        if (fragmentHelper != null && fragmentHelper.getModeSwitcherComponent() != null) {
-            ModeSwitcherComponent modeSwitcher = fragmentHelper.getModeSwitcherComponent();
-            modeSwitcher.setActiveMode(modeSwitcher.getCurrentMode());
-        }
-    }
-
-    private void applyLandscapeFoldConstraints(boolean folded) {
-        if (homeRootLayout == null || leftPanel == null || rightPanel == null || cardRailToggleLandscape == null) {
-            return;
-        }
-        ConstraintSet set = new ConstraintSet();
-        set.clone(homeRootLayout);
-        set.clear(R.id.leftPanel, ConstraintSet.END);
-        set.clear(R.id.cardRailToggleLandscape, ConstraintSet.START);
-        set.clear(R.id.cardRailToggleLandscape, ConstraintSet.END);
-        set.clear(R.id.rightPanel, ConstraintSet.START);
-
-        final int panelMargin = getResources().getDimensionPixelSize(
-                R.dimen.home_land_panel_margin);
-        final int panelMarginTop = getResources().getDimensionPixelSize(
-                R.dimen.home_land_panel_margin_top);
-        final int toggleGap = getResources().getDimensionPixelSize(
-                R.dimen.home_land_gap_s);
-
-        set.connect(R.id.leftPanel, ConstraintSet.START, ConstraintSet.PARENT_ID, ConstraintSet.START, panelMargin);
-        set.connect(R.id.leftPanel, ConstraintSet.TOP, R.id.homeHeaderHost, ConstraintSet.BOTTOM, panelMarginTop);
-        set.connect(R.id.leftPanel, ConstraintSet.BOTTOM, ConstraintSet.PARENT_ID, ConstraintSet.BOTTOM, 0);
-
-        set.connect(R.id.cardRailToggleLandscape, ConstraintSet.TOP, R.id.homeHeaderHost, ConstraintSet.BOTTOM, panelMarginTop);
-        set.connect(R.id.rightPanel, ConstraintSet.TOP, R.id.homeHeaderHost, ConstraintSet.BOTTOM, panelMarginTop);
-        set.connect(R.id.rightPanel, ConstraintSet.BOTTOM, ConstraintSet.PARENT_ID, ConstraintSet.BOTTOM, 0);
-        set.connect(R.id.rightPanel, ConstraintSet.END, ConstraintSet.PARENT_ID, ConstraintSet.END, panelMargin);
-
-        if (folded) {
-            set.connect(R.id.cardRailToggleLandscape, ConstraintSet.START, ConstraintSet.PARENT_ID, ConstraintSet.START, panelMargin);
-        } else {
-            set.connect(R.id.leftPanel, ConstraintSet.END, R.id.cardRailToggleLandscape, ConstraintSet.START, 0);
-            set.connect(R.id.cardRailToggleLandscape, ConstraintSet.START, R.id.leftPanel, ConstraintSet.END, 0);
-        }
-        // The handle is the fixed link in the weighted chain, flush with the rail
-        // card and the preview. The old 3dp margins on both sides made it float.
-        set.connect(R.id.cardRailToggleLandscape, ConstraintSet.START, R.id.leftPanel, ConstraintSet.END, 0);
-        set.connect(R.id.cardRailToggleLandscape, ConstraintSet.END, R.id.rightPanel, ConstraintSet.START, 0);
-        set.connect(R.id.rightPanel, ConstraintSet.START, R.id.cardRailToggleLandscape, ConstraintSet.END, 0);
-        set.applyTo(homeRootLayout);
-
-        // Vertical position is not a constraint: the rail card lives inside a
-        // NestedScrollView, so it cannot be referenced from the root ConstraintLayout.
-        // Centre the arrow on the rail card's actual height instead, so on tall
-        // screens it sits in the middle of the rail's side rather than hovering in
-        // the empty band below it.
-        centreLandscapeFoldArrow();
-    }
-
-    /**
-     * Landscape only. Centres the fold arrow on the rail card's side.
-     *
-     * <p>The arrow is a direct child of the root ConstraintLayout (rightPanel and
-     * leftPanel both chain off it, so it cannot live inside the rail card), and the
-     * rail card sits inside a NestedScrollView, so no constraint can reach it. Its
-     * vertical offset is therefore measured and applied as a translation, pinned to
-     * the rail card's midpoint.</p>
-     */
-    private void centreLandscapeFoldArrow() {
-        if (!isLandscapeMode() || homeRootLayout == null || cardRailToggleLandscape == null) {
-            return;
-        }
-        final View arrow = cardRailToggleLandscape;
-        final View rail = homeRootLayout.findViewById(R.id.leftRailCard);
-        if (rail == null) {
-            return;
-        }
-        arrow.post(() -> {
-            if (!isAdded() || homeRootLayout == null) {
-                return;
-            }
-            // Folded: the rail is gone, so keep the arrow where the layout put it.
-            if (leftPanel != null && leftPanel.getVisibility() != View.VISIBLE) {
-                arrow.setTranslationY(0f);
-                return;
-            }
-            int railHeight = rail.getHeight();
-            if (railHeight <= 0) {
-                return;
-            }
-            // Rail card top, expressed in the arrow's own parent coordinates.
-            int[] railPos = new int[2];
-            int[] arrowPos = new int[2];
-            rail.getLocationInWindow(railPos);
-            arrow.getLocationInWindow(arrowPos);
-            int railTopInParent = (railPos[1] - arrowPos[1]) + arrow.getTop();
-            float target = railTopInParent + (railHeight / 2f) - (arrow.getHeight() / 2f);
-            arrow.setTranslationY(target - arrow.getTop());
-        });
     }
 
     private void showElapsedCustomizeSheet() {
@@ -11372,170 +11024,6 @@ public class HomeFragment extends BaseFragment {
             args.putBoolean(com.fadcam.ui.picker.PickerBottomSheetFragment.ARG_HIDE_CHECK, true);
         }
         sheet.show(getParentFragmentManager(), "home_elapsed_background_sheet");
-    }
-
-    private void showStorageCustomizeSheet() {
-        if (!isAdded() || getActivity() == null) return;
-
-        ArrayList<com.fadcam.ui.picker.OptionItem> items = new ArrayList<>();
-        items.add(new com.fadcam.ui.picker.OptionItem(
-                "storage_style",
-                getString(R.string.home_storage_indicator_option),
-                getString(R.string.home_storage_indicator_option_desc),
-                null, null, R.drawable.ic_arrow_right, null, null, "donut_large"));
-        items.add(new com.fadcam.ui.picker.OptionItem(
-                "storage_total",
-                getString(R.string.home_storage_total_option),
-                getString(R.string.home_storage_total_option_desc),
-                null, null, null, true,
-                sharedPreferencesManager != null && sharedPreferencesManager.sharedPreferences.getBoolean(Constants.PREF_HOME_STORAGE_SHOW_TOTAL, true),
-                "storage"));
-
-        getParentFragmentManager().setFragmentResultListener(
-                STORAGE_CUSTOMIZE_RESULT_KEY,
-                getViewLifecycleOwner(),
-                (key, bundle) -> {
-                    if (bundle == null) return;
-                    String selected = bundle.getString(
-                            com.fadcam.ui.picker.PickerBottomSheetFragment.BUNDLE_SELECTED_ID,
-                            "");
-                    if ("storage_style".equals(selected)) {
-                        showStorageIndicatorStyleSheet();
-                    } else if ("storage_total".equals(selected)) {
-                        boolean enabled = bundle.getBoolean(
-                                com.fadcam.ui.picker.PickerBottomSheetFragment.BUNDLE_SWITCH_STATE,
-                                true);
-                        if (sharedPreferencesManager != null) {
-                            sharedPreferencesManager.sharedPreferences.edit()
-                                    .putBoolean(Constants.PREF_HOME_STORAGE_SHOW_TOTAL, enabled)
-                                    .apply();
-                        }
-                        applyStorageTotalVisibilityPreference();
-                    }
-                });
-
-        com.fadcam.ui.picker.PickerBottomSheetFragment sheet =
-                com.fadcam.ui.picker.PickerBottomSheetFragment.newInstanceGradient(
-                        getString(R.string.home_storage_customize_title),
-                        items,
-                        null,
-                        STORAGE_CUSTOMIZE_RESULT_KEY,
-                        getString(R.string.home_storage_customize_helper),
-                        true);
-        Bundle args = sheet.getArguments();
-        if (args != null) {
-            args.putBoolean(com.fadcam.ui.picker.PickerBottomSheetFragment.ARG_HIDE_CHECK, true);
-        }
-        sheet.show(getParentFragmentManager(), "home_storage_customize_sheet");
-    }
-
-    private void showStorageIndicatorStyleSheet() {
-        if (!isAdded() || getActivity() == null) return;
-
-        ArrayList<com.fadcam.ui.picker.OptionItem> items = new ArrayList<>();
-        items.add(new com.fadcam.ui.picker.OptionItem(
-                STORAGE_INDICATOR_RING,
-                getString(R.string.home_storage_indicator_ring),
-                getString(R.string.home_storage_indicator_ring_desc),
-                null, null, null, null, null, "donut_large"));
-        items.add(new com.fadcam.ui.picker.OptionItem(
-                STORAGE_INDICATOR_MICRO_PILL,
-                getString(R.string.home_storage_indicator_bar),
-                getString(R.string.home_storage_indicator_bar_desc),
-                null, null, null, null, null, "view_stream"));
-        items.add(new com.fadcam.ui.picker.OptionItem(
-                STORAGE_INDICATOR_VERTICAL_BAR,
-                getString(R.string.home_storage_indicator_vertical),
-                getString(R.string.home_storage_indicator_vertical_desc),
-                null, null, null, null, null, "align_vertical_bottom"));
-
-        String selectedId = sharedPreferencesManager != null
-                ? sharedPreferencesManager.sharedPreferences.getString(
-                        Constants.PREF_HOME_STORAGE_INDICATOR_STYLE,
-                        STORAGE_INDICATOR_RING)
-                : STORAGE_INDICATOR_RING;
-
-        getParentFragmentManager().setFragmentResultListener(
-                STORAGE_INDICATOR_STYLE_RESULT_KEY,
-                getViewLifecycleOwner(),
-                (key, bundle) -> {
-                    if (bundle == null) return;
-                    String selected = bundle.getString(
-                            com.fadcam.ui.picker.PickerBottomSheetFragment.BUNDLE_SELECTED_ID,
-                            STORAGE_INDICATOR_RING);
-                    if (sharedPreferencesManager != null) {
-                        sharedPreferencesManager.sharedPreferences.edit()
-                                .putString(Constants.PREF_HOME_STORAGE_INDICATOR_STYLE, selected)
-                                .apply();
-                    }
-                    applyStorageIndicatorStylePreference();
-                });
-
-        com.fadcam.ui.picker.PickerBottomSheetFragment sheet =
-                com.fadcam.ui.picker.PickerBottomSheetFragment.newInstanceGradient(
-                        getString(R.string.home_storage_indicator_option),
-                        items,
-                        selectedId,
-                        STORAGE_INDICATOR_STYLE_RESULT_KEY,
-                        getString(R.string.home_storage_indicator_helper),
-                        true);
-        Bundle args = sheet.getArguments();
-        if (args != null) {
-            args.putBoolean(com.fadcam.ui.picker.PickerBottomSheetFragment.ARG_HIDE_CHECK, true);
-        }
-        sheet.show(getParentFragmentManager(), "home_storage_indicator_style_sheet");
-    }
-
-    private void showStorageTotalSheet() {
-        if (!isAdded() || getActivity() == null) return;
-
-        ArrayList<com.fadcam.ui.picker.OptionItem> items = new ArrayList<>();
-        items.add(new com.fadcam.ui.picker.OptionItem(
-                STORAGE_TOTAL_VISIBLE,
-                getString(R.string.home_storage_total_show),
-                getString(R.string.home_storage_total_show_desc),
-                null, null, null, null, null, "visibility"));
-        items.add(new com.fadcam.ui.picker.OptionItem(
-                STORAGE_TOTAL_HIDDEN,
-                getString(R.string.home_storage_total_hide),
-                getString(R.string.home_storage_total_hide_desc),
-                null, null, null, null, null, "visibility_off"));
-
-        String selectedId = sharedPreferencesManager != null
-                ? (sharedPreferencesManager.sharedPreferences.getBoolean(
-                        Constants.PREF_HOME_STORAGE_SHOW_TOTAL, true)
-                        ? STORAGE_TOTAL_VISIBLE : STORAGE_TOTAL_HIDDEN)
-                : STORAGE_TOTAL_VISIBLE;
-
-        getParentFragmentManager().setFragmentResultListener(
-                STORAGE_TOTAL_RESULT_KEY,
-                getViewLifecycleOwner(),
-                (key, bundle) -> {
-                    if (bundle == null) return;
-                    String selected = bundle.getString(
-                            com.fadcam.ui.picker.PickerBottomSheetFragment.BUNDLE_SELECTED_ID,
-                            STORAGE_TOTAL_VISIBLE);
-                    if (sharedPreferencesManager != null) {
-                        sharedPreferencesManager.sharedPreferences.edit()
-                                .putBoolean(Constants.PREF_HOME_STORAGE_SHOW_TOTAL, STORAGE_TOTAL_VISIBLE.equals(selected))
-                                .apply();
-                    }
-                    applyStorageTotalVisibilityPreference();
-                });
-
-        com.fadcam.ui.picker.PickerBottomSheetFragment sheet =
-                com.fadcam.ui.picker.PickerBottomSheetFragment.newInstanceGradient(
-                        getString(R.string.home_storage_total_option),
-                        items,
-                        selectedId,
-                        STORAGE_TOTAL_RESULT_KEY,
-                        getString(R.string.home_storage_total_helper),
-                        true);
-        Bundle args = sheet.getArguments();
-        if (args != null) {
-            args.putBoolean(com.fadcam.ui.picker.PickerBottomSheetFragment.ARG_HIDE_CHECK, true);
-        }
-        sheet.show(getParentFragmentManager(), "home_storage_total_sheet");
     }
 
     private void showTimeLeftColorSheet() {

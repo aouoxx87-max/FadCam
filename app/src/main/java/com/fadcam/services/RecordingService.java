@@ -117,10 +117,10 @@ import android.media.Image;
 import android.media.ImageReader;
 
 public class RecordingService extends Service {
-    private static volatile RecordingService live;
+    private static volatile java.lang.ref.WeakReference<RecordingService> live = new java.lang.ref.WeakReference<>(null);
 
     public static boolean isSessionActive() {
-        RecordingService service = live;
+        RecordingService service = live.get();
         return service != null && (service.recordingState == RecordingState.IN_PROGRESS
                 || service.recordingState == RecordingState.PAUSED);
     }
@@ -344,7 +344,7 @@ public class RecordingService extends Service {
     @Override
     public void onCreate() {
         super.onCreate();
-        live = this;
+        live = new java.lang.ref.WeakReference<>(this);
         // Initialize essential components first
         sharedPreferencesManager = SharedPreferencesManager.getInstance(getApplicationContext());
         initializeDurationLimitController();
@@ -2497,7 +2497,7 @@ public class RecordingService extends Service {
 
         FLog.d(TAG, "Service destroyed.");
         // Clean up GeotagHelper when service is destroyed
-        if (live == this) live = null;
+        if (live.get() == this) live.clear();
         super.onDestroy();
     }
     // --- End Lifecycle Methods ---

@@ -83,10 +83,10 @@ import java.util.Collections;
  * </ul>
  */
 public class DualCameraRecordingService extends Service {
-    private static volatile DualCameraRecordingService live;
+    private static volatile java.lang.ref.WeakReference<DualCameraRecordingService> live = new java.lang.ref.WeakReference<>(null);
 
     public static boolean isSessionActive() {
-        DualCameraRecordingService service = live;
+        DualCameraRecordingService service = live.get();
         return service != null && (service.state == DualCameraState.RECORDING
                 || service.state == DualCameraState.PAUSED);
     }
@@ -182,7 +182,7 @@ public class DualCameraRecordingService extends Service {
     @Override
     public void onCreate() {
         super.onCreate();
-        live = this;
+        live = new java.lang.ref.WeakReference<>(this);
         FLog.d(TAG, "onCreate");
 
         prefs = SharedPreferencesManager.getInstance(getApplicationContext());
@@ -290,7 +290,7 @@ public class DualCameraRecordingService extends Service {
         releaseAllResources();
         stopBackgroundThread();
         releaseWakeLock();
-        if (live == this) live = null;
+        if (live.get() == this) live.clear();
         super.onDestroy();
     }
 

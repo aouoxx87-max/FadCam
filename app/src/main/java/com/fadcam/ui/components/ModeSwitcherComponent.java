@@ -84,7 +84,8 @@ public final class ModeSwitcherComponent {
                 if (dragging) {
                     float min = Math.min(left(camera), left(screen));
                     float max = Math.max(left(camera), left(screen));
-                    indicator.setX(Math.min(max, Math.max(min, origin + delta)));
+                    float x = origin + delta;
+                    indicator.setX(x <= min + slop ? min : x >= max - slop ? max : x);
                 }
                 break;
             case MotionEvent.ACTION_UP:

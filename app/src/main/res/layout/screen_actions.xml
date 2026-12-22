@@ -1,0 +1,41 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/screenControls"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center"
+    android:paddingTop="@dimen/camera_action_padding"
+    android:paddingBottom="@dimen/camera_action_padding"
+    android:orientation="horizontal">
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/screenMic"
+        style="@style/CameraAction"
+        android:nextFocusUp="@id/screenFold"
+        android:text="@string/screen_mic"
+        app:icon="@drawable/ic_mic_on" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/screenPrimary"
+        style="@style/CameraPill"
+        android:layout_width="0dp"
+        android:layout_weight="2.5"
+        android:paddingHorizontal="10dp"
+        app:autoSizeTextType="uniform"
+        app:autoSizeMinTextSize="10dp"
+        app:autoSizeMaxTextSize="16sp"
+        android:textColor="#FFFFFF"
+        android:background="@drawable/camera_start"
+        app:iconTint="#FFFFFF"
+        android:nextFocusUp="@id/screenFold"
+        android:text="@string/screen_start"
+        app:icon="@drawable/play_button_rounded" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/screenMenu"
+        android:background="@null"
+        style="@style/CameraAction"
+        android:nextFocusUp="@id/screenFold"
+        android:text="@string/screen_menu"
+        app:icon="@drawable/screen_menu" />
+</LinearLayout>
