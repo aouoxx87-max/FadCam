@@ -1882,7 +1882,6 @@
     <string name="screen_recording_saved">Ekran Kaydı Kaydedildi</string>
     <string name="screen_recording_tap_to_view">Kaydınızı görüntülemek için dokunun</string>
     <string name="notification_action_stop">Durdur</string>
-    <string name="fadmic_coming_soon">FadMic (Mikrofon Kaydı) çok yakında!</string>
 
     <!-- Remote Recording Mode -->
     <string name="remote_recording_mode">Kayıt Modu</string>

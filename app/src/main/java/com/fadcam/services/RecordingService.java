@@ -117,6 +117,14 @@ import android.media.Image;
 import android.media.ImageReader;
 
 public class RecordingService extends Service {
+    private static volatile RecordingService live;
+
+    public static boolean isSessionActive() {
+        RecordingService service = live;
+        return service != null && (service.recordingState == RecordingState.IN_PROGRESS
+                || service.recordingState == RecordingState.PAUSED);
+    }
+
 
     private static final int NOTIFICATION_ID = 1;
     private static final String CHANNEL_ID = "RecordingServiceChannel";
@@ -170,7 +178,7 @@ public class RecordingService extends Service {
     
     private static final long GPS_PROVIDER_CHECK_INTERVAL_MS = 5000;
 
-    private RecordingState recordingState = RecordingState.NONE;
+    private volatile RecordingState recordingState = RecordingState.NONE;
     private boolean previewOnlyActive = false;
     private boolean pendingPreviewOnlyStart = false;
     private volatile boolean previewSessionConfigInFlight = false;
@@ -336,6 +344,7 @@ public class RecordingService extends Service {
     @Override
     public void onCreate() {
         super.onCreate();
+        live = this;
         // Initialize essential components first
         sharedPreferencesManager = SharedPreferencesManager.getInstance(getApplicationContext());
         initializeDurationLimitController();
@@ -1337,9 +1346,6 @@ public class RecordingService extends Service {
             // Screen recording keeps its own state (it never sets isRecordingInProgress),
             // so it must be checked separately — otherwise the scan can finalize a file
             // that is still being written (issue #357).
-            //
-            // FadMic (coming soon) must register its own recording state and be added
-            // to this guard for exactly the same reason.
             final String screenState = prefs.getScreenRecordingState();
             if ("IN_PROGRESS".equals(screenState) || "PAUSED".equals(screenState)) {
                 FLog.d(TAG, "Self-healing scan skipped: screen recording is " + screenState);
@@ -2491,6 +2497,7 @@ public class RecordingService extends Service {
 
         FLog.d(TAG, "Service destroyed.");
         // Clean up GeotagHelper when service is destroyed
+        if (live == this) live = null;
         super.onDestroy();
     }
     // --- End Lifecycle Methods ---

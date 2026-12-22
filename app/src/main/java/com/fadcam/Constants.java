@@ -113,7 +113,6 @@ public abstract class Constants {
     // Mode switcher constants
     public static final String MODE_FADCAM = "FADCAM";
     public static final String MODE_FADREC = "FADREC";
-    public static final String MODE_FADMIC = "FADMIC";
 
     // Fragment result keys used by PickerBottomSheetFragment listeners
     public static final String RK_EXPOSURE_COMPENSATION =

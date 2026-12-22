@@ -22,6 +22,16 @@ import com.fadcam.ui.faditor.FaditorEditorActivity;
 public final class FullFeaturesImpl implements FullFeatures {
 
     @Override
+    public boolean hasScreenRecording() {
+        return true;
+    }
+
+    @Override
+    public boolean isScreenRecordingActive() {
+        return com.fadcam.fadrec.services.ScreenRecordingService.isSessionActive();
+    }
+
+    @Override
     public boolean hasFaditor() {
         return true;
     }

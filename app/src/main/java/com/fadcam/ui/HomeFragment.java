@@ -10618,7 +10618,7 @@ public class HomeFragment extends BaseFragment {
     }
 
     /**
-     * Apply theme-specific colors to the mode switcher (FadCam, FadRec, FadMic)
+     * Apply theme-specific colors to the mode switcher (FadCam, FadRec)
      */
     private void applyModeSwitcherTheming() {
         try {
@@ -10632,11 +10632,9 @@ public class HomeFragment extends BaseFragment {
 
             View segmentFadCam = root.findViewById(R.id.segment_fadcam);
             View segmentFadRec = root.findViewById(R.id.segment_fadrec);
-            View segmentFadMic = root.findViewById(R.id.segment_fadmic);
 
             if (segmentFadCam != null) segmentFadCam.setBackground(null);
             if (segmentFadRec != null) segmentFadRec.setBackground(null);
-            if (segmentFadMic != null) segmentFadMic.setBackground(null);
         } catch (Exception e) {
             FLog.w(
                 "HomeFragment",
@@ -10811,7 +10809,7 @@ public class HomeFragment extends BaseFragment {
             layoutCards.setVisibility(folded ? View.GONE : View.VISIBLE);
             cameraFold.setRotation(folded ? 0f : 180f);
             cameraFold.setNextFocusUpId(folded ? R.id.segment_fadcam : R.id.rowEstimateTime);
-            for (int segment : new int[]{R.id.segment_fadcam, R.id.segment_fadrec, R.id.segment_fadmic}) {
+            for (int segment : new int[]{R.id.segment_fadcam, R.id.segment_fadrec}) {
                 homeRootLayout.findViewById(segment).setNextFocusDownId(folded ? R.id.cameraFold : R.id.rowEstimateTime);
             }
         } else if (isLandscapeMode()) {

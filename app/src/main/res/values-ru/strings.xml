@@ -2648,7 +2648,6 @@
     <string name="screen_recording_saved">Запись экрана сохранена</string>
     <string name="screen_recording_tap_to_view">Нажмите, чтобы просмотреть запись</string>
     <string name="notification_action_stop">Стоп</string>
-    <string name="fadmic_coming_soon">FadMic (Запись с микрофона) скоро!</string>
 
     <!-- Remote Recording Mode -->
     <string name="remote_recording_mode">Режим записи</string>

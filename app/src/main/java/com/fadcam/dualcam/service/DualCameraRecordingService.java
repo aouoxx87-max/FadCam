@@ -83,6 +83,14 @@ import java.util.Collections;
  * </ul>
  */
 public class DualCameraRecordingService extends Service {
+    private static volatile DualCameraRecordingService live;
+
+    public static boolean isSessionActive() {
+        DualCameraRecordingService service = live;
+        return service != null && (service.state == DualCameraState.RECORDING
+                || service.state == DualCameraState.PAUSED);
+    }
+
 
     private static final String TAG = "DualCamService";
 
@@ -174,6 +182,7 @@ public class DualCameraRecordingService extends Service {
     @Override
     public void onCreate() {
         super.onCreate();
+        live = this;
         FLog.d(TAG, "onCreate");
 
         prefs = SharedPreferencesManager.getInstance(getApplicationContext());
@@ -281,6 +290,7 @@ public class DualCameraRecordingService extends Service {
         releaseAllResources();
         stopBackgroundThread();
         releaseWakeLock();
+        if (live == this) live = null;
         super.onDestroy();
     }
 

@@ -3820,7 +3820,6 @@
     <string name="screen_recording_saved">屏幕录制已保存</string>
     <string name="screen_recording_tap_to_view">点击查看您的录制内容</string>
     <string name="notification_action_stop">停止</string>
-    <string name="fadmic_coming_soon">FadMic（麦克风录制）即将推出！</string>
     <!-- Remote Recording Mode -->
     <string name="remote_recording_mode">录制模式</string>
     <string name="remote_mode_stream_only">仅流式传输</string>

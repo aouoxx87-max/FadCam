@@ -2478,8 +2478,6 @@
     <string name="screen_recording_tap_to_view">Tap to view your recording</string>
     <string name="notification_action_stop">Stop</string>
 
-    <!-- FadMic -->
-    <string name="fadmic_coming_soon">FadMic (Mic Recording) coming soon!</string>
 
 
     <!-- Remote Recording Mode -->

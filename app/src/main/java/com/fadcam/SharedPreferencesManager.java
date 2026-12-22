@@ -3274,10 +3274,23 @@ public class SharedPreferencesManager {
      * @return Current mode string (MODE_FADCAM or MODE_FADREC)
      */
     public String getCurrentRecordingMode() {
-        return sharedPreferences.getString(
-            "current_recording_mode",
-            Constants.MODE_FADCAM // Default to FadCam
-        );
+        String saved = sharedPreferences.getString("current_recording_mode", Constants.MODE_FADCAM);
+        return resolveHomeMode(saved, FeatureRegistry.features().hasScreenRecording(), false, false);
+    }
+
+    void restoreHomeMode() {
+        FullFeatures features = FeatureRegistry.features();
+        String saved = sharedPreferences.getString("current_recording_mode", Constants.MODE_FADCAM);
+        boolean camera = com.fadcam.services.RecordingService.isSessionActive()
+                || com.fadcam.dualcam.service.DualCameraRecordingService.isSessionActive();
+        String mode = resolveHomeMode(saved, features.hasScreenRecording(), camera, features.isScreenRecordingActive());
+        if (!mode.equals(saved)) setCurrentRecordingMode(mode);
+    }
+
+    static String resolveHomeMode(String saved, boolean supported, boolean camera, boolean screen) {
+        if (!supported) return Constants.MODE_FADCAM;
+        if (camera != screen) return screen ? Constants.MODE_FADREC : Constants.MODE_FADCAM;
+        return Constants.MODE_FADREC.equals(saved) ? Constants.MODE_FADREC : Constants.MODE_FADCAM;
     }
 
     /**

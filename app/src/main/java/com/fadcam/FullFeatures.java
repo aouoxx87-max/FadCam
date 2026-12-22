@@ -17,6 +17,9 @@ import com.fadcam.ui.VideoItem;
  */
 public interface FullFeatures {
 
+    boolean hasScreenRecording();
+    boolean isScreenRecordingActive();
+
     boolean hasFaditor();
 
     @Nullable

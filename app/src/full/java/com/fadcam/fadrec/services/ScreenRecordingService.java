@@ -57,6 +57,15 @@ import java.util.Locale;
  * Follows the architecture pattern of RecordingService.
  */
 public class ScreenRecordingService extends Service {
+    private static volatile ScreenRecordingService live;
+
+    public static boolean isSessionActive() {
+        ScreenRecordingService service = live;
+        return service != null && (service.recordingState == ScreenRecordingState.IN_PROGRESS
+                || service.recordingState == ScreenRecordingState.PAUSED
+                || service.recordingState == ScreenRecordingState.STOPPING);
+    }
+
 
     private static final String TAG = "ScreenRecordingService";
     private static final int NOTIFICATION_ID = 2; // Different from RecordingService (ID=1)
@@ -81,7 +90,7 @@ public class ScreenRecordingService extends Service {
     private android.os.ParcelFileDescriptor currentSegmentPfd;
     
     // State management
-    private ScreenRecordingState recordingState = ScreenRecordingState.NONE;
+    private volatile ScreenRecordingState recordingState = ScreenRecordingState.NONE;
     private long recordingStartTime;
     private long pauseStartTime; // Track when pause started
     private long totalPausedTime; // Accumulate total paused duration
@@ -119,6 +128,7 @@ public class ScreenRecordingService extends Service {
     @Override
     public void onCreate() {
         super.onCreate();
+        live = this;
         FLog.d(TAG, "onCreate: ScreenRecordingService creating...");
         
         // Initialize SharedPreferencesManager
@@ -1455,6 +1465,7 @@ public class ScreenRecordingService extends Service {
         }
         
         FLog.d(TAG, "ScreenRecordingService destroyed");
+        if (live == this) live = null;
         super.onDestroy();
     }
 

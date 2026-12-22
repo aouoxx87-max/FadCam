@@ -1919,7 +1919,6 @@
     <string name="screen_recording_saved">Bildschirmaufnahme gespeichert</string>
     <string name="screen_recording_tap_to_view">Tippe, um deine Aufnahme anzusehen</string>
     <string name="notification_action_stop">Stopp</string>
-    <string name="fadmic_coming_soon">FadMic (Mikrofonaufnahme) kommt bald!</string>
     <!-- Remote Recording Mode -->
     <string name="remote_recording_mode">Aufnahmemodus</string>
     <string name="remote_mode_stream_only">Nur Streamen</string>

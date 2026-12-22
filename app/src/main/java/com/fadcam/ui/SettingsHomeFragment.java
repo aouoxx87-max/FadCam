@@ -28,7 +28,7 @@ import com.fadcam.FLog;
  * SettingsHomeFragment
  * Lightweight entry point replacing the monolithic SettingsFragment.
  * Shows grouped navigation rows with a mode selector popup to filter
- * settings between FadCam, FadRec (Screen Recording), FadMic, or All.
+ * settings between FadCam, FadRec (Screen Recording), or All.
  */
 public class SettingsHomeFragment extends BaseFragment {
 

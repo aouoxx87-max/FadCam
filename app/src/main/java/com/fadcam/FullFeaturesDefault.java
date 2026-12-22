@@ -8,6 +8,16 @@ package com.fadcam;
 public final class FullFeaturesDefault implements FullFeatures {
 
     @Override
+    public boolean hasScreenRecording() {
+        return false;
+    }
+
+    @Override
+    public boolean isScreenRecordingActive() {
+        return false;
+    }
+
+    @Override
     public boolean hasFaditor() {
         return false;
     }

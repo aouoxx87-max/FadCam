@@ -228,7 +228,7 @@ public class FadRecHomeFragment extends HomeFragment {
         View elapsed = root.findViewById(R.id.cardElapsedHero);
         ((ViewGroup) elapsed.getParent()).removeView(elapsed);
         ((ViewGroup) root.findViewById(R.id.cardStorage).getParent()).addView(elapsed);
-        for (int id : new int[]{R.id.segment_fadcam, R.id.segment_fadrec, R.id.segment_fadmic}) {
+        for (int id : new int[]{R.id.segment_fadcam, R.id.segment_fadrec}) {
             View segment = root.findViewById(id);
             segment.setNextFocusUpId(R.id.btnGetPro);
             segment.setNextFocusDownId(R.id.rowCamera);

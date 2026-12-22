@@ -335,6 +335,7 @@ public class MainActivity extends AppCompatActivity {
         // Initialize SharedPreferencesManager instance first
         this.sharedPreferencesManager = SharedPreferencesManager.getInstance(this);
 
+        sharedPreferencesManager.restoreHomeMode();
         sharedPreferencesManager.initializeOnboarding();
 
         // Check for onboarding BEFORE applying theme or language
@@ -543,6 +544,9 @@ public class MainActivity extends AppCompatActivity {
                 }
             }
             currentFragmentPosition = restoredPosition;
+            if (restoredPosition == 0 && fm.findFragmentByTag(getHomeFragmentTagForCurrentMode()) == null) {
+                switchHomeModeFragment();
+            }
             scheduleTabPrewarm();
         }
 
@@ -878,7 +882,7 @@ public class MainActivity extends AppCompatActivity {
             androidx.fragment.app.FragmentManager fm = getSupportFragmentManager();
             String tag = getFragmentTagForPosition(0);
             androidx.fragment.app.Fragment frag = fm.findFragmentByTag(tag);
-            if (frag instanceof com.fadcam.ui.HomeFragment) {
+            if (frag != null && frag.isVisible()) {
                 com.fadcam.ui.HomeSidebarFragment sidebar = com.fadcam.ui.HomeSidebarFragment.newInstance();
                 sidebar.show(fm, "HomeSidebar");
             }

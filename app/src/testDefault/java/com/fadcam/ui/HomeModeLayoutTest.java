@@ -58,7 +58,7 @@ public class HomeModeLayoutTest {
             assertNull(camera.findViewById(id));
         }
         for (View home : new View[]{camera, screen}) {
-            for (int id : new int[]{R.id.segment_fadcam, R.id.segment_fadrec, R.id.segment_fadmic,
+            for (int id : new int[]{R.id.segment_fadcam, R.id.segment_fadrec,
                     R.id.rowEstimateTime, R.id.rowStorageAvailable, R.id.cardStats,
                     R.id.buttonStartStop, R.id.tvVideoCount, R.id.tvEstimateTitle, R.id.tvSpaceTitle,
                     R.id.textureView, R.id.btnFullscreenPreview}) {
