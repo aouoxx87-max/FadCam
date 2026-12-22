@@ -66,10 +66,9 @@ public class OnboardingActivity extends AppIntro {
 
     @Override
     protected void onCreate(@Nullable Bundle state) {
-        settledPage = restorePage(state);
-        restoreFramework = state != null && state.getInt(VERSION) == CURRENT_VERSION
-                && settledPage.name().equals(state.getString(PAGE))
-                && state.getInt("slidesNumber") == PAGES.length;
+        Page restored = savedPage(state);
+        restoreFramework = restored != null;
+        settledPage = restoreFramework ? restored : legacyPage(state);
         // FragmentManager can instantiate a removed slide before AppIntro builds its list.
         super.onCreate(restoreFramework ? state : null);
         configureWindow();
@@ -80,13 +79,21 @@ public class OnboardingActivity extends AppIntro {
         setupFloatingDock();
     }
 
-    static Page restorePage(@Nullable Bundle state) {
-        if (state == null) return Page.PERMISSIONS;
-        if (state.getInt(VERSION) == CURRENT_VERSION && state.getInt("slidesNumber") == PAGES.length) {
-            return Page.RULES.name().equals(state.getString(PAGE)) ? Page.RULES : Page.PERMISSIONS;
+    @Nullable
+    private static Page savedPage(@Nullable Bundle state) {
+        if (state == null || state.getInt(VERSION) != CURRENT_VERSION
+                || state.getInt("slidesNumber") != PAGES.length
+                || !(state.get(RTL) instanceof Boolean)) return null;
+        String name = state.getString(PAGE);
+        for (Page page : PAGES) {
+            if (page.name().equals(name)) return page;
         }
+        return null;
+    }
+
+    static Page legacyPage(@Nullable Bundle state) {
         // Old AppIntro encodes RTL as count - physical index. Unmarked direction is ambiguous.
-        if (!state.containsKey(VERSION) && state.getInt("slidesNumber") == 4
+        if (state != null && !state.containsKey(VERSION) && state.getInt("slidesNumber") == 4
                 && state.get(RTL) instanceof Boolean) {
             int last = state.getBoolean(RTL) ? 4 : 3;
             if (state.getInt("currentItem", -1) == last) return Page.RULES;
@@ -130,9 +137,10 @@ public class OnboardingActivity extends AppIntro {
         getSupportFragmentManager().registerFragmentLifecycleCallbacks(new SlideLayout(), false);
         for (Page page : PAGES) {
             Fragment restored = findSlide(page);
-            if (restored != null) addSlide(restored);
-            else addSlide(page == Page.PERMISSIONS
-                    ? new OnboardingPermissionsFragment() : new OnboardingHumanFragment());
+            addSlide(restored != null ? restored : switch (page) {
+                case PERMISSIONS -> new OnboardingPermissionsFragment();
+                case RULES -> new OnboardingHumanFragment();
+            });
         }
 
         // Keep AppIntro's RTL insertion order, but give FragmentManager direction-independent
@@ -407,6 +415,7 @@ public class OnboardingActivity extends AppIntro {
         done.setScaleType(ImageView.ScaleType.CENTER);
         done.setImageResource(R.drawable.ic_check);
         done.setColorFilter(ContextCompat.getColor(this, R.color.pro_gold));
+        done.setContentDescription(getString(R.string.onboarding_done));
         done.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         done.setVisibility(View.INVISIBLE);
 

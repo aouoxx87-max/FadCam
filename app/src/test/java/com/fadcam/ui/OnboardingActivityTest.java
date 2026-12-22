@@ -6,10 +6,13 @@ import static org.junit.Assert.*;
 import static org.robolectric.Shadows.shadowOf;
 
 import android.app.Application;
+import android.content.Context;
+import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.view.KeyEvent;
 import android.widget.TextView;
 
+import androidx.fragment.app.Fragment;
 import androidx.viewpager.widget.ViewPager;
 
 import com.fadcam.R;
@@ -34,19 +37,27 @@ public class OnboardingActivityTest {
             state.putBoolean("onboarding.rtl", rtl);
             for (int logical = 0; logical < 4; logical++) {
                 state.putInt("currentItem", rtl ? logical + 1 : logical);
-                assertEquals(logical == 3 ? RULES : PERMISSIONS, OnboardingActivity.restorePage(state));
+                assertEquals(logical == 3 ? RULES : PERMISSIONS, OnboardingActivity.legacyPage(state));
             }
             state.putInt("currentItem", 99);
-            assertEquals(PERMISSIONS, OnboardingActivity.restorePage(state));
+            assertEquals(PERMISSIONS, OnboardingActivity.legacyPage(state));
         }
         state.remove("onboarding.rtl");
         state.putInt("currentItem", 3);
-        assertEquals(PERMISSIONS, OnboardingActivity.restorePage(state));
+        assertEquals(PERMISSIONS, OnboardingActivity.legacyPage(state));
     }
 
     @Test
     public void unknownStateCannotRestoreOldPagerOrFragments() {
+        var previous = Robolectric.buildActivity(OnboardingActivity.class).setup();
+        var manager = previous.get().getSupportFragmentManager();
+        String tag = "android:switcher:" + com.github.appintro.R.id.view_pager + ":0";
+        manager.beginTransaction().add(new Fragment(), tag).commitNow();
+        assertNotNull(manager.findFragmentByTag(tag));
         Bundle old = new Bundle();
+        previous.pause().stop().saveInstanceState(old).destroy();
+        old.remove("onboarding.version");
+        old.remove("onboarding.rtl");
         old.putInt("slidesNumber", 4);
         old.putInt("currentItem", 3);
         old.putString("onboarding.page", "RULES");
@@ -54,7 +65,7 @@ public class OnboardingActivityTest {
         ViewPager pager = activity.findViewById(com.github.appintro.R.id.view_pager);
         assertEquals(2, pager.getAdapter().getCount());
         assertEquals(0, pager.getCurrentItem());
-        assertNull(activity.getSupportFragmentManager().findFragmentByTag("android:switcher:" + pager.getId() + ":0"));
+        assertNull(activity.getSupportFragmentManager().findFragmentByTag(tag));
         TextView counter = activity.findViewById(R.id.onboardingPage);
         assertEquals("\u200E01 / 02", counter.getText().toString());
     }
@@ -92,6 +103,39 @@ public class OnboardingActivityTest {
         assertTrue(activity.isFinishing());
         assertEquals(WhatsNewActivity.class.getName(), shadowOf(activity).getNextStartedActivity().getComponent().getClassName());
         assertNull(shadowOf(activity).getNextStartedActivity());
+    }
+
+    @Test
+    public void pendingPermissionReturnsToSameStepAfterRecreation() {
+        var controller = Robolectric.buildActivity(OnboardingActivity.class).setup();
+        OnboardingActivity activity = controller.get();
+        assertNull(shadowOf(activity).getLastRequestedPermission());
+        activity.findViewById(R.id.permissions_grant_button).performClick();
+        var request = shadowOf(activity).getLastRequestedPermission();
+        assertArrayEquals(new String[]{CaptureAccess.CAMERA}, request.requestedPermissions);
+        controller.recreate();
+        activity = controller.get();
+        activity.onRequestPermissionsResult(request.requestCode, request.requestedPermissions,
+                new int[]{PackageManager.PERMISSION_DENIED});
+        var history = activity.getSharedPreferences("onboarding_permissions", Context.MODE_PRIVATE);
+        assertTrue(history.getBoolean(CaptureAccess.CAMERA, false));
+        assertTrue(history.getBoolean("skipCamera", false));
+        assertFalse(history.getBoolean("skipMic", false));
+        assertNull(shadowOf(activity).getLastRequestedPermission());
+    }
+
+    @Test
+    @Config(qualifiers = "ar-rEG-ldrtl")
+    public void rtlStartsWithPermissionsAndLocalDigits() {
+        OnboardingActivity activity = Robolectric.buildActivity(OnboardingActivity.class).setup().get();
+        ViewPager pager = activity.findViewById(com.github.appintro.R.id.view_pager);
+        assertEquals(1, pager.getCurrentItem());
+        Fragment slide = activity.getSupportFragmentManager().findFragmentByTag(
+                "android:switcher:" + pager.getId() + ":" + PERMISSIONS.itemId);
+        TextView counter = slide.requireView().findViewById(R.id.onboardingPage);
+        assertEquals("\u200E٠١ / ٠٢", counter.getText().toString());
+        activity.continueAfterPermissions();
+        assertEquals(0, pager.getCurrentItem());
     }
 
     @Test
