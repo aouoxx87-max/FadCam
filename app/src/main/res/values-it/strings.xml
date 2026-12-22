@@ -63,23 +63,16 @@
         <item>10/11 | Le tue preferenze vengono salvate e applicate automaticamente.</item>
         <item>11/11 | Hai bisogno di aiuto? Unisciti al nostro Discord dalla sezione Informazioni.</item>
     </string-array>
-    <string name="stats_label_videos">File:</string>
-    <string name="stats_label_used">Usato:</string>
     <string name="button_start">Avvia</string>
     <string name="button_stop">Ferma</string>
     <string name="button_resume">Riprendi</string>
 
     <!-- FadRec Screen Recording Strings -->
-    <string name="fadrec_start_screen_recording">Avvia registrazione schermo</string>
     <string name="fadrec_stop_screen_recording">Ferma registrazione schermo</string>
     <string name="fadrec_screen_recording_started">Registrazione schermo avviata</string>
     <string name="fadrec_screen_recording_stopped">Registrazione schermo interrotta</string>
     <string name="fadrec_screen_recording_paused">Registrazione schermo in pausa</string>
     <string name="fadrec_screen_recording_resumed">Registrazione schermo ripresa</string>
-    <string name="floating_controls_permission_needed">Permesso overlay richiesto</string>
-    <string name="floating_controls_permission_title">Permesso overlay richiesto</string>
-    <string name="floating_controls_permission_message">Il menu rapido fluttuante appare come overlay sopra le altre app, fornendo accesso immediato ai controlli di registrazione da qualsiasi posizione.\n\nPer abilitare questa funzione, devi concedere il permesso \"Visualizza sopra le altre app\" nella schermata successiva.</string>
-    <string name="floating_controls_permission_grant">Concedi permesso</string>
     <string name="floating_menu_title">Menu rapido</string>
     <string name="floating_menu_start_short">Avvia</string>
     <string name="floating_menu_resume">Riprendi</string>
@@ -96,7 +89,6 @@
     <string name="fadrec_ready_to_record">Pronto per catturare lo schermo</string>
     <string name="fadrec_ready_to_record_subtitle">Tocca per iniziare</string>
     <string name="fadrec_permission_denied">Permesso registrazione schermo negato</string>
-    <string name="fadrec_mic_permission_needed_title">Permesso microfono richiesto</string>
     <string name="fadrec_mic_permission_needed_message">FadRec non può accedere al microfono. Puoi registrare in silenzio: nessun audio verrà salvato.</string>
     <string name="fadrec_record_muted">Registra silenziato</string>
 
@@ -104,7 +96,6 @@
     <string name="fadrec_audio_source_title">Fonte audio</string>
 
 	<string name="fadrec_audio_source_helper">Scegli quale audio catturano le registrazioni dello schermo. \"Predefinito (routing di sistema)\" è consigliato per microfoni USB e cablati — oppure scegli un dispositivo specifico per un routing esplicito.</string>
-	<string name="fadrec_audio_source_mic_default">Microfono (routing predefinito)</string>
     <string name="fadrec_audio_source_none">Nessun audio</string>
     <string name="fadrec_audio_source_internal">Audio dispositivo (interno)</string>
 
@@ -189,11 +180,6 @@
     <string name="home_storage_indicator_vertical_desc">Mostra lo spazio disponibile come barra di riempimento verticale compatta</string>
     <string name="home_storage_total_option">Archiviazione totale</string>
     <string name="home_storage_total_option_desc">Mostra o nascondi la barra e il valore della capacità totale</string>
-    <string name="home_storage_total_helper">Scegli se il valore dell\'archiviazione totale viene mostrato accanto allo spazio disponibile.</string>
-    <string name="home_storage_total_show">Mostra archiviazione totale (predefinito)</string>
-    <string name="home_storage_total_show_desc">Visualizza la barra e il valore della capacità totale inline</string>
-    <string name="home_storage_total_hide">Nascondi archiviazione totale</string>
-    <string name="home_storage_total_hide_desc">Mantieni visibile solo il valore dello spazio disponibile</string>
     <string name="home_time_left_color_title">Colore tempo rimanente</string>
     <string name="home_time_left_color_helper">Scegli il colore dell\'accento per la riga del tempo rimanente. Rosso è il predefinito.</string>
     <string name="home_time_left_color_choice_desc">Colore accento %1$s</string>
@@ -222,7 +208,6 @@
     <string name="whats_new_title">Novità</string>
     <string name="whats_new_no_browser">Nessuna app trovata per aprire questo link</string>
     <string name="whats_new_subtitle">Scopri le ultime funzionalità e aggiornamenti</string>
-    <string name="home_menu">Menu Home</string>
     <string name="home_options_title">Opzioni Home</string>
     <string name="help_section">Aiuto</string>
     <string name="display_settings_title">Visualizzazione</string>
@@ -693,8 +678,6 @@
     <string name="number_input_selected_caption">Valore selezionato</string>
     <string name="duration_picker_tap_hint">Tocca il valore per digitarlo</string>
     <string name="duration_picker_cancel">Annulla</string>
-    <string name="quick_timer_label">Durata</string>
-    <string name="quick_timer_desc">Imposta durata massima di registrazione</string>
     <string name="row_orientation_title">Orientamento</string>
     <string name="row_record_audio_title">Registra audio</string>
     <string name="row_input_source_title">Sorgente ingresso</string>
@@ -1461,7 +1444,6 @@
     <string name="fadcam_pro_separate_apk">App autonoma</string>
     <string name="fadcam_pro_feature_everything_icon">Tutto</string>
     <string name="fadcam_pro_feature_everything">Tutto</string>
-    <string name="fadcam_pro_header_button">Ottieni Pro</string>
     <string name="codec_hevc_incompatible_title">H.265 non supportato per live streaming</string>
     <string name="codec_hevc_incompatible_message">H.265 non è compatibile con HLS. Passa a H.264.</string>
     <string name="codec_switch_and_record">Passa a H.264 e registra</string>
@@ -1541,7 +1523,6 @@
     <string name="streaming_mode_helper">Scegli la modalità di streaming.</string>
     <string name="fullscreen_preview_enter">Entra anteprima</string>
     <string name="fullscreen_preview_close">Chiudi anteprima</string>
-    <string name="fullscreen_preview_not_recording">Non in registrazione</string>
     <string name="fullscreen_focus_on">AF attivo</string>
     <string name="fullscreen_focus_off">AF spento</string>
     <string name="fullscreen_camera_switch">Cambia fotocamera</string>
@@ -2153,7 +2134,6 @@
     <string name="desc_align_left">Allinea a sinistra</string>
     <string name="desc_align_right">Allinea a destra</string>
     <string name="desc_autofocus_toggle">Attiva/disattiva autofocus</string>
-    <string name="desc_available_space">Spazio disponibile progresso</string>
     <string name="desc_battery_used">Batteria usata progresso</string>
     <string name="desc_bold">Grassetto</string>
     <string name="desc_close">Chiudi</string>
@@ -2169,20 +2149,16 @@
     <string name="desc_italic">Corsivo</string>
     <string name="desc_memory_used">Memoria usata progresso</string>
     <string name="desc_mini_apps_info">Info Mini App</string>
-    <string name="desc_open_settings">Apri impostazioni</string>
-    <string name="desc_open_video_stats">Apri statistiche video</string>
     <string name="desc_reset">Reimposta</string>
     <string name="desc_reset_zoom">Reimposta zoom</string>
     <string name="desc_rewind">Riavvolgi 5 secondi</string>
     <string name="desc_storage_used">Archiviazione usata progresso</string>
     <string name="desc_text_background">Sfondo testo</string>
-    <string name="desc_time_left_icon">Icona tempo rimanente</string>
     <string name="desc_video_options">Opzioni video</string>
     <string name="desc_video_thumbnail">Miniatura video</string>
     <string name="desc_zoom_ratio">Rapporto zoom</string>
 
 
-    <string name="screen_rec_failed">Registrazione fallita: %s</string>
     <string name="screen_rec_permission_required">Permesso registrazione schermo richiesto</string>
     <string name="screen_rec_dir_error">Errore creazione directory registrazione schermo</string>
 
@@ -2371,8 +2347,6 @@
     <string name="pro_screen_free">Gratis</string>
     <string name="pro_screen_included">Incluso</string>
     <string name="pro_screen_link_error">Impossibile aprire il link. Verifica che sia disponibile un browser e riprova.</string>
-    <string name="pro_screen_navigation">Esplora Pro</string>
-    <string name="pro_screen_navigation_owned">Il tuo Pro</string>
     <string name="pro_screen_no_ads">Niente pubblicità né tracciamento</string>
     <string name="pro_screen_no_ads_desc">Nessuna pubblicità. Nessun tracciamento. Nessuna raccolta di log di crash.</string>
     <string name="pro_screen_no_nags">Nessun promemoria di upgrade</string>

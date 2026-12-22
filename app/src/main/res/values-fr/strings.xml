@@ -369,11 +369,8 @@ Astuce : Avec H.265 (HEVC), vous pouvez utiliser environ la moitié du débit de
         <item name="90">90</item>
     </integer-array>
 
-<string name="stats_label_videos">Fichiers:</string>
 
-    <string name="stats_label_used">Utilisé :</string>
 
-    <string name="fadrec_start_screen_recording">Démarrer l\'enregistrement d\'écran</string>
 
     <string name="fadrec_stop_screen_recording">Arrêter l\'enregistrement d\'écran</string>
 
@@ -391,13 +388,9 @@ Astuce : Avec H.265 (HEVC), vous pouvez utiliser environ la moitié du débit de
 
 
 
-    <string name="floating_controls_permission_needed">Autorisation de superposition requise</string>
 
-    <string name="floating_controls_permission_title">Autorisation de superposition requise</string>
 
-    <string name="floating_controls_permission_message">Le menu rapide flottant apparaît en superposition au-dessus des autres applications, offrant un accès instantané aux commandes.</string>
 
-    <string name="floating_controls_permission_grant">Accorder l\'autorisation</string>
 
     <string name="floating_menu_title">Menu rapide</string>
 
@@ -438,7 +431,6 @@ Astuce : Avec H.265 (HEVC), vous pouvez utiliser environ la moitié du débit de
 
 
 
-    <string name="fadrec_mic_permission_needed_title">Autorisation du microphone requise</string>
 
     <string name="fadrec_mic_permission_needed_message">FadRec ne peut pas accéder à votre microphone. Vous pouvez enregistrer en muet — aucun audio ne sera sauvegardé.</string>
 
@@ -448,7 +440,6 @@ Astuce : Avec H.265 (HEVC), vous pouvez utiliser environ la moitié du débit de
 
 
 	<string name="fadrec_audio_source_helper">Choisissez ce que les enregistrements d\'écran capturent comme audio. « Par défaut (routage système) » est recommandé pour les micros USB et filaires — ou choisissez un périphérique précis pour un routage explicite.</string>
-	<string name="fadrec_audio_source_mic_default">Microphone (routage par défaut)</string>
 
     <string name="fadrec_audio_source_none">Aucun audio</string>
 
@@ -604,15 +595,10 @@ Astuce : Avec H.265 (HEVC), vous pouvez utiliser environ la moitié du débit de
 
     <string name="home_storage_total_option_desc">Afficher ou masquer la barre oblique et la capacité totale</string>
 
-    <string name="home_storage_total_helper">Choisissez si la valeur du stockage total est affichée à côté de l\'espace disponible.</string>
 
-    <string name="home_storage_total_show">Afficher le stockage total (par défaut)</string>
 
-    <string name="home_storage_total_show_desc">Afficher la barre oblique et la capacité totale en ligne</string>
 
-    <string name="home_storage_total_hide">Masquer le stockage total</string>
 
-    <string name="home_storage_total_hide_desc">Ne garder visible que la valeur de l\'espace disponible</string>
 
     <string name="home_time_left_color_title">Couleur du temps restant</string>
 
@@ -671,7 +657,6 @@ Astuce : Avec H.265 (HEVC), vous pouvez utiliser environ la moitié du débit de
 
     <string name="whats_new_subtitle">Voir les dernières fonctions et mises à jour</string>
 
-    <string name="home_menu">Menu d\'accueil</string>
 
 
     <string name="home_options_title">Options d\'accueil</string>
@@ -1350,8 +1335,6 @@ Astuce : Avec H.265 (HEVC), vous pouvez utiliser environ la moitié du débit de
     <string name="number_input_selected_caption">Valeur sélectionnée</string>
     <string name="duration_picker_tap_hint">Touchez la valeur pour la saisir</string>
     <string name="duration_picker_cancel">Annuler</string>
-    <string name="quick_timer_label">Minuteur</string>
-    <string name="quick_timer_desc">Définir la durée d\'enregistrement maximale</string>
 
     <string name="row_orientation_title">Orientation</string>
 
@@ -2699,7 +2682,6 @@ Astuce : Avec H.265 (HEVC), vous pouvez utiliser environ la moitié du débit de
 
 
 
-<string name="fadcam_pro_header_button">Obtenir Pro</string>
 
 
 
@@ -2900,7 +2882,6 @@ Astuce : Avec H.265 (HEVC), vous pouvez utiliser environ la moitié du débit de
 
     <string name="fullscreen_preview_close">Fermer le plein écran</string>
 
-    <string name="fullscreen_preview_not_recording">Démarrez d\'abord un enregistrement pour utiliser l\'aperçu plein écran</string>
 
 
     <string name="fullscreen_focus_on">Mise au point : ACTIVÉE</string>
@@ -3805,7 +3786,6 @@ Astuce : Avec H.265 (HEVC), vous pouvez utiliser environ la moitié du débit de
     <string name="desc_align_left">Aligner à gauche</string>
     <string name="desc_align_right">Aligner à droite</string>
     <string name="desc_autofocus_toggle">Basculer l\'autofocus</string>
-    <string name="desc_available_space">Progression de l\'espace disponible</string>
     <string name="desc_battery_used">Progression de la batterie utilisée</string>
     <string name="desc_bold">Gras</string>
     <string name="desc_close">Fermer</string>
@@ -3821,20 +3801,16 @@ Astuce : Avec H.265 (HEVC), vous pouvez utiliser environ la moitié du débit de
     <string name="desc_italic">Italique</string>
     <string name="desc_memory_used">Progression de la mémoire utilisée</string>
     <string name="desc_mini_apps_info">Infos Mini Apps</string>
-    <string name="desc_open_settings">Ouvrir les paramètres</string>
-    <string name="desc_open_video_stats">Ouvrir les statistiques vidéo</string>
     <string name="desc_reset">Réinitialiser</string>
     <string name="desc_reset_zoom">Réinitialiser le zoom</string>
     <string name="desc_rewind">Reculer de 5 secondes</string>
     <string name="desc_storage_used">Progression du stockage utilisé</string>
     <string name="desc_text_background">Arrière-plan du texte</string>
-    <string name="desc_time_left_icon">Icône de temps restant</string>
     <string name="desc_video_options">Options vidéo</string>
     <string name="desc_video_thumbnail">Miniature vidéo</string>
     <string name="desc_zoom_ratio">Ratio de zoom</string>
 
 
-    <string name="screen_rec_failed">Échec de l\'enregistrement : %s</string>
     <string name="screen_rec_permission_required">Permission d\'enregistrement d\'écran requise</string>
     <string name="screen_rec_dir_error">Erreur lors de la création du répertoire d\'enregistrement d\'écran</string>
 
@@ -4024,8 +4000,6 @@ Astuce : Avec H.265 (HEVC), vous pouvez utiliser environ la moitié du débit de
     <string name="pro_screen_free">Gratuit</string>
     <string name="pro_screen_included">Inclus</string>
     <string name="pro_screen_link_error">Impossible d\'ouvrir le lien. Vérifie qu\'un navigateur est disponible et réessaie.</string>
-    <string name="pro_screen_navigation">Découvrir Pro</string>
-    <string name="pro_screen_navigation_owned">Ton Pro</string>
     <string name="pro_screen_no_ads">Sans pub ni traçage</string>
     <string name="pro_screen_no_ads_desc">Pas de publicité. Pas de traçage. Pas de collecte de rapports de plantage.</string>
     <string name="pro_screen_no_nags">Sans rappels de mise à niveau</string>

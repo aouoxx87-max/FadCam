@@ -62,25 +62,17 @@
         <item>10/11 | Your preferences are saved and applied seamlessly.</item>
         <item>11/11 | Need help? Join our Discord via the About section.</item>
     </string-array>
-    <string name="stats_label_videos">Files:</string>
-    <string name="stats_label_used">Used:</string>
     <string name="button_start">Start</string>
     <string name="button_pause" translatable="false">Pause</string>
     <string name="button_stop">Stop</string>
     <string name="button_resume">Resume</string>
 
     <!-- FadRec Screen Recording Strings -->
-    <string name="fadrec_start_screen_recording">Start Screen Recording</string>
     <string name="fadrec_stop_screen_recording">Stop Screen Recording</string>
     <string name="fadrec_screen_recording_started">Screen recording started</string>
     <string name="fadrec_screen_recording_stopped">Screen recording stopped</string>
     <string name="fadrec_screen_recording_paused">Screen recording paused</string>
     <string name="fadrec_screen_recording_resumed">Screen recording resumed</string>
-    <string name="floating_controls_title" translatable="false">Menu</string>
-    <string name="floating_controls_permission_needed">Overlay permission required</string>
-    <string name="floating_controls_permission_title">Overlay Permission Required</string>
-    <string name="floating_controls_permission_message">The floating quick menu appears as an overlay on top of other apps, providing instant access to recording controls from anywhere.\n\nTo enable this feature, you need to grant \"Display over other apps\" permission in the next screen.</string>
-    <string name="floating_controls_permission_grant">Grant Permission</string>
     <string name="floating_menu_title">Quick Menu</string>
     <string name="floating_menu_start_short">Start</string>
     <string name="floating_menu_pause" translatable="false">Pause</string>
@@ -98,7 +90,6 @@
     <string name="fadrec_ready_to_record">Ready to capture screen</string>
     <string name="fadrec_ready_to_record_subtitle">Tap to begin</string>
     <string name="fadrec_permission_denied">Screen recording permission denied</string>
-    <string name="fadrec_mic_permission_needed_title">Microphone Permission Needed</string>
     <string name="fadrec_mic_permission_needed_message">FadRec can\'t access your mic. You can record muted - no audio will be saved.</string>
     <string name="fadrec_record_muted">Record Muted</string>
 
@@ -106,7 +97,6 @@
     <string name="fadrec_audio_source_title">Audio Source</string>
 
 	<string name="fadrec_audio_source_helper">Choose what audio screen recordings capture. \"Default (system routing)\" is recommended for USB and wired microphones — or pick a specific device for explicit routing.</string>
-	<string name="fadrec_audio_source_mic_default">Microphone (Default routing)</string>
     <string name="fadrec_audio_source_none">No Audio</string>
     <string name="fadrec_audio_source_mic">Microphone</string>
     <string name="fadrec_audio_source_internal">Device Audio (Internal)</string>
@@ -195,11 +185,6 @@
     <string name="home_storage_indicator_vertical_desc">Show available space as a compact vertical fill bar</string>
     <string name="home_storage_total_option">Total storage</string>
     <string name="home_storage_total_option_desc">Show or hide the slash and total-capacity value</string>
-    <string name="home_storage_total_helper">Choose whether the total storage value is shown beside available space.</string>
-    <string name="home_storage_total_show">Show total storage (Default)</string>
-    <string name="home_storage_total_show_desc">Display the slash and total-capacity value inline</string>
-    <string name="home_storage_total_hide">Hide total storage</string>
-    <string name="home_storage_total_hide_desc">Keep only the available-space value visible</string>
     <string name="home_time_left_color_title">Time Left Color</string>
     <string name="home_time_left_color_helper">Choose the accent color for the time-left row. Red is the default.</string>
     <string name="home_time_left_color_choice_desc">Accent color %1$s</string>
@@ -228,7 +213,6 @@
     <string name="whats_new_title">What\'s New</string>
     <string name="whats_new_no_browser">No app found to open this link</string>
     <string name="whats_new_subtitle">See latest features and updates</string>
-    <string name="home_menu">Home Menu</string>
     <string name="home_options_title">Home Options</string>
     <string name="help_section">Help</string>
     <string name="display_settings_title">Display</string>
@@ -999,8 +983,6 @@
     <string name="home_icon_jet">Fighter Jet</string>
     <string name="home_icon_pilot" translatable="false">Pilot</string>
     <string name="quick_mute_label">Mute</string>
-    <string name="quick_timer_label">Timer</string>
-    <string name="quick_timer_desc">Set maximum recording duration</string>
     <string name="quick_unmute_label">Unmute</string>
     <string name="grid_lines_subtitle">Rule-of-thirds overlay on the preview</string>
     <string name="preview_quick_actions_state_always">Always visible (idle + recording)</string>
@@ -1872,7 +1854,6 @@
     <string name="fadcam_pro_separate_apk">Standalone app • Works alongside FadCam</string>
     <string name="fadcam_pro_feature_everything_icon">Everything</string>
     <string name="fadcam_pro_feature_everything">Everything</string>
-    <string name="fadcam_pro_header_button">Get Pro</string>
 
     <!-- Codec Compatibility Strings -->
     <string name="codec_hevc_incompatible_title">H.265 Codec Not Supported for Live Streaming</string>
@@ -1981,7 +1962,6 @@
     <!-- Fullscreen Preview -->
     <string name="fullscreen_preview_enter">FadCam Preview</string>
     <string name="fullscreen_preview_close">Close fullscreen</string>
-    <string name="fullscreen_preview_not_recording">Start recording first to use fullscreen preview</string>
     <string name="fullscreen_focus_on">Focus: ON</string>
     <string name="fullscreen_focus_off">Focus: OFF</string>
     <string name="fullscreen_camera_switch">Switch camera</string>
@@ -2668,7 +2648,6 @@
     <string name="desc_align_left">Align left</string>
     <string name="desc_align_right">Align right</string>
     <string name="desc_autofocus_toggle">Autofocus toggle</string>
-    <string name="desc_available_space">Available space progress</string>
     <string name="desc_battery_used">Battery used progress</string>
     <string name="desc_bold">Bold</string>
     <string name="desc_close">Close</string>
@@ -2684,21 +2663,17 @@
     <string name="desc_italic">Italic</string>
     <string name="desc_memory_used">Memory used progress</string>
     <string name="desc_mini_apps_info">Mini Apps Info</string>
-    <string name="desc_open_settings">Open settings</string>
-    <string name="desc_open_video_stats">Open video stats</string>
     <string name="desc_reset">Reset</string>
     <string name="desc_reset_zoom">Reset zoom</string>
     <string name="desc_rewind">Rewind 5 seconds</string>
     <string name="desc_storage_used">Storage used progress</string>
     <string name="desc_text_background">Text background</string>
-    <string name="desc_time_left_icon">Time left icon</string>
     <string name="desc_video_options">Video options</string>
     <string name="desc_video_thumbnail">Video thumbnail</string>
     <string name="desc_zoom_ratio">Zoom ratio</string>
 
 
     <!-- ScreenRecordingService -->
-    <string name="screen_rec_failed">Recording failed: %s</string>
     <string name="screen_rec_permission_required">Screen recording permission required</string>
     <string name="screen_rec_dir_error">Error creating screen recording directory</string>
 
@@ -2820,8 +2795,6 @@
     <string name="pro_screen_claim_body">Powered by FadCam’s exclusive Hybrid MP4 pipeline — custom-engineered for Android to keep recordings playable through crashes, dead batteries, and sudden shutdowns, right up to the final second.</string>
     <string name="pro_screen_scroll_hint">Scroll for more</string>
     <string name="pro_screen_scroll_top">Scroll to top</string>
-    <string name="pro_screen_navigation">Explore Pro</string>
-    <string name="pro_screen_navigation_owned">Your Pro</string>
     <string name="pro_screen_purchase">Unlock the Pro Bundle</string>
     <string name="pro_screen_purchase_caption">Opens the FadSec Lab shop</string>
     <string name="pro_screen_bundle">Three private apps.\nYours forever.</string>
@@ -3134,7 +3107,6 @@
     <string name="dialog_saving_to_gallery">Saving to gallery\u2026</string>
     <string name="dialog_saving_file">Saving \'%1$s\'\u2026</string>
     <string name="dialog_restoring_items">Restoring %1$d item(s)\u2026</string>
-    <string name="dialog_loading_projects">Loading projects\u2026</string>
     <string name="dialog_checking_for_updates">Checking for updates\u2026</string>
 
     <!-- mini apps info sheet -->
@@ -3210,10 +3182,7 @@
     <!-- fadrec -->
     <string name="fadrec_overlay_permission_required">Overlay permission required for floating controls</string>
     <string name="fadrec_screen_recording_unavailable">Screen recording not available on this device</string>
-    <string name="fadrec_screen_capture_intent_failed">Failed to create screen capture intent</string>
     <string name="fadrec_screen_recording_start_failed">Error starting screen recording</string>
-    <string name="fadrec_screen_recording_permission_denied">Screen recording permission denied</string>
-    <string name="fadrec_toggle_mute_desc">Toggle mute (during recording)</string>
     <string name="fadrec_no_projects">No projects found</string>
 
     <!-- trash -->

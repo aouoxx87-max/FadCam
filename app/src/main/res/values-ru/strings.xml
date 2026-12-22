@@ -67,16 +67,11 @@
     <string name="button_resume">Возобновить</string>
 
     <!-- FadRec Screen Recording Strings -->
-    <string name="fadrec_start_screen_recording">Начать запись экрана</string>
     <string name="fadrec_stop_screen_recording">Остановить запись экрана</string>
     <string name="fadrec_screen_recording_started">Запись экрана начата</string>
     <string name="fadrec_screen_recording_stopped">Запись экрана остановлена</string>
     <string name="fadrec_screen_recording_paused">Запись экрана приостановлена</string>
     <string name="fadrec_screen_recording_resumed">Запись экрана возобновлена</string>
-    <string name="floating_controls_permission_needed">Требуется разрешение на наложение</string>
-    <string name="floating_controls_permission_title">Требуется разрешение на наложение</string>
-    <string name="floating_controls_permission_message">Всплывающее быстрое меню отображается поверх других приложений, обеспечивая мгновенный доступ к элементам управления записью из любого места.\n\nЧтобы включить эту функцию, необходимо предоставить разрешение «Отображать поверх других приложений» на следующем экране.</string>
-    <string name="floating_controls_permission_grant">Предоставить разрешение</string>
     <string name="floating_menu_title">Быстрое меню</string>
     <string name="floating_menu_start_short">Начать</string>
     <string name="floating_menu_resume">Возобновить</string>
@@ -108,7 +103,6 @@
     <string name="whats_new_title">Что нового</string>
     <string name="whats_new_no_browser">Не найдено приложения для открытия этой ссылки</string>
     <string name="whats_new_subtitle">Посмотрите последние функции и обновления</string>
-    <string name="home_menu">Главное меню</string>
     <string name="home_options_title">Параметры главной</string>
     <string name="help_section">Помощь</string>
     <string name="display_settings_title">Дисплей</string>
@@ -369,8 +363,6 @@
     <string name="number_input_selected_caption">Выбранное значение</string>
     <string name="duration_picker_tap_hint">Нажмите на значение, чтобы ввести его</string>
     <string name="duration_picker_cancel">Отмена</string>
-    <string name="quick_timer_label">Таймер</string>
-    <string name="quick_timer_desc">Задать максимальную длительность записи</string>
     <string name="row_orientation_title">Ориентация</string>
     <string name="row_record_audio_title">Записывать аудио</string>
     <string name="row_input_source_title">Источник входа</string>
@@ -970,7 +962,6 @@
     <string name="fadcam_pro_separate_apk">Отдельное приложение • Работает рядом с FadCam</string>
     <string name="fadcam_pro_feature_everything_icon">Всё</string>
     <string name="fadcam_pro_feature_everything">Всё</string>
-    <string name="fadcam_pro_header_button">Получить Pro</string>
 
 
     <!-- Codec Compatibility Strings -->
@@ -1032,13 +1023,10 @@
     <string name="stream_notes_android14_screen">⚠️ Android 14+: Системное ограничение блокирует запись при выключенном экране. Решения: (1) Включите «Черный экран» в Настройки → Безопасность, или (2) Отключите блокировку экрана (без PIN/пароля/отпечатка). Оба способа позволяют беспроблемной удаленной записи</string>
 
 
-    <string name="stats_label_videos">Файлы:</string>
-
-    <string name="stats_label_used">Использовано:</string>
 
 
 
-    <string name="fadrec_mic_permission_needed_title">Требуется разрешение на микрофон</string>
+
 
     <string name="fadrec_mic_permission_needed_message">FadRec не может получить доступ к микрофону. Вы можете записывать без звука — аудио не будет сохранено.</string>
 
@@ -1048,7 +1036,6 @@
 
 
 	<string name="fadrec_audio_source_helper">Выберите, какой звук будут захватывать записи экрана. «По умолчанию (маршрутизация системы)» рекомендуется для USB- и проводных микрофонов — или выберите конкретное устройство для явной маршрутизации.</string>
-	<string name="fadrec_audio_source_mic_default">Микрофон (маршрутизация по умолчанию)</string>
 
     <string name="fadrec_audio_source_none">Без аудио</string>
 
@@ -1192,15 +1179,10 @@
 
     <string name="home_storage_total_option_desc">Показать или скрыть косую черту и значение общей ёмкости</string>
 
-    <string name="home_storage_total_helper">Выберите, показывать ли общий объём хранилища рядом с доступным местом.</string>
 
-    <string name="home_storage_total_show">Показать общий объём (По умолчанию)</string>
 
-    <string name="home_storage_total_show_desc">Отображать косую черту и значение общей ёмкости</string>
 
-    <string name="home_storage_total_hide">Скрыть общий объём</string>
 
-    <string name="home_storage_total_hide_desc">Показывать только значение доступного места</string>
 
     <string name="home_time_left_color_title">Цвет оставшегося времени</string>
 
@@ -2261,7 +2243,6 @@
     <string name="fullscreen_label_torch">Фонарик</string>
     <string name="fullscreen_preview_close">Закрыть полноэкранный режим</string>
     <string name="fullscreen_preview_enter">Превью FadCam</string>
-    <string name="fullscreen_preview_not_recording">Сначала начните запись для использования полноэкранного предпросмотра</string>
     <string name="fullscreen_torch">Фонарик</string>
 
     <!-- Home Sidebar -->
@@ -2802,7 +2783,6 @@
     <string name="desc_align_left">По левому краю</string>
     <string name="desc_align_right">По правому краю</string>
     <string name="desc_autofocus_toggle">Переключить автофокус</string>
-    <string name="desc_available_space">Прогресс доступного места</string>
     <string name="desc_battery_used">Прогресс использования батареи</string>
     <string name="desc_bold">Жирный</string>
     <string name="desc_close">Закрыть</string>
@@ -2818,20 +2798,16 @@
     <string name="desc_italic">Курсив</string>
     <string name="desc_memory_used">Прогресс использования памяти</string>
     <string name="desc_mini_apps_info">Информация о мини-приложениях</string>
-    <string name="desc_open_settings">Открыть настройки</string>
-    <string name="desc_open_video_stats">Открыть статистику видео</string>
     <string name="desc_reset">Сбросить</string>
     <string name="desc_reset_zoom">Сбросить зум</string>
     <string name="desc_rewind">Перемотка назад на 5 секунд</string>
     <string name="desc_storage_used">Прогресс использования хранилища</string>
     <string name="desc_text_background">Фон текста</string>
-    <string name="desc_time_left_icon">Иконка оставшегося времени</string>
     <string name="desc_video_options">Параметры видео</string>
     <string name="desc_video_thumbnail">Миниатюра видео</string>
     <string name="desc_zoom_ratio">Коэффициент зума</string>
 
 
-    <string name="screen_rec_failed">Запись не удалась: %s</string>
     <string name="screen_rec_permission_required">Требуется разрешение на запись экрана</string>
     <string name="screen_rec_dir_error">Ошибка создания каталога записи экрана</string>
 
@@ -3022,8 +2998,6 @@
     <string name="pro_screen_free">Бесплатно</string>
     <string name="pro_screen_included">Включено</string>
     <string name="pro_screen_link_error">Не удалось открыть ссылку. Проверьте, что браузер доступен, и попробуйте снова.</string>
-    <string name="pro_screen_navigation">Изучить Pro</string>
-    <string name="pro_screen_navigation_owned">Ваш Pro</string>
     <string name="pro_screen_no_ads">Без рекламы и слежки</string>
     <string name="pro_screen_no_ads_desc">Без рекламы. Без слежки. Без сбора журналов сбоев.</string>
     <string name="pro_screen_no_nags">Без напоминаний об апгрейде</string>

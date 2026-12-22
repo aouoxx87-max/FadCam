@@ -35,22 +35,15 @@
         <item>10/11 | Οι προτιμήσεις σας αποθηκεύονται και εφαρμόζονται απρόσκοπτα.</item>
         <item>11/11 | Χρειάζεστε βοήθεια; Εγγραφείτε στο Discord μας μέσω της ενότητας Σχετικά.</item>
     </string-array>
-    <string name="stats_label_videos">Αρχεία:</string>
-    <string name="stats_label_used">Χρήση:</string>
     <string name="button_start">Έναρξη</string>
     <string name="button_stop">Διακοπή</string>
     <string name="button_resume">Συνέχιση</string>
     <!-- FadRec Screen Recording Strings -->
-    <string name="fadrec_start_screen_recording">Έναρξη Εγγραφής Οθόνης</string>
     <string name="fadrec_stop_screen_recording">Διακοπή Εγγραφής Οθόνης</string>
     <string name="fadrec_screen_recording_started">Η εγγραφή οθόνης ξεκίνησε</string>
     <string name="fadrec_screen_recording_stopped">Η εγγραφή οθόνης σταμάτησε</string>
     <string name="fadrec_screen_recording_paused">Η εγγραφή οθόνης τέθηκε σε παύση</string>
     <string name="fadrec_screen_recording_resumed">Η εγγραφή οθόνης συνεχίστηκε</string>
-    <string name="floating_controls_permission_needed">Απαιτείται άδεια επικάλυψης</string>
-    <string name="floating_controls_permission_title">Απαιτείται Άδεια Επικάλυψης</string>
-    <string name="floating_controls_permission_message">Το πλωτό γρήγορο μενού εμφανίζεται ως επικάλυψη πάνω από άλλες εφαρμογές, παρέχοντας άμεση πρόσβαση στα χειριστήρια εγγραφής από οπουδήποτε.\n\nΓια να ενεργοποιήσετε αυτήν τη λειτουργία, πρέπει να παραχωρήσετε την άδεια «Εμφάνιση πάνω από άλλες εφαρμογές» στην επόμενη οθόνη.</string>
-    <string name="floating_controls_permission_grant">Παραχώρηση Άδειας</string>
     <string name="floating_menu_title">Γρήγορο Μενού</string>
     <string name="floating_menu_start_short">Έναρξη</string>
     <string name="floating_menu_resume">Συνέχιση</string>
@@ -67,14 +60,12 @@
     <string name="fadrec_ready_to_record">Έτοιμο για καταγραφή οθόνης</string>
     <string name="fadrec_ready_to_record_subtitle">Πατήστε για έναρξη</string>
     <string name="fadrec_permission_denied">Άρνηση άδειας εγγραφής οθόνης</string>
-    <string name="fadrec_mic_permission_needed_title">Απαιτείται Άδεια Μικροφώνου</string>
     <string name="fadrec_mic_permission_needed_message">Το FadRec δεν μπορεί να έχει πρόσβαση στο μικρόφωνό σας. Μπορείτε να κάνετε εγγραφή χωρίς ήχο - δεν θα αποθηκευτεί ήχος.</string>
     <string name="fadrec_record_muted">Εγγραφή χωρίς ήχο</string>
     <!-- FadRec audio source picker -->
     <string name="fadrec_audio_source_title">Πηγή Ήχου</string>
 
 	<string name="fadrec_audio_source_helper">Επιλέξτε τι ήχο καταγράφουν οι εγγραφές οθόνης. Η \"Προεπιλογή (δρομολόγηση συστήματος)\" συνιστάται για μικρόφωνα USB και ενσύρματα — ή επιλέξτε μια συγκεκριμένη συσκευή για ρητή δρομολόγηση.</string>
-	<string name="fadrec_audio_source_mic_default">Μικρόφωνο (προεπιλεγμένη δρομολόγηση)</string>
     <string name="fadrec_audio_source_none">Χωρίς Ήχο</string>
     <string name="fadrec_audio_source_internal">Ήχος Συσκευής (Εσωτερικός)</string>
 
@@ -158,11 +149,6 @@
     <string name="home_storage_indicator_vertical_desc">Εμφάνιση διαθέσιμου χώρου ως συμπαγούς κάθετης γραμμής πλήρωσης</string>
     <string name="home_storage_total_option">Συνολική αποθήκευση</string>
     <string name="home_storage_total_option_desc">Εμφάνιση ή απόκρυψη της καθέτου και της τιμής συνολικής χωρητικότητας</string>
-    <string name="home_storage_total_helper">Επιλέξτε αν η τιμή συνολικής αποθήκευσης εμφανίζεται δίπλα στον διαθέσιμο χώρο.</string>
-    <string name="home_storage_total_show">Εμφάνιση συνολικής αποθήκευσης (Προεπιλογή)</string>
-    <string name="home_storage_total_show_desc">Εμφάνιση της καθέτου και της τιμής συνολικής χωρητικότητας inline</string>
-    <string name="home_storage_total_hide">Απόκρυψη συνολικής αποθήκευσης</string>
-    <string name="home_storage_total_hide_desc">Διατήρηση μόνο της τιμής διαθέσιμου χώρου ορατής</string>
     <string name="home_time_left_color_title">Χρώμα Χρόνου που Απομένει</string>
     <string name="home_time_left_color_helper">Επιλέξτε το χρώμα έμφασης για τη γραμμή χρόνου που απομένει. Το κόκκινο είναι η προεπιλογή.</string>
     <string name="home_time_left_color_choice_desc">Χρώμα έμφασης %1$s</string>
@@ -191,7 +177,6 @@
     <string name="whats_new_title">Τι Νέο</string>
     <string name="whats_new_no_browser">Δεν βρέθηκε εφαρμογή για το άνοιγμα αυτού του συνδέσμου</string>
     <string name="whats_new_subtitle">Δείτε τις τελευταίες λειτουργίες και ενημερώσεις</string>
-    <string name="home_menu">Μενού Αρχικής</string>
     <string name="home_options_title">Επιλογές Αρχικής</string>
     <string name="help_section">Βοήθεια</string>
     <string name="display_settings_title">Εμφάνιση</string>
@@ -658,8 +643,6 @@
     <string name="number_input_selected_caption">Επιλεγμένη τιμή</string>
     <string name="duration_picker_tap_hint">Πατήστε την τιμή για να την πληκτρολογήσετε</string>
     <string name="duration_picker_cancel">Ακύρωση</string>
-    <string name="quick_timer_label">Χρονοδιακόπτης</string>
-    <string name="quick_timer_desc">Ορισμός μέγιστης διάρκειας εγγραφής</string>
     <string name="row_orientation_title">Προσανατολισμός</string>
     <string name="row_record_audio_title">Εγγραφή Ήχου</string>
     <string name="row_input_source_title">Πηγή Εισόδου</string>
@@ -1495,7 +1478,6 @@ Fun fact: 10/Ιουλ/2024 04:47 ΜΜ είναι όταν κυκλοφόρησε
     <string name="fadcam_pro_separate_apk">Αυτόνομη εφαρμογή</string>
     <string name="fadcam_pro_feature_everything_icon">Τα Πάντα</string>
     <string name="fadcam_pro_feature_everything">Τα Πάντα</string>
-    <string name="fadcam_pro_header_button">Απόκτησε το Pro</string>
     <!-- Codec Compatibility Strings -->
     <string name="codec_hevc_incompatible_title">Ο Κωδικοποιητής H.265 δεν Υποστηρίζεται για Ζωντανή Ροή</string>
     <string name="codec_hevc_incompatible_message">📡 Η ζωντανή ροή μέσω HLS απαιτεί H.264.
@@ -1588,7 +1570,6 @@ Fun fact: 10/Ιουλ/2024 04:47 ΜΜ είναι όταν κυκλοφόρησε
     <!-- Fullscreen Preview -->
     <string name="fullscreen_preview_enter">Προεπισκόπηση FadCam</string>
     <string name="fullscreen_preview_close">Κλείσιμο πλήρους οθόνης</string>
-    <string name="fullscreen_preview_not_recording">Ξεκινήστε πρώτα εγγραφή για χρήση προεπισκόπησης πλήρους οθόνης</string>
     <string name="fullscreen_focus_on">Εστίαση: ON</string>
     <string name="fullscreen_focus_off">Εστίαση: OFF</string>
     <string name="fullscreen_camera_switch">Εναλλαγή κάμερας</string>
@@ -2229,7 +2210,6 @@ Fun fact: 10/Ιουλ/2024 04:47 ΜΜ είναι όταν κυκλοφόρησε
     <string name="desc_align_left">Στοίχιση αριστερά</string>
     <string name="desc_align_right">Στοίχιση δεξιά</string>
     <string name="desc_autofocus_toggle">Εναλλαγή αυτόματης εστίασης</string>
-    <string name="desc_available_space">Πρόοδος διαθέσιμου χώρου</string>
     <string name="desc_battery_used">Πρόοδος χρήσης μπαταρίας</string>
     <string name="desc_bold">Έντονη</string>
     <string name="desc_close">Κλείσιμο</string>
@@ -2245,20 +2225,16 @@ Fun fact: 10/Ιουλ/2024 04:47 ΜΜ είναι όταν κυκλοφόρησε
     <string name="desc_italic">Πλάγια</string>
     <string name="desc_memory_used">Πρόοδος χρήσης μνήμης</string>
     <string name="desc_mini_apps_info">Πληροφορίες Mini Apps</string>
-    <string name="desc_open_settings">Άνοιγμα ρυθμίσεων</string>
-    <string name="desc_open_video_stats">Άνοιγμα στατιστικών βίντεο</string>
     <string name="desc_reset">Επαναφορά</string>
     <string name="desc_reset_zoom">Επαναφορά ζουμ</string>
     <string name="desc_rewind">Επιστροφή 5 δευτερολέπτων</string>
     <string name="desc_storage_used">Πρόοδος χρήσης αποθήκευσης</string>
     <string name="desc_text_background">Φόντο κειμένου</string>
-    <string name="desc_time_left_icon">Εικονίδιο χρόνου που απομένει</string>
     <string name="desc_video_options">Επιλογές βίντεο</string>
     <string name="desc_video_thumbnail">Μικρογραφία βίντεο</string>
     <string name="desc_zoom_ratio">Λόγος ζουμ</string>
 
 
-    <string name="screen_rec_failed">Η εγγραφή απέτυχε: %s</string>
     <string name="screen_rec_permission_required">Απαιτείται άδεια εγγραφής οθόνης</string>
     <string name="screen_rec_dir_error">Σφάλμα δημιουργίας καταλόγου εγγραφής οθόνης</string>
 
@@ -2447,8 +2423,6 @@ Fun fact: 10/Ιουλ/2024 04:47 ΜΜ είναι όταν κυκλοφόρησε
     <string name="pro_screen_free">Δωρεάν</string>
     <string name="pro_screen_included">Περιλαμβάνεται</string>
     <string name="pro_screen_link_error">Δεν ήταν δυνατό το άνοιγμα του συνδέσμου. Βεβαιώσου ότι υπάρχει διαθέσιμο πρόγραμμα περιήγησης και δοκίμασε ξανά.</string>
-    <string name="pro_screen_navigation">Εξερεύνησε το Pro</string>
-    <string name="pro_screen_navigation_owned">Το Pro σου</string>
     <string name="pro_screen_no_ads">Χωρίς διαφημίσεις ή παρακολούθηση</string>
     <string name="pro_screen_no_ads_desc">Καμία διαφήμιση. Καμία παρακολούθηση. Καμία συλλογή αρχείων κατάρρευσης.</string>
     <string name="pro_screen_no_nags">Χωρίς υπενθυμίσεις αναβάθμισης</string>

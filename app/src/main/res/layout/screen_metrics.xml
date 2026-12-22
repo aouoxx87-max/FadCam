@@ -25,6 +25,7 @@
             <LinearLayout style="@style/CameraMetricRow">
                 <ImageView
                     style="@style/CameraMetricIcon"
+                    android:contentDescription="@null"
                     android:src="@drawable/screen_monitor" />
 
                 <LinearLayout style="@style/CameraMetricColumn">
@@ -52,6 +53,7 @@
             <LinearLayout style="@style/CameraMetricRow">
                 <ImageView
                     style="@style/CameraMetricIcon"
+                    android:contentDescription="@null"
                     android:src="@drawable/hourglass_top_24px" />
 
                 <LinearLayout style="@style/CameraMetricColumn">
@@ -79,6 +81,7 @@
             <LinearLayout style="@style/CameraMetricRow">
                 <ImageView
                     style="@style/CameraMetricIcon"
+                    android:contentDescription="@null"
                     android:id="@+id/capacityIcon"
                     android:src="@drawable/database_24px" />
 

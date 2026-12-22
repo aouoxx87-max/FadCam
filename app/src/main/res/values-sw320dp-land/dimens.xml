@@ -20,13 +20,6 @@
     <dimen name="home_switcher_text">14sp</dimen>
 
     <dimen name="home_quick_slot_w">44dp</dimen>
-    <dimen name="home_quick_btn_w">40dp</dimen>
     <dimen name="home_quick_icon_size">32dp</dimen>
-    <dimen name="home_quick_icon_padding">2dp</dimen>
-    <dimen name="home_quick_label_size">8sp</dimen>
-    <dimen name="home_quick_value_size">7sp</dimen>
     <dimen name="home_quick_mute_icon">18sp</dimen>
-    <dimen name="home_quick_row_padding_h">10dp</dimen>
-    <dimen name="home_quick_row_padding_v">3dp</dimen>
-    <dimen name="home_quick_row_margin">2dp</dimen>
 </resources>

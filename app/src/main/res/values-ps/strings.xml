@@ -511,7 +511,6 @@ Would you like to switch to H.264 and start recording?</string>
     <string name="fadcam_pro_feature_everything">Har Shay</string>
     <string name="fadcam_pro_feature_everything_icon">Har Shay</string>
     <string name="fadcam_pro_get_button">FadCam Pro Wokhla Ka</string>
-    <string name="fadcam_pro_header_button">Pro Wokhla Ka</string>
     <string name="fadcam_pro_separate_apk">Juda app • Da FadCam sara yawdze kar kai</string>
     <string name="fadcam_pro_subtitle">Da mukammal penhanwali dapara premium features</string>
     <string name="fadcam_pro_support_message">FadCam ba hamesha free pati de, ishtehar na aw tracking na. Za pura project pa khpala handel kawam. Pro ta upgrade kol (os waqt free) development ke madad kai. Da project da mali mard dapara manana :)</string>
@@ -605,7 +604,6 @@ Would you like to switch to H.264 and start recording?</string>
     <string name="faditor_your_recordings">Sta Recordings</string>
 
 	<string name="fadrec_audio_source_helper">Wakhele che screen recording kom aawaz wokhli. \"Asli (da system routing)\" da USB aw wired microphones lapara warshnale — ya kom khas device entikhab kai explicit routing lapara.</string>
-	<string name="fadrec_audio_source_mic_default">Microphone (asli routing)</string>
     <string name="fadrec_audio_source_internal">Da Device Ghag (Dakhili)</string>
 
 	<string name="screen_rec_audio_device_title">Da Aawaz Dakhila Aalaat</string>
@@ -622,7 +620,6 @@ Would you like to switch to H.264 and start recording?</string>
     <string name="fadrec_audio_source_none">Ghag Nadi</string>
     <string name="fadrec_audio_source_title">Da Ghag Manba</string>
     <string name="fadrec_mic_permission_needed_message">FadRec sta mic ta rasai na lari. Ta record muted kol shaye — hes audio ba save na shi.</string>
-    <string name="fadrec_mic_permission_needed_title">Microphone Ejazat Pakar De</string>
     <string name="fadrec_projects">Da FadRec projects</string>
     <string name="fadrec_projects_location">Projey da app pa khpal khaas storage ke zakhira kee</string>
     <string name="fadrec_ready_to_record">Screen capture kolo lapara tayar</string>
@@ -632,17 +629,12 @@ Would you like to switch to H.264 and start recording?</string>
     <string name="fadrec_screen_recording_resumed">Screen recording bya shuru shu</string>
     <string name="fadrec_screen_recording_started">Screen recording shuru shu</string>
     <string name="fadrec_screen_recording_stopped">Screen recording band shu</string>
-    <string name="fadrec_start_screen_recording">Screen Recording Shuru Ka</string>
     <string name="fadrec_stop_screen_recording">Screen Recording Band Ka</string>
     <string name="file_operation_copied_to_gallery">%1$s Gallery ta copy sho</string>
     <string name="file_operation_deleted">%1$s delete sho</string>
     <string name="file_operation_moved_to_gallery">%1$s Gallery ta move sho</string>
     <string name="file_operation_processed">%1$s process sho</string>
     <string name="file_operation_restored">%1$s restore sho</string>
-    <string name="floating_controls_permission_grant">Ejazat Werka</string>
-    <string name="floating_controls_permission_message">Floating quick menu da noro appo pa sar overlay ke zaher kai, cherta na recording controls ta osani rasai warkawi. Da feature faalolo dapara, "Display over other apps" ejazat darkar de.</string>
-    <string name="floating_controls_permission_needed">Overlay ejazat pakar de</string>
-    <string name="floating_controls_permission_title">Overlay Ejazat Pakar De</string>
     <string name="floating_menu_resume">Bya Shuru</string>
     <string name="floating_menu_start_short">Shuru</string>
     <string name="floating_menu_stop_short">Band</string>
@@ -737,7 +729,6 @@ Da video-linked items dapara, photo viewer ke evidence details istemal ka che so
     <string name="fullscreen_label_torch">Batthi</string>
     <string name="fullscreen_preview_close">Fullscreen band ka</string>
     <string name="fullscreen_preview_enter">FadCam Namoona</string>
-    <string name="fullscreen_preview_not_recording">Recording shuru ka first to use fullscreen preview</string>
     <string name="fullscreen_torch">Batthi</string>
     <string name="general">Aam</string>
     <string name="help_section">Madad</string>
@@ -808,7 +799,6 @@ Fun fact: 10/Jul/2024 04:47 PM wakht ke FadCam v1.0 first shipped.</string>
     <string name="home_elapsed_size_medium">Manzani (Default)</string>
     <string name="home_elapsed_size_option">Qadd</string>
     <string name="home_elapsed_size_small">Warak</string>
-    <string name="home_menu">Kor Menu</string>
     <string name="home_options_title">Kor Intikhabuna</string>
     <string name="home_sidebar_discord_sub">Community ki shamil sha</string>
     <string name="home_storage_customize_helper">Storage indicator style aw total-storage visibility khoso ka.</string>
@@ -821,10 +811,7 @@ Fun fact: 10/Jul/2024 04:47 PM wakht ke FadCam v1.0 first shipped.</string>
     <string name="home_storage_indicator_ring">Daira (Default)</string>
     <string name="home_storage_indicator_vertical">Amoodi bar</string>
     <string name="home_storage_indicator_vertical_desc">Mojood jaai yao compact vertical fill bar ke woyai</string>
-    <string name="home_storage_total_helper">Intikhab ka che jumla zakhira qimat da mojood jaai krang woyai shi ke na.</string>
-    <string name="home_storage_total_hide">Pat Ka total storage</string>
     <string name="home_storage_total_option">Jumla zakhira</string>
-    <string name="home_storage_total_show_desc">Rayaz the slash and total-capacity value inline</string>
     <string name="home_time_left_color_choice_desc">Accent rang %1$s</string>
     <string name="home_time_left_color_helper">Da time-left row dapara accent rang intikhab ka. Sur default de.</string>
     <string name="home_time_left_color_title">Wakh Left Color</string>
@@ -1233,8 +1220,6 @@ Yadona: La na yao exit method faal pati shi che bended na shi!</string>
     <string name="number_input_selected_caption">Intikhab shwi qimat</string>
     <string name="duration_picker_tap_hint">Pa qimat tap ka che ye walikai</string>
     <string name="duration_picker_cancel">Laghawa Ka</string>
-    <string name="quick_timer_label">Timer</string>
-    <string name="quick_timer_desc">Da recording azami wakht wutakai</string>
     <string name="row_zoom_ratio_title">Da zoom ratio</string>
     <string name="screen_rec_bitrate">Da Screen Bitrate</string>
     <string name="screen_rec_bitrate_helper">VBR da content complexity bandi fit kai. CBR yao fixed target bitrate istemal kai.</string>
@@ -1355,8 +1340,6 @@ Yadona: La na yao exit method faal pati shi che bended na shi!</string>
     <string name="shortcuts_video_category">Video recording</string>
     <string name="snap_guides">Snap guides</string>
     <string name="sound_heading">Ghag during playback</string>
-    <string name="stats_label_used">Karwada shwe:</string>
-    <string name="stats_label_videos">Fayl:</string>
     <string name="stop_recording">Band</string>
     <string name="storage_available_space">Patey zaya</string>
     <string name="storage_helper_primary">Intikhab ka che nawi recordings cherta save shi. Dakhili zakhira videos app ta private sawi; custom folder (SD card ya shared storage) no apps (masalan Gallery) ta zaher kai.</string>
@@ -1996,7 +1979,6 @@ How to read: "Zone 42N — 372,684m E, 3,512,334m N" = Zone 42 pa Northern hemis
     <string name="desc_align_left">Kisi tartib ka</string>
     <string name="desc_align_right">Sami tartib ka</string>
     <string name="desc_autofocus_toggle">Khpal-focus badal ka</string>
-    <string name="desc_available_space">Mojood zaya pishraft</string>
     <string name="desc_battery_used">Battery istemal shwe pishraft</string>
     <string name="desc_bold">Ghat</string>
     <string name="desc_close">Band Ka</string>
@@ -2012,20 +1994,16 @@ How to read: "Zone 42N — 372,684m E, 3,512,334m N" = Zone 42 pa Northern hemis
     <string name="desc_italic">Italik</string>
     <string name="desc_memory_used">Memory istemal shwe pishraft</string>
     <string name="desc_mini_apps_info">Mini Apps Maloomat</string>
-    <string name="desc_open_settings">Tanzimat khola</string>
-    <string name="desc_open_video_stats">Video shumara khola</string>
     <string name="desc_reset">Byarta Ka</string>
     <string name="desc_reset_zoom">Zoom reset ka</string>
     <string name="desc_rewind">5 saniyah wrusta</string>
     <string name="desc_storage_used">Zakhira istemal shwe pishraft</string>
     <string name="desc_text_background">Matn pasmanzar</string>
-    <string name="desc_time_left_icon">Paty wakh icon</string>
     <string name="desc_video_options">Video intekhabuna</string>
     <string name="desc_video_thumbnail">Da video warak tasweer</string>
     <string name="desc_zoom_ratio">Zoom tanasub</string>
 
 
-    <string name="screen_rec_failed">Recording nakam sho: %s</string>
     <string name="screen_rec_permission_required">Screen recording ejazat darkar de</string>
     <string name="screen_rec_dir_error">Screen recording directory jorolo ke ghalati</string>
 
@@ -2234,8 +2212,6 @@ How to read: "Zone 42N — 372,684m E, 3,512,334m N" = Zone 42 pa Northern hemis
     <string name="pro_screen_free">Watra</string>
     <string name="pro_screen_included">Shamil</string>
     <string name="pro_screen_link_error">Link na wakatalo. Wogora che browser de aw bia koshish kawa.</string>
-    <string name="pro_screen_navigation">Pro wogora</string>
-    <string name="pro_screen_navigation_owned">Khpal Pro</string>
     <string name="pro_screen_no_ads">Bela ads aw tracking</string>
     <string name="pro_screen_no_ads_desc">Bela ads. Bela tracking. Bela crash log collection.</string>
     <string name="pro_screen_no_nags">Bela upgrade reminders</string>
@@ -2596,8 +2572,6 @@ Da tase da hamisha paara.</string>
     <string name="home_elapsed_background_black">Tor card (Default)</string>
     <string name="home_storage_indicator_ring_desc">Mojood jai yao compact daira ke woyai</string>
     <string name="home_storage_total_option_desc">Slash aw jumla zakhira qimat woyai ya pat ka</string>
-    <string name="home_storage_total_show">Jumla zakhira woyai (Default)</string>
-    <string name="home_storage_total_hide_desc">Sirf mojood jai qimat zaher sate</string>
     <string name="home_clock_display_timeonly_desc">Sirf asli wakh khat woyai</string>
     <string name="home_clock_display_english_desc">Wakh sara English tarikh khat woyai</string>
     <string name="home_clock_display_islamic_desc">Wakh sara English aw Islami kalendar khatuna woyai</string>

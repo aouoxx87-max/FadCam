@@ -61,23 +61,16 @@
         <item>10/11 | Your preferences are saved and applied seamlessly.</item>
         <item>11/11 | Need help? Join our Discord via the About section.</item>
     </string-array>
-    <string name="stats_label_videos">File:</string>
-    <string name="stats_label_used">Digunakan:</string>
     <string name="button_start">Mulai</string>
     <string name="button_stop">Hentikan</string>
     <string name="button_resume">Lanjutkan</string>
 
     <!-- FadRec Screen Recording Strings -->
-    <string name="fadrec_start_screen_recording">Mulai Perekaman Layar</string>
     <string name="fadrec_stop_screen_recording">Hentikan Perekaman Layar</string>
     <string name="fadrec_screen_recording_started">Perekaman layar dimulai</string>
     <string name="fadrec_screen_recording_stopped">Perekaman layar dihentikan</string>
     <string name="fadrec_screen_recording_paused">Perekaman layar dijeda</string>
     <string name="fadrec_screen_recording_resumed">Perekaman layar dilanjutkan</string>
-    <string name="floating_controls_permission_needed">Izin overlay diperlukan</string>
-    <string name="floating_controls_permission_title">Izin Overlay Diperlukan</string>
-    <string name="floating_controls_permission_message">Menu cepat mengambang muncul sebagai overlay di atas aplikasi lain, memberikan akses instan ke kontrol perekaman dari mana saja.\n\nUntuk mengaktifkan fitur ini, Anda perlu memberikan izin \"Tampilkan di atas aplikasi lain\" di layar berikutnya.</string>
-    <string name="floating_controls_permission_grant">Berikan Izin</string>
     <string name="floating_menu_title">Menu Cepat</string>
     <string name="floating_menu_start_short">Mulai</string>
     <string name="floating_menu_resume">Lanjutkan</string>
@@ -94,7 +87,6 @@
     <string name="fadrec_ready_to_record">Siap untuk merekam layar</string>
     <string name="fadrec_ready_to_record_subtitle">Ketuk untuk memulai</string>
     <string name="fadrec_permission_denied">Izin perekaman layar ditolak</string>
-    <string name="fadrec_mic_permission_needed_title">Izin Mikrofon Diperlukan</string>
     <string name="fadrec_mic_permission_needed_message">FadRec tidak dapat mengakses mikrofon Anda. Anda bisa merekam tanpa audio - tidak ada audio yang akan disimpan.</string>
     <string name="fadrec_record_muted">Rekam Tanpa Audio</string>
 
@@ -102,7 +94,6 @@
     <string name="fadrec_audio_source_title">Sumber Audio</string>
 
 	<string name="fadrec_audio_source_helper">Pilih audio yang direkam oleh rekaman layar. \"Default (rute sistem)\" disarankan untuk mikrofon USB dan berkabel — atau pilih perangkat tertentu untuk rute eksplisit.</string>
-	<string name="fadrec_audio_source_mic_default">Mikrofon (rute default)</string>
     <string name="fadrec_audio_source_none">Tanpa Audio</string>
     <string name="fadrec_audio_source_internal">Audio Perangkat (Internal)</string>
 
@@ -187,11 +178,6 @@
     <string name="home_storage_indicator_vertical_desc">Tampilkan ruang tersedia sebagai batang isi vertikal ringkas</string>
     <string name="home_storage_total_option">Total penyimpanan</string>
     <string name="home_storage_total_option_desc">Tampilkan atau sembunyikan garis miring dan nilai kapasitas total</string>
-    <string name="home_storage_total_helper">Pilih apakah nilai total penyimpanan ditampilkan di sebelah ruang tersedia.</string>
-    <string name="home_storage_total_show">Tampilkan total penyimpanan (Default)</string>
-    <string name="home_storage_total_show_desc">Tampilkan garis miring dan nilai kapasitas total secara inline</string>
-    <string name="home_storage_total_hide">Sembunyikan total penyimpanan</string>
-    <string name="home_storage_total_hide_desc">Hanya tampilkan nilai ruang tersedia</string>
     <string name="home_time_left_color_title">Warna Sisa Waktu</string>
     <string name="home_time_left_color_helper">Pilih warna aksen untuk baris sisa waktu. Merah adalah default.</string>
     <string name="home_time_left_color_choice_desc">Warna aksen %1$s</string>
@@ -220,7 +206,6 @@
     <string name="whats_new_title">Yang Baru</string>
     <string name="whats_new_no_browser">Tidak ada aplikasi untuk membuka tautan ini</string>
     <string name="whats_new_subtitle">Lihat fitur dan pembaruan terbaru</string>
-    <string name="home_menu">Menu Utama</string>
     <string name="home_options_title">Opsi Beranda</string>
     <string name="help_section">Bantuan</string>
     <string name="display_settings_title">Tampilan</string>
@@ -696,8 +681,6 @@ Tips: Dengan H.265 (HEVC), Anda dapat menggunakan sekitar setengah bitrate H.264
     <string name="number_input_selected_caption">Nilai yang dipilih</string>
     <string name="duration_picker_tap_hint">Ketuk nilai untuk mengetiknya</string>
     <string name="duration_picker_cancel">Batal</string>
-    <string name="quick_timer_label">Pengatur Waktu</string>
-    <string name="quick_timer_desc">Atur durasi perekaman maksimum</string>
     <string name="row_orientation_title">Orientasi</string>
     <string name="row_record_audio_title">Rekam Audio</string>
     <string name="row_input_source_title">Sumber Input</string>
@@ -1594,7 +1577,6 @@ Untuk item yang tertaut video, gunakan detail bukti di dalam penampil foto untuk
     <string name="fadcam_pro_separate_apk">Aplikasi mandiri • Bekerja berdampingan dengan FadCam</string>
     <string name="fadcam_pro_feature_everything_icon">Semua</string>
     <string name="fadcam_pro_feature_everything">Semua</string>
-    <string name="fadcam_pro_header_button">Dapatkan Pro</string>
 
 
     <!-- Codec Compatibility Strings -->
@@ -1703,7 +1685,6 @@ Apakah Anda ingin beralih ke H.264 dan mulai merekam?</string>
     <!-- Fullscreen Preview -->
     <string name="fullscreen_preview_enter">Pratinjau FadCam</string>
     <string name="fullscreen_preview_close">Tutup layar penuh</string>
-    <string name="fullscreen_preview_not_recording">Mulai perekaman terlebih dahulu untuk menggunakan pratinjau layar penuh</string>
     <string name="fullscreen_focus_on">Fokus: AKTIF</string>
     <string name="fullscreen_focus_off">Fokus: MATI</string>
     <string name="fullscreen_camera_switch">Beralih kamera</string>
@@ -2385,7 +2366,6 @@ Dukungan otomasi berbasis intent (Tasker, MacroDroid, dll.) untuk memicu Aplikas
     <string name="desc_align_left">Rata kiri</string>
     <string name="desc_align_right">Rata kanan</string>
     <string name="desc_autofocus_toggle">Alihkan fokus otomatis</string>
-    <string name="desc_available_space">Progres ruang tersedia</string>
     <string name="desc_battery_used">Progres baterai terpakai</string>
     <string name="desc_bold">Tebal</string>
     <string name="desc_close">Tutup</string>
@@ -2401,20 +2381,16 @@ Dukungan otomasi berbasis intent (Tasker, MacroDroid, dll.) untuk memicu Aplikas
     <string name="desc_italic">Miring</string>
     <string name="desc_memory_used">Progres memori terpakai</string>
     <string name="desc_mini_apps_info">Info Aplikasi Mini</string>
-    <string name="desc_open_settings">Buka pengaturan</string>
-    <string name="desc_open_video_stats">Buka statistik video</string>
     <string name="desc_reset">Atur ulang</string>
     <string name="desc_reset_zoom">Atur ulang zoom</string>
     <string name="desc_rewind">Mundur 5 detik</string>
     <string name="desc_storage_used">Progres penyimpanan terpakai</string>
     <string name="desc_text_background">Latar belakang teks</string>
-    <string name="desc_time_left_icon">Ikon sisa waktu</string>
     <string name="desc_video_options">Opsi video</string>
     <string name="desc_video_thumbnail">Thumbnail video</string>
     <string name="desc_zoom_ratio">Rasio zoom</string>
 
 
-    <string name="screen_rec_failed">Perekaman gagal: %s</string>
     <string name="screen_rec_permission_required">Izin perekaman layar diperlukan</string>
     <string name="screen_rec_dir_error">Kesalahan membuat direktori rekaman layar</string>
 
@@ -2602,8 +2578,6 @@ Dukungan otomasi berbasis intent (Tasker, MacroDroid, dll.) untuk memicu Aplikas
     <string name="pro_screen_free">Gratis</string>
     <string name="pro_screen_included">Termasuk</string>
     <string name="pro_screen_link_error">Tidak bisa membuka tautan. Pastikan ada browser yang tersedia dan coba lagi.</string>
-    <string name="pro_screen_navigation">Jelajahi Pro</string>
-    <string name="pro_screen_navigation_owned">Pro kamu</string>
     <string name="pro_screen_no_ads">Tanpa iklan atau pelacakan</string>
     <string name="pro_screen_no_ads_desc">Tanpa iklan. Tanpa pelacakan. Tanpa pengumpulan log crash.</string>
     <string name="pro_screen_no_nags">Tanpa pengingat upgrade</string>

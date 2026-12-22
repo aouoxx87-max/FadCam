@@ -63,23 +63,16 @@
         <item>10/11 | Sinu eelistused on salvestatud ja neid rakendatakse sujuvalt.</item>
         <item>11/11 | Vajad abi? Liitu meie Discordiga jaotisest Teave.</item>
     </string-array>
-    <string name="stats_label_videos">Failid:</string>
-    <string name="stats_label_used">Kasutatud:</string>
     <string name="button_start">Alusta</string>
     <string name="button_stop">Peata</string>
     <string name="button_resume">Jätka</string>
 
     <!-- FadRec Screen Recording Strings -->
-    <string name="fadrec_start_screen_recording">Alusta ekraani salvestamist</string>
     <string name="fadrec_stop_screen_recording">Peata ekraani salvestamine</string>
     <string name="fadrec_screen_recording_started">Ekraani salvestamine alustatud</string>
     <string name="fadrec_screen_recording_stopped">Ekraani salvestamine peatatud</string>
     <string name="fadrec_screen_recording_paused">Ekraani salvestamine peatatud</string>
     <string name="fadrec_screen_recording_resumed">Ekraani salvestamine jätkatud</string>
-    <string name="floating_controls_permission_needed">Ülekatte luba on vajalik</string>
-    <string name="floating_controls_permission_title">Ülekatte luba on vajalik</string>
-    <string name="floating_controls_permission_message">Ujuv kiirmenüü kuvatakse ülekattena teiste rakenduste peal, pakkudes kiiret juurdepääsu salvestusjuhtnuppudele kõikjalt.\n\nSelle funktsiooni lubamiseks peate andma \"Kuva teiste rakenduste peal\" loa järgmisel ekraanil.</string>
-    <string name="floating_controls_permission_grant">Anna luba</string>
     <string name="floating_menu_title">Kiirmenüü</string>
     <string name="floating_menu_start_short">Alusta</string>
     <string name="floating_menu_resume">Jätka</string>
@@ -96,7 +89,6 @@
     <string name="fadrec_ready_to_record">Valmis ekraani jäädvustamiseks</string>
     <string name="fadrec_ready_to_record_subtitle">Puuduta alustamiseks</string>
     <string name="fadrec_permission_denied">Ekraani salvestamise luba keelatud</string>
-    <string name="fadrec_mic_permission_needed_title">Mikrofoni luba on vajalik</string>
     <string name="fadrec_mic_permission_needed_message">FadRec ei pääse mikrofonile ligi. Saad salvestada vaigistatult – heli ei salvestata.</string>
     <string name="fadrec_record_muted">Salvesta vaigistatult</string>
 
@@ -104,7 +96,6 @@
     <string name="fadrec_audio_source_title">Heliallikas</string>
 
 	<string name="fadrec_audio_source_helper">Vali, millist heli ekraanisalvestused jäädvustavad. \"Vaikimisi (süsteemi marsruutimine)\" on soovitatav USB- ja juhtmega mikrofonide puhul — või vali konkreetne seade selgesõnaliseks marsruutimiseks.</string>
-	<string name="fadrec_audio_source_mic_default">Mikrofon (vaikimisi marsruutimine)</string>
     <string name="fadrec_audio_source_none">Helita</string>
     <string name="fadrec_audio_source_internal">Seadme heli (sisemine)</string>
 
@@ -189,11 +180,6 @@
     <string name="home_storage_indicator_vertical_desc">Kuva saadaval ruum kompaktse vertikaalse täiteribana</string>
     <string name="home_storage_total_option">Kogumaht</string>
     <string name="home_storage_total_option_desc">Kuva või peida kaldkriips ja kogumahuväärtus</string>
-    <string name="home_storage_total_helper">Vali, kas kogumahu väärtus kuvatakse saadaval ruumi kõrval.</string>
-    <string name="home_storage_total_show">Kuva kogumaht (vaikimisi)</string>
-    <string name="home_storage_total_show_desc">Kuva kaldkriips ja kogumahuväärtus reasiseselt</string>
-    <string name="home_storage_total_hide">Peida kogumaht</string>
-    <string name="home_storage_total_hide_desc">Hoia ainult saadaval ruumi väärtus nähtavana</string>
     <string name="home_time_left_color_title">Aega jäänud värv</string>
     <string name="home_time_left_color_helper">Vali aktsentvärv aja-jäänud reale. Punane on vaikimisi.</string>
     <string name="home_time_left_color_choice_desc">Aktsentvärv %1$s</string>
@@ -222,7 +208,6 @@
     <string name="whats_new_title">Mis on uut</string>
     <string name="whats_new_no_browser">Selle lingi avamiseks ei leitud ühtegi rakendust</string>
     <string name="whats_new_subtitle">Vaata viimaseid funktsioone ja uuendusi</string>
-    <string name="home_menu">Avalehe menüü</string>
     <string name="home_options_title">Avalehe valikud</string>
     <string name="help_section">Abi</string>
     <string name="display_settings_title">Kuva</string>
@@ -692,8 +677,6 @@
     <string name="number_input_selected_caption">Valitud väärtus</string>
     <string name="duration_picker_tap_hint">Puudutage väärtust sisestamiseks</string>
     <string name="duration_picker_cancel">Tühista</string>
-    <string name="quick_timer_label">Taimer</string>
-    <string name="quick_timer_desc">Määra maksimaalne salvestuse kestus</string>
     <string name="row_orientation_title">Suund</string>
     <string name="row_record_audio_title">Salvesta heli</string>
     <string name="row_input_source_title">Sisendallikas</string>
@@ -1455,7 +1438,6 @@
     <string name="fadcam_pro_separate_apk">Iseseisev rakendus • töötab koos FadCam\'iga</string>
     <string name="fadcam_pro_feature_everything_icon">Kõik</string>
     <string name="fadcam_pro_feature_everything">Kõik</string>
-    <string name="fadcam_pro_header_button">Hangi Pro</string>
     <string name="codec_hevc_incompatible_title">H.265 koodek ei ole otsevoogedastuse jaoks toetatud</string>
     <string name="codec_hevc_incompatible_message">📡 Otsevoogedastus HLS-i kaudu nõuab H.264 koodekit.\n\nH.265 ei ühildu brauseri mängijatega.\n\nKas soovid üle lülituda H.264-le ja alustada salvestamist?</string>
     <string name="codec_switch_and_record">Lülitu H.264-le ja salvesta</string>
@@ -1535,7 +1517,6 @@
     <string name="streaming_mode_helper">Vali, kuidas soovid oma kaamerat voogedastada</string>
     <string name="fullscreen_preview_enter">FadCam eelvaade</string>
     <string name="fullscreen_preview_close">Sulge täisekraan</string>
-    <string name="fullscreen_preview_not_recording">Alusta esmalt salvestamist, et kasutada täisekraani eelvaadet</string>
     <string name="fullscreen_focus_on">Teravus: SEES</string>
     <string name="fullscreen_focus_off">Teravus: VÄLJAS</string>
     <string name="fullscreen_camera_switch">Vaheta kaamerat</string>
@@ -2148,7 +2129,6 @@
     <string name="desc_align_left">Joonda vasakule</string>
     <string name="desc_align_right">Joonda paremale</string>
     <string name="desc_autofocus_toggle">Automaatteravustuse lüliti</string>
-    <string name="desc_available_space">Saadaval ruumi edenemine</string>
     <string name="desc_battery_used">Aku kasutuse edenemine</string>
     <string name="desc_bold">Rasvane</string>
     <string name="desc_close">Sulge</string>
@@ -2164,20 +2144,16 @@
     <string name="desc_italic">Kaldkiri</string>
     <string name="desc_memory_used">Mälu kasutuse edenemine</string>
     <string name="desc_mini_apps_info">Minirakenduste teave</string>
-    <string name="desc_open_settings">Ava seaded</string>
-    <string name="desc_open_video_stats">Ava video statistika</string>
     <string name="desc_reset">Lähtesta</string>
     <string name="desc_reset_zoom">Lähtesta suum</string>
     <string name="desc_rewind">Tagasi keri 5 sekundit</string>
     <string name="desc_storage_used">Mälu kasutuse edenemine</string>
     <string name="desc_text_background">Teksti taust</string>
-    <string name="desc_time_left_icon">Aega jäänud ikoon</string>
     <string name="desc_video_options">Video valikud</string>
     <string name="desc_video_thumbnail">Video pisipilt</string>
     <string name="desc_zoom_ratio">Suumi suhe</string>
 
 
-    <string name="screen_rec_failed">Salvestamine nurjus: %s</string>
     <string name="screen_rec_permission_required">Ekraanisalvestuse luba on vajalik</string>
     <string name="screen_rec_dir_error">Viga ekraanisalvestuse kataloogi loomisel</string>
 
@@ -2366,8 +2342,6 @@
     <string name="pro_screen_free">Tasuta</string>
     <string name="pro_screen_included">Kaasas</string>
     <string name="pro_screen_link_error">Linki ei saanud avada. Kontrolli, et brauser on saadaval, ja proovi uuesti.</string>
-    <string name="pro_screen_navigation">Avasta Pro</string>
-    <string name="pro_screen_navigation_owned">Sinu Pro</string>
     <string name="pro_screen_no_ads">Ei reklaame ega jälgimist</string>
     <string name="pro_screen_no_ads_desc">Ei reklaame. Ei jälgimist. Ei krahhilogide kogumist.</string>
     <string name="pro_screen_no_nags">Ei uuendamise meeldetuletusi</string>

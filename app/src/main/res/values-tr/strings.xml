@@ -358,8 +358,6 @@
     <string name="raw_audio_unprocessed_note">Tamamen ham ses bu cihazda mevcut değil. Bunun yerine işlemenin çoğunu devre dışı bırakan ses tanıma mikrofon modu (VOICE_RECOGNITION) kullanılır — normal kayıttan fark ince olabilir.</string>
     <string name="full_changelog_info">Tam değişiklik günlüğü için Ana Sayfa sekmesine gidin, hamburger menüsünü açın ve «Yenilikler»i seçin.</string>
     <string name="website_title">Web Sitesi</string>
-    <string name="stats_label_videos">Dosyalar:</string>
-    <string name="stats_label_used">Kullanılan:</string>
     <string name="snap_guides">Yakalama Kılavuzları</string>
     <string name="storage_available_space">Kalan alan</string>
     <string name="tips_title">İpuçları</string>
@@ -867,16 +865,11 @@
     <string name="readme_github_subtitle">Kaynak kodu &amp; sürümler</string>
     <string name="readme_discord_subtitle">Topluluğa katıl</string>
     <string name="readme_website_subtitle">Resmî site</string>
-    <string name="fadrec_start_screen_recording">Ekran Kaydını Başlat</string>
     <string name="fadrec_stop_screen_recording">Ekran Kaydını Durdur</string>
     <string name="fadrec_screen_recording_started">Ekran kaydı başladı</string>
     <string name="fadrec_screen_recording_stopped">Ekran kaydı durduruldu</string>
     <string name="fadrec_screen_recording_paused">Ekran kaydı duraklatıldı</string>
     <string name="fadrec_screen_recording_resumed">Ekran kaydı sürdürüldü</string>
-    <string name="floating_controls_permission_needed">Kaplama izni gerekli</string>
-    <string name="floating_controls_permission_title">Kaplama İzni Gerekli</string>
-    <string name="floating_controls_permission_message">Hızlı menü, diğer uygulamaların üzerinde bir kaplama olarak görünür ve kayıt kontrollerine her yerden anında erişim sağlar.\n\nBu özelliği etkinleştirmek için bir sonraki ekranda \"Diğer uygulamaların üzerinde görüntüle\" iznini vermeniz gerekir.</string>
-    <string name="floating_controls_permission_grant">İzni Ver</string>
     <string name="floating_menu_title">Hızlı Menü</string>
     <string name="floating_menu_start_short">Başlat</string>
     <string name="floating_menu_resume">Sürdür</string>
@@ -892,13 +885,11 @@
     <string name="fadrec_ready_to_record">Ekran yakalamaya hazır</string>
     <string name="fadrec_ready_to_record_subtitle">Başlamak için dokun</string>
     <string name="fadrec_permission_denied">Ekran kaydı izni reddedildi</string>
-    <string name="fadrec_mic_permission_needed_title">Mikrofon İzni Gerekli</string>
     <string name="fadrec_mic_permission_needed_message">FadRec mikrofona erişemiyor. Sessiz kaydedebilirsiniz - hiçbir ses kaydedilmez.</string>
     <string name="fadrec_record_muted">Sessiz Kaydet</string>
     <string name="fadrec_audio_source_title">Ses Kaynağı</string>
 
 	<string name="fadrec_audio_source_helper">Ekran kayıtlarının hangi sesi yakalayacağını seçin. \"Varsayılan (sistem yönlendirmesi)\" USB ve kablolu mikrofonlar için önerilir — açık yönlendirme için belirli bir cihaz da seçebilirsiniz.</string>
-	<string name="fadrec_audio_source_mic_default">Mikrofon (varsayılan yönlendirme)</string>
     <string name="fadrec_audio_source_none">Ses Yok</string>
     <string name="fadrec_audio_source_internal">Cihaz Sesi (Dahili)</string>
 
@@ -977,11 +968,6 @@
     <string name="home_storage_indicator_vertical_desc">Kullanılabilir alanı kompakt dikey bir dolum çubuğu olarak göster</string>
     <string name="home_storage_total_option">Toplam depolama</string>
     <string name="home_storage_total_option_desc">Eğik çizgiyi ve toplam kapasite değerini göster veya gizle</string>
-    <string name="home_storage_total_helper">Toplam depolama değerinin kullanılabilir alanın yanında gösterilip gösterilmeyeceğini seçin.</string>
-    <string name="home_storage_total_show">Toplam depolamayı göster (Varsayılan)</string>
-    <string name="home_storage_total_show_desc">Eğik çizgiyi ve toplam kapasite değerini satır içinde görüntüle</string>
-    <string name="home_storage_total_hide">Toplam depolamayı gizle</string>
-    <string name="home_storage_total_hide_desc">Yalnızca kullanılabilir alan değerini görünür tut</string>
     <string name="home_time_left_color_title">Kalan Süre Rengi</string>
     <string name="home_time_left_color_helper">Kalan süre satırı için vurgu rengini seçin. Kırmızı varsayılandır.</string>
     <string name="home_time_left_color_choice_desc">Vurgu rengi %1$s</string>
@@ -1005,7 +991,6 @@
     <string name="home_clock_hour_format_24">24 saatlik</string>
     <string name="home_clock_hour_format_24_desc">ÖÖ/ÖS olmadan 24 saatlik biçimde saati göster</string>
     <string name="home_cards_fold_toggle">Ana Sayfa kartlarını aç/kapat</string>
-    <string name="home_menu">Ana Sayfa Menüsü</string>
     <string name="home_options_title">Ana Sayfa Seçenekleri</string>
     <string name="help_section">Yardım</string>
     <string name="display_settings_title">Görüntü</string>
@@ -1296,8 +1281,6 @@
     <string name="number_input_selected_caption">Seçilen değer</string>
     <string name="duration_picker_tap_hint">Yazmak için değere dokunun</string>
     <string name="duration_picker_cancel">İptal</string>
-    <string name="quick_timer_label">Zamanlayıcı</string>
-    <string name="quick_timer_desc">Maksimum kayıt süresini ayarla</string>
 <string name="row_orientation_title">Yön</string>
 <string name="row_record_audio_title">Ses Kaydet</string>
 <string name="row_input_source_title">Giriş Kaynağı</string>
@@ -1723,7 +1706,6 @@
     <string name="fadcam_pro_separate_apk">Bağımsız uygulama • FadCam ile birlikte çalışır</string>
     <string name="fadcam_pro_feature_everything_icon">Her Şey</string>
     <string name="fadcam_pro_feature_everything">Her Şey</string>
-    <string name="fadcam_pro_header_button">Pro\'yu Al</string>
     <string name="codec_hevc_incompatible_title">H.265 Kodek Canlı Yayın İçin Desteklenmiyor</string>
     <string name="codec_hevc_incompatible_message">📡 HLS üzerinden canlı yayın, H.264 kodek gerektirir.\n\nH.265, tarayıcı oynatıcılarla uyumlu değildir.\n\nH.264\'e geçip kayda başlamak ister misiniz?</string>
     <string name="codec_switch_and_record">H.264\'e Geç ve Kaydet</string>
@@ -1731,7 +1713,6 @@
     <string name="stream_notes_android14_screen">⚠️ Android 14+: Sistem kısıtlaması, ekran kapalıyken kaydı engeller. Geçici çözümler: (1) Ayarlar → Güvenlik\'te \"Siyah Ekran Modu\"nu etkinleştirin veya (2) Ekran kilidini devre dışı bırakın (PIN/parmak izi olmadan). Her ikisi de kesintisiz uzaktan kayda izin verir</string>
     <string name="fullscreen_preview_enter">FadCam Önizlemesi</string>
     <string name="fullscreen_preview_close">Tam ekranı kapat</string>
-    <string name="fullscreen_preview_not_recording">Tam ekran önizlemeyi kullanmak için önce kayda başlayın</string>
     <string name="fullscreen_focus_on">Odak: AÇIK</string>
     <string name="fullscreen_focus_off">Odak: KAPALI</string>
     <string name="fullscreen_camera_switch">Kamera değiştir</string>
@@ -2036,7 +2017,6 @@
     <string name="desc_align_left">Sola hizala</string>
     <string name="desc_align_right">Sağa hizala</string>
     <string name="desc_autofocus_toggle">Otomatik odaklama değiştir</string>
-    <string name="desc_available_space">Kullanılabilir alan ilerlemesi</string>
     <string name="desc_battery_used">Kullanılan pil ilerlemesi</string>
     <string name="desc_bold">Kalın</string>
     <string name="desc_close">Kapat</string>
@@ -2052,20 +2032,16 @@
     <string name="desc_italic">İtalik</string>
     <string name="desc_memory_used">Kullanılan bellek ilerlemesi</string>
     <string name="desc_mini_apps_info">Mini Uygulama Bilgisi</string>
-    <string name="desc_open_settings">Ayarları aç</string>
-    <string name="desc_open_video_stats">Video istatistiklerini aç</string>
     <string name="desc_reset">Sıfırla</string>
     <string name="desc_reset_zoom">Yakınlaştırmayı sıfırla</string>
     <string name="desc_rewind">5 saniye geri sar</string>
     <string name="desc_storage_used">Kullanılan depolama ilerlemesi</string>
     <string name="desc_text_background">Metin arka planı</string>
-    <string name="desc_time_left_icon">Kalan süre simgesi</string>
     <string name="desc_video_options">Video seçenekleri</string>
     <string name="desc_video_thumbnail">Video küçük resmi</string>
     <string name="desc_zoom_ratio">Yakınlaştırma oranı</string>
 
 
-    <string name="screen_rec_failed">Kayıt başarısız: %s</string>
     <string name="screen_rec_permission_required">Ekran kaydı izni gerekli</string>
     <string name="screen_rec_dir_error">Ekran kaydı dizini oluşturulurken hata</string>
 
@@ -2254,8 +2230,6 @@
     <string name="pro_screen_free">Ücretsiz</string>
     <string name="pro_screen_included">Dahil</string>
     <string name="pro_screen_link_error">Bağlantı açılamadı. Bir tarayıcının kullanılabilir olduğundan emin ol ve tekrar dene.</string>
-    <string name="pro_screen_navigation">Pro\'yu keşfet</string>
-    <string name="pro_screen_navigation_owned">Senin Pro\'n</string>
     <string name="pro_screen_no_ads">Reklam ve izleme yok</string>
     <string name="pro_screen_no_ads_desc">Reklam yok. İzleme yok. Çökme günlüğü toplama yok.</string>
     <string name="pro_screen_no_nags">Yükseltme hatırlatması yok</string>

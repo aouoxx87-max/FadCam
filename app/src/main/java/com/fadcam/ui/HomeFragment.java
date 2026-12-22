@@ -4199,10 +4199,7 @@ public class HomeFragment extends BaseFragment {
         buttonMirrorSwitch.setBackgroundResource(enabled
                 ? R.drawable.control_button_bg_outline_red
                 : R.drawable.control_button_bg);
-        // ic_mirror is full-colour artwork, not a monochrome glyph. Tinting it white
-        // (the old value) flattened it to a silhouette; clearing the tint list lets the
-        // PNG keep its gold and charcoal. Must be cleared here, not only in XML, because
-        // this method runs on every state change and would re-apply the tint.
+        // Keep the mirror artwork in full colour after state changes.
         buttonMirrorSwitch.setIconTint(null);
 
         // ON/OFF status label (tiny, bottom-right — avatar-toggle style).

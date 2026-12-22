@@ -367,13 +367,10 @@
         <item name="90">90</item>
     </integer-array>
 
-    <string name="stats_label_videos">الملفات:</string>
 
-    <string name="stats_label_used">مستخدم:</string>
 
     <string name="button_resume">استئناف</string>
 
-    <string name="fadrec_start_screen_recording">بدء تسجيل الشاشة</string>
 
     <string name="fadrec_stop_screen_recording">إيقاف تسجيل الشاشة</string>
 
@@ -391,13 +388,9 @@
 
 
 
-    <string name="floating_controls_permission_needed">مطلوب إذن العرض فوق التطبيقات</string>
 
-    <string name="floating_controls_permission_title">مطلوب إذن العرض</string>
 
-    <string name="floating_controls_permission_message">تظهر القائمة العائمة السريعة كطبقة فوق التطبيقات الأخرى، مما يوفر وصولاً فوريًا إلى عناصر التحكم في التسجيل من أي مكان.\n\nلتمكين هذه الميزة، تحتاج إلى منح إذن \"العرض فوق التطبيقات الأخرى\" في الشاشة التالية.</string>
 
-    <string name="floating_controls_permission_grant">منح الإذن</string>
 
     <string name="floating_menu_title">القائمة السريعة</string>
 
@@ -438,7 +431,6 @@
 
 
 
-    <string name="fadrec_mic_permission_needed_title">مطلوب إذن الميكروفون</string>
 
     <string name="fadrec_mic_permission_needed_message">لا يمكن لـ FadRec الوصول إلى الميكروفون. يمكنك التسجيل بدون صوت - لن يتم حفظ الصوت.</string>
 
@@ -448,7 +440,6 @@
 
 
 	<string name="fadrec_audio_source_helper">اختر ما تلتقطه تسجيلات الشاشة من الصوت. يُنصح بخيار \"افتراضي (توجيه النظام)\" مع ميكروفونات USB والسلكية — أو اختر جهازًا محددًا للتوجيه الصريح.</string>
-	<string name="fadrec_audio_source_mic_default">ميكروفون (توجيه افتراضي)</string>
 
     <string name="fadrec_audio_source_none">بدون صوت</string>
 
@@ -613,15 +604,10 @@
 
     <string name="home_storage_total_option_desc">إظهار أو إخفاء الشرطة وقيمة السعة الإجمالية</string>
 
-    <string name="home_storage_total_helper">اختر ما إذا كانت قيمة إجمالي التخزين تظهر بجانب المساحة المتاحة.</string>
 
-    <string name="home_storage_total_show">إظهار إجمالي التخزين (افتراضي)</string>
 
-    <string name="home_storage_total_show_desc">عرض الشرطة وقيمة السعة الإجمالية مضمنة</string>
 
-    <string name="home_storage_total_hide">إخفاء إجمالي التخزين</string>
 
-    <string name="home_storage_total_hide_desc">إبقاء قيمة المساحة المتاحة فقط مرئية</string>
 
     <string name="home_time_left_color_title">لون الوقت المتبقي</string>
 
@@ -679,7 +665,6 @@
     <string name="whats_new_no_browser">لم يتم العثور على تطبيق لفتح هذا الرابط</string>
     <string name="whats_new_subtitle">اطلع على أحدث الميزات والتحديثات</string>
 
-    <string name="home_menu">قائمة الصفحة الرئيسية</string>
 
 
     <string name="home_options_title">خيارات الصفحة الرئيسية</string>
@@ -1384,8 +1369,6 @@
     <string name="number_input_selected_caption">القيمة المحددة</string>
     <string name="duration_picker_tap_hint">اضغط على القيمة لكتابتها</string>
     <string name="duration_picker_cancel">إلغاء</string>
-    <string name="quick_timer_label">مؤقّت</string>
-    <string name="quick_timer_desc">تعيين الحد الأقصى لمدة التسجيل</string>
 
     <string name="row_orientation_title">الاتجاه</string>
 
@@ -2768,7 +2751,6 @@
 
 
 
-    <string name="fadcam_pro_header_button">احصل على برو</string>
 
 
 
@@ -2969,7 +2951,6 @@
 
     <string name="fullscreen_preview_close">إغلاق الشاشة الكاملة</string>
 
-    <string name="fullscreen_preview_not_recording">ابدأ التسجيل أولاً لاستخدام المعاينة بالشاشة الكاملة</string>
 
 
     <string name="fullscreen_focus_on">التركيز: مفعّل</string>
@@ -3856,7 +3837,6 @@
     <string name="desc_align_left">محاذاة لليسار</string>
     <string name="desc_align_right">محاذاة لليمين</string>
     <string name="desc_autofocus_toggle">تبديل التركيز التلقائي</string>
-    <string name="desc_available_space">تقدم المساحة المتاحة</string>
     <string name="desc_battery_used">تقدم استخدام البطارية</string>
     <string name="desc_bold">عريض</string>
     <string name="desc_close">إغلاق</string>
@@ -3872,20 +3852,16 @@
     <string name="desc_italic">مائل</string>
     <string name="desc_memory_used">تقدم استخدام الذاكرة</string>
     <string name="desc_mini_apps_info">معلومات التطبيقات المصغرة</string>
-    <string name="desc_open_settings">فتح الإعدادات</string>
-    <string name="desc_open_video_stats">فتح إحصائيات الفيديو</string>
     <string name="desc_reset">إعادة تعيين</string>
     <string name="desc_reset_zoom">إعادة تعيين التكبير</string>
     <string name="desc_rewind">ترجيع 5 ثوانٍ</string>
     <string name="desc_storage_used">تقدم استخدام التخزين</string>
     <string name="desc_text_background">خلفية النص</string>
-    <string name="desc_time_left_icon">أيقونة الوقت المتبقي</string>
     <string name="desc_video_options">خيارات الفيديو</string>
     <string name="desc_video_thumbnail">صورة الفيديو المصغرة</string>
     <string name="desc_zoom_ratio">نسبة التكبير</string>
 
 
-    <string name="screen_rec_failed">فشل التسجيل: %s</string>
     <string name="screen_rec_permission_required">مطلوب إذن تسجيل الشاشة</string>
     <string name="screen_rec_dir_error">خطأ في إنشاء مجلد تسجيل الشاشة</string>
 
@@ -4079,8 +4055,6 @@
     <string name="pro_screen_free">مجاني</string>
     <string name="pro_screen_included">مشمول</string>
     <string name="pro_screen_link_error">تعذّر فتح الرابط. تأكد من توفر متصفح وحاول مرة أخرى.</string>
-    <string name="pro_screen_navigation">استكشف Pro</string>
-    <string name="pro_screen_navigation_owned">نسخة Pro الخاصة بك</string>
     <string name="pro_screen_no_ads">بلا إعلانات أو تتبع</string>
     <string name="pro_screen_no_ads_desc">لا إعلانات. لا تتبع. لا جمع لسجلات الأعطال.</string>
     <string name="pro_screen_no_nags">بلا تذكيرات بالترقية</string>
