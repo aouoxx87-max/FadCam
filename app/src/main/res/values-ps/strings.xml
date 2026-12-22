@@ -204,7 +204,7 @@ Yadona: da H.265 (HEVC) sara, taso kawalai shai da H.264 pa nisbatan neema bitra
     <string name="setting_debug_title">Debug</string>
     <!-- Onboarding Settings -->
     <string name="setting_onboarding_title">Pa Raatluky Sho Ke Onboarding Warshayi</string>
-    <string name="note_onboarding">Faal ka che pa raatluky karazan ke da FadCam da app pezhandana aw ejazat larshowuna wuwiny.</string>
+    <string name="note_onboarding">د FadCam په بل ځل پرانیستلو کې اجازې او د کارولو اصول وښایئ.</string>
     <!-- Auto Update Settings -->
     <string name="setting_auto_update_check_title">Pa Sho Ke Automatic Update Check</string>
     <string name="note_auto_update_check">Kala aktifada, FadCam pa GitHub katala che nawi release razi. Haga yawaz kala che tase app pranazhe, pa yaw sa\'a ke zyada na kawi — pa background ke hich kala na kawi.\n\nDa katal da da app da awmiz releases feed ta yaw sada GET request da. Sta pa hage hich na legegi: na account, na identifier, na analytics. Tap kawa che aw feed winay che app lwali:\n[github.com/anonfaded/%1$s/releases.atom](https://github.com/anonfaded/%1$s/releases.atom)\n\nHagha request GitHub ta zi, no pa haghwe GitHub privacy policy apply kegi — da FadCam na.\n(Default: On)</string>
@@ -2291,51 +2291,18 @@ Da tase da hamisha paara.</string>
     <string name="onboarding_human_agreement_legal">Za %1$s ta razee yam aw %2$s manam.</string>
     <string name="onboarding_terms_of_use">Da Estefada Sharte</string>
     <string name="onboarding_privacy_policy">Da Privacy Palisi</string>
-    <string name="onboarding_cred_open">Open Source</string>
-    <string name="onboarding_cred_ads">No Ads</string>
-    <string name="onboarding_cred_track">No Trackers</string>
     <string name="onboarding_mini_torch">Tsiragh</string>
-    <string name="onboarding_mini_torch_desc">Flashlight, strobe aw SOS modes.</string>
-    <string name="onboarding_mini_qr">QR Scanner</string>
-    <string name="onboarding_mini_qr_desc">QR codes scan ka aw scans Records ke save ka.</string>
     <string name="onboarding_permissions_kicker">ACCESS // ZAROORI</string>
     <string name="onboarding_human_kicker">OATH // DA ESTEFADA QAWANEED</string>
-    <string name="onboarding_dossier_title">Da background video no. 1 recorder.</string>
-    <string name="onboarding_dossier_lede">Da FadCam da Hybrid MP4 pipeline pa maddad chalu. Sta recordings crashes, khali batteries aw nagahani shutdowns ta muqawimat kawi — da akhri second pory playable.</string>
-    <string name="onboarding_capabilities_title">Wakht rasedale chi yaw chand\napps uninstall ka.</string>
-    <string name="onboarding_capabilities_lede">FadCam da haghwi karuna ham kawi. Ho, tol. Bela trackers aw dark patterns.</string>
-    <string name="onboarding_feature_background_desc">Hatta chi screen off wi ham recording ka, da crash-resistant Hybrid MP4 technology pa maddad.</string>
-    <string name="onboarding_feature_screen_title">Skrin recording</string>
-    <string name="onboarding_feature_screen_desc">Khpal screen da drawing tools, layers aw pages sara recording ka.</string>
-    <string name="onboarding_feature_editor_title">Da video editor</string>
-    <string name="onboarding_feature_editor_desc">Clips trim, split, crop, duplicate ya mute ka.</string>
-    <string name="onboarding_feature_motion_title">Harkat pezhandana</string>
-    <string name="onboarding_feature_motion_desc">Yawazi recording kawi kala che movement detect shi. Kala chi band shi, pause kegi.</string>
-    <string name="onboarding_feature_forensic_desc">Da device AI khalq aw objects detect kawi. Da evidence pa tora save kegi.</string>
-    <string name="onboarding_feature_remote_title">Liray CCTV</string>
-    <string name="onboarding_feature_remote_desc">Khpal phone da Closed-Circuit Television (CCTV) camera ta badla ka. Live stream ka aw pa remote control ka.</string>
-    <string name="onboarding_feature_bodycam_solo_desc">Da shakhsi security aw hands-free recording lapara ye waghunda ka.</string>
-    <string name="onboarding_feature_dashcam_desc">Sarak ya motovlogs da video stabilization sara smoothly recording ka.</string>
-    <string name="onboarding_scroll_hint">Da noro lapara scroll ka</string>
-    <string name="onboarding_scroll_short">Scroll ka</string>
     <string name="onboarding_back">Shata</string>
     <string name="onboarding_next">Bela</string>
     <string name="onboarding_done">Mukammal</string>
-    <string name="onboarding_mini_heading">Aw mung la os khatam na yu.</string>
-    <string name="onboarding_mini_support">Mini apps. Da harge wara tools, da FadCam dakhil ke.</string>
-    <string name="onboarding_mini_more">Noro mini apps zur razee.</string>
-    <string name="onboarding_payoff_title">%1$d karuna. Yaw FadCam.</string>
-    <string name="onboarding_payoff_support">Wakht rasedale chi da haghwi extra apps ta khuda hafiz wai.</string>
-    <string name="onboarding_lite_full_note">FadCam Full da 10 apps badal kawi.</string>
     <string name="onboarding_demo_person">SARI</string>
     <string name="onboarding_demo_car">GAREY</string>
     <string name="onboarding_demo_knife">CHAKU</string>
-    <string name="onboarding_swipe_instruction">Da dwam lapara swipe ka.</string>
     <string name="onboarding_camera">Kamera</string>
     <string name="onboarding_storage">Zakhira</string>
     <string name="onboarding_open_settings">Settings Khola</string>
-    <!-- Onboarding mascot: casual localized hello (the Salam stays untranslated). -->
-    <string name="onboarding_mascot_greeting_casual">Helo!</string>
     <string name="zoom_lens_unavailable_banner">Da telefon khpala ultra-wide camera apps ta na zaher kawi. La 1.0x na tit zoom ba pa 1.0x pati shi.</string>
     <string name="records_display_group_title">Nishodana</string>
 
@@ -2682,10 +2649,6 @@ Da tase da hamisha paara.</string>
     <string name="restore_success_message">%1$d items %2$s ta successfully restore shwe</string>
     <string name="project_name_hint">lapa, Tutorial video, Game recording</string>
     <string name="tap_to_add_description">Description ziyatolo lapa tap ka</string>
-    <string name="onboarding_dossier_kicker">FADCAM // ZAATI SABTAWUNKAI</string>
-    <string name="onboarding_capabilities_kicker">FADCAM // MULTIMEDIA TOLGA</string>
-    <string name="onboarding_feature_background_title">Pasmanzar recording</string>
-    <string name="onboarding_feature_forensic_title">Forensic tahlil</string>
     <string name="prefs_reset_subtitle">Factory defaults (DELETE waleekay)</string>
     <string name="prefs_reset_done">Aawri preferences reset shwe</string>
     <string name="prefs_preview_ready">%1$d settings da import lapa tayar de</string>

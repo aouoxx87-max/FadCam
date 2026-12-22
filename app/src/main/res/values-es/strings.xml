@@ -1165,7 +1165,7 @@
     <string name="audio_input_source_headphones_no_mic">Auriculares detectados (sin micrófono)</string>
 
     <string name="setting_onboarding_title">Mostrar introducción</string>
-    <string name="note_onboarding">Habilita para ver la introducción de la app y guía de permisos la próxima vez que abras FadCam.</string>
+    <string name="note_onboarding">Mostrar los permisos y las normas de uso la próxima vez que abras FadCam.</string>
 
 
     <string name="trash_select_all">Seleccionar todo</string>
@@ -2509,57 +2509,20 @@ Tuyas para siempre.</string>
     <string name="onboarding_human_agreement_legal">Acepto los %1$s y reconozco la %2$s.</string>
     <string name="onboarding_terms_of_use">Términos de uso</string>
     <string name="onboarding_privacy_policy">Política de privacidad</string>
-    <string name="onboarding_cred_open">Código abierto</string>
-    <string name="onboarding_cred_ads">Sin anuncios</string>
-    <string name="onboarding_cred_track">Sin rastreadores</string>
     <string name="onboarding_mini_torch">Linterna</string>
-    <string name="onboarding_mini_torch_desc">Linterna, estroboscopio y modos SOS.</string>
-    <string name="onboarding_mini_qr">Escáner QR</string>
-    <string name="onboarding_mini_qr_desc">Escanea códigos QR y guarda los escaneos en Grabaciones.</string>
     <string name="onboarding_permissions_kicker">ACCESO // REQUERIDO</string>
     <string name="onboarding_human_kicker">JURAMENTO // NORMAS DE USO</string>
-    <string name="onboarding_dossier_kicker">FADCAM // GRABADORA PRIVADA</string>
-    <string name="onboarding_dossier_title">La grabadora de vídeo en segundo plano n.º 1.</string>
-    <string name="onboarding_dossier_lede">Impulsado por el pipeline Hybrid MP4 de FadCam. Tus grabaciones sobreviven a fallos, baterías agotadas y apagones repentinos — reproducibles hasta el último segundo.</string>
-    <string name="onboarding_capabilities_kicker">FADCAM // SUITE MULTIMEDIA</string>
-    <string name="onboarding_capabilities_title">Es hora de desinstalar\nalgunas apps.</string>
-    <string name="onboarding_capabilities_lede">FadCam también hace su trabajo. Sí, todo esto. Sin rastreadores ni patrones oscuros.</string>
-    <string name="onboarding_feature_background_title">Grabación en segundo plano</string>
-    <string name="onboarding_feature_background_desc">Graba incluso con la pantalla apagada, gracias a la tecnología Hybrid MP4 resistente a fallos.</string>
-    <string name="onboarding_feature_screen_title">Grabación de pantalla</string>
-    <string name="onboarding_feature_screen_desc">Graba tu pantalla con herramientas de dibujo, capas y páginas.</string>
-    <string name="onboarding_feature_editor_title">Editor de vídeo</string>
-    <string name="onboarding_feature_editor_desc">Recorta, divide, ajusta, duplica o silencia clips.</string>
-    <string name="onboarding_feature_motion_title">Detección de movimiento</string>
-    <string name="onboarding_feature_motion_desc">Graba solo cuando detecta movimiento. Se pausa cuando se detiene.</string>
-    <string name="onboarding_feature_forensic_title">Inteligencia forense</string>
-    <string name="onboarding_feature_forensic_desc">La IA en el dispositivo detecta personas y objetos. Se guarda como evidencia.</string>
-    <string name="onboarding_feature_remote_title">CCTV remoto</string>
-    <string name="onboarding_feature_remote_desc">Convierte tu teléfono en una cámara de circuito cerrado (CCTV). Transmite en directo y contrólala a distancia.</string>
-    <string name="onboarding_feature_bodycam_solo_desc">Llévala para seguridad personal y grabación manos libres.</string>
-    <string name="onboarding_feature_dashcam_desc">Graba la carretera o motovlogs con fluidez gracias a la estabilización de vídeo.</string>
-    <string name="onboarding_scroll_hint">Desplázate para ver más</string>
-    <string name="onboarding_scroll_short">Desplazar</string>
     <string name="onboarding_back">Atrás</string>
     <string name="onboarding_next">Siguiente</string>
     <string name="onboarding_done">Hecho</string>
-    <string name="onboarding_mini_heading">Y aún no hemos terminado.</string>
-    <string name="onboarding_mini_support">Miniaplicaciones. Herramientas del día a día, integradas en FadCam.</string>
-    <string name="onboarding_mini_more">Más miniaplicaciones muy pronto.</string>
-    <string name="onboarding_payoff_title">%1$d tareas. Un solo FadCam.</string>
-    <string name="onboarding_payoff_support">Es hora de despedirse de esas apps extra.</string>
-    <string name="onboarding_lite_full_note">FadCam Full sustituye a 10 apps.</string>
     <string name="onboarding_demo_person">PERSONA</string>
     <string name="onboarding_demo_evidence_gallery">GALERÍA DE PRUEBAS</string>
     <string name="onboarding_demo_saved">GUARDADO</string>
     <string name="onboarding_demo_car">COCHE</string>
     <string name="onboarding_demo_knife">CUCHILLO</string>
-    <string name="onboarding_swipe_instruction">Desliza para continuar</string>
     <string name="onboarding_camera">Cámara</string>
     <string name="onboarding_storage">Almacenamiento</string>
     <string name="onboarding_open_settings">Abrir ajustes</string>
-    <!-- Onboarding mascot: casual localized hello (the Salam stays untranslated). -->
-    <string name="onboarding_mascot_greeting_casual">¡Hola!</string>
     <string name="zoom_lens_unavailable_banner">Este teléfono no expone su cámara ultraangular a las apps. El zoom por debajo de 1.0x se quedará en 1.0x.</string>
     <string name="records_display_group_title">Visualización</string>
 

@@ -1177,7 +1177,7 @@ Tips: Dengan H.265 (HEVC), Anda dapat menggunakan sekitar setengah bitrate H.264
 
     <!-- Fix Start: Add onboarding toggle strings -->
     <string name="setting_onboarding_title">Tampilkan Pengenalan pada Peluncuran Berikutnya</string>
-    <string name="note_onboarding">Aktifkan untuk melihat pengenalan aplikasi dan panduan izin saat berikutnya Anda membuka FadCam.</string>
+    <string name="note_onboarding">Tampilkan izin dan aturan penggunaan saat Anda membuka FadCam berikutnya.</string>
     <!-- Fix End: Add onboarding toggle strings -->
 
 
@@ -2657,57 +2657,20 @@ Milikmu selamanya.</string>
     <string name="onboarding_human_agreement_legal">Saya menyetujui %1$s dan mengakui %2$s.</string>
     <string name="onboarding_terms_of_use">Ketentuan Penggunaan</string>
     <string name="onboarding_privacy_policy">Kebijakan Privasi</string>
-    <string name="onboarding_cred_open">Sumber terbuka</string>
-    <string name="onboarding_cred_ads">Tanpa iklan</string>
-    <string name="onboarding_cred_track">Tanpa pelacak</string>
     <string name="onboarding_mini_torch">Senter</string>
-    <string name="onboarding_mini_torch_desc">Senter, strobo, dan mode SOS.</string>
-    <string name="onboarding_mini_qr">Pemindai QR</string>
-    <string name="onboarding_mini_qr_desc">Pindai kode QR dan simpan hasil pindai ke Rekaman.</string>
     <string name="onboarding_permissions_kicker">AKSES // DIPERLUKAN</string>
     <string name="onboarding_human_kicker">SUMPAH // ATURAN PENGGUNAAN</string>
-    <string name="onboarding_dossier_kicker">FADCAM // PEREKAM PRIBADI</string>
-    <string name="onboarding_dossier_title">Perekam video latar belakang nomor 1.</string>
-    <string name="onboarding_dossier_lede">Didukung pipeline Hybrid MP4 FadCam. Rekaman Anda bertahan dari crash, baterai habis, dan mati mendadak — dapat diputar hingga detik terakhir.</string>
-    <string name="onboarding_capabilities_kicker">FADCAM // SUITE MULTIMEDIA</string>
-    <string name="onboarding_capabilities_title">Saatnya menghapus\nbeberapa aplikasi.</string>
-    <string name="onboarding_capabilities_lede">FadCam juga melakukan pekerjaan mereka. Ya, semuanya. Tanpa pelacak atau pola gelap.</string>
-    <string name="onboarding_feature_background_title">Perekaman latar belakang</string>
-    <string name="onboarding_feature_background_desc">Rekam bahkan dengan layar mati, didukung teknologi Hybrid MP4 yang tahan crash.</string>
-    <string name="onboarding_feature_screen_title">Perekaman layar</string>
-    <string name="onboarding_feature_screen_desc">Rekam layar Anda dengan alat menggambar, lapisan, dan halaman.</string>
-    <string name="onboarding_feature_editor_title">Editor video</string>
-    <string name="onboarding_feature_editor_desc">Pangkas, bagi, potong, duplikat, atau bisukan klip.</string>
-    <string name="onboarding_feature_motion_title">Deteksi gerakan</string>
-    <string name="onboarding_feature_motion_desc">Hanya merekam saat gerakan terdeteksi. Berhenti saat gerakan berhenti.</string>
-    <string name="onboarding_feature_forensic_title">Intelijen forensik</string>
-    <string name="onboarding_feature_forensic_desc">AI di perangkat mendeteksi orang dan objek. Disimpan sebagai bukti.</string>
-    <string name="onboarding_feature_remote_title">CCTV jarak jauh</string>
-    <string name="onboarding_feature_remote_desc">Ubah ponsel menjadi kamera televisi sirkuit tertutup (CCTV). Siarkan langsung dan kendalikan dari jarak jauh.</string>
-    <string name="onboarding_feature_bodycam_solo_desc">Kenakan untuk keamanan pribadi dan perekaman bebas genggam.</string>
-    <string name="onboarding_feature_dashcam_desc">Rekam jalan atau motovlog dengan mulus berkat stabilisasi video.</string>
-    <string name="onboarding_scroll_hint">Gulir untuk melihat lebih banyak</string>
-    <string name="onboarding_scroll_short">Gulir</string>
     <string name="onboarding_back">Kembali</string>
     <string name="onboarding_next">Berikutnya</string>
     <string name="onboarding_done">Selesai</string>
-    <string name="onboarding_mini_heading">Dan kita belum selesai.</string>
-    <string name="onboarding_mini_support">Mini app. Alat sehari-hari, langsung di dalam FadCam.</string>
-    <string name="onboarding_mini_more">Lebih banyak mini app segera hadir.</string>
-    <string name="onboarding_payoff_title">%1$d pekerjaan. Satu FadCam.</string>
-    <string name="onboarding_payoff_support">Saatnya mengucapkan selamat tinggal pada aplikasi ekstra itu.</string>
-    <string name="onboarding_lite_full_note">FadCam Full menggantikan 10 aplikasi.</string>
     <string name="onboarding_demo_person">ORANG</string>
     <string name="onboarding_demo_evidence_gallery">GALERI BUKTI</string>
     <string name="onboarding_demo_saved">TERSIMPAN</string>
     <string name="onboarding_demo_car">MOBIL</string>
     <string name="onboarding_demo_knife">PISAU</string>
-    <string name="onboarding_swipe_instruction">Geser untuk melanjutkan</string>
     <string name="onboarding_camera">Kamera</string>
     <string name="onboarding_storage">Penyimpanan</string>
     <string name="onboarding_open_settings">Buka Pengaturan</string>
-    <!-- Onboarding mascot: casual localized hello (the Salam stays untranslated). -->
-    <string name="onboarding_mascot_greeting_casual">Halo!</string>
     <string name="zoom_lens_unavailable_banner">Ponsel ini tidak mengekspos kamera ultra-wide ke aplikasi. Zoom di bawah 1.0x akan tetap di 1.0x.</string>
     <string name="records_display_group_title">Tampilan</string>
 

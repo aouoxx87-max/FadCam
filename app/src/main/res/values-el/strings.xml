@@ -1121,7 +1121,7 @@ Fun fact: 10/Ιουλ/2024 04:47 ΜΜ είναι όταν κυκλοφόρησε
     <string name="audio_input_source_headphones_no_mic">Ακουστικά (χωρίς μικρόφωνο)</string>
     <!-- Fix Start: Add onboarding toggle strings -->
     <string name="setting_onboarding_title">Εμφάνιση Εισαγωγής</string>
-    <string name="note_onboarding">Ενεργοποιήστε για να δείτε την εισαγωγή την επόμενη φορά.</string>
+    <string name="note_onboarding">Εμφάνιση των αδειών και των κανόνων χρήσης στο επόμενο άνοιγμα του FadCam.</string>
     <string name="trash_select_all">Επιλογή Όλων</string>
     <!-- Fix End: Update location permission message -->
 
@@ -2502,57 +2502,20 @@ Fun fact: 10/Ιουλ/2024 04:47 ΜΜ είναι όταν κυκλοφόρησε
     <string name="onboarding_human_agreement_legal">Αποδέχομαι τους %1$s και αναγνωρίζω την %2$s.</string>
     <string name="onboarding_terms_of_use">Όροι Χρήσης</string>
     <string name="onboarding_privacy_policy">Πολιτική Απορρήτου</string>
-    <string name="onboarding_cred_open">Ανοιχτός κώδικας</string>
-    <string name="onboarding_cred_ads">Χωρίς διαφημίσεις</string>
-    <string name="onboarding_cred_track">Χωρίς ιχνηλάτες</string>
     <string name="onboarding_mini_torch">Φακός</string>
-    <string name="onboarding_mini_torch_desc">Φακός, στροβοσκόπιο και λειτουργίες SOS.</string>
-    <string name="onboarding_mini_qr">Σαρωτής QR</string>
-    <string name="onboarding_mini_qr_desc">Σαρώστε κωδικούς QR και αποθηκεύστε τις σαρώσεις στις Εγγραφές.</string>
     <string name="onboarding_permissions_kicker">ΠΡΟΣΒΑΣΗ // ΑΠΑΙΤΕΙΤΑΙ</string>
     <string name="onboarding_human_kicker">ΟΡΚΟΣ // ΚΑΝΟΝΕΣ ΧΡΗΣΗΣ</string>
-    <string name="onboarding_dossier_kicker">FADCAM // ΙΔΙΩΤΙΚΟΣ ΚΑΤΑΓΡΑΦΕΑΣ</string>
-    <string name="onboarding_dossier_title">Ο νούμερο 1 καταγραφέας βίντεο στο παρασκήνιο.</string>
-    <string name="onboarding_dossier_lede">Με την Hybrid MP4 ροή του FadCam. Οι εγγραφές σας αντέχουν σε κρασαρίσματα, άδειες μπαταρίες και ξαφνικούς τερματισμούς — αναπαράγονται μέχρι το τελευταίο δευτερόλεπτο.</string>
-    <string name="onboarding_capabilities_kicker">FADCAM // ΣΟΥΙΤΑ ΠΟΛΥΜΕΣΩΝ</string>
-    <string name="onboarding_capabilities_title">Ώρα να απεγκαταστήσετε\nμερικές εφαρμογές.</string>
-    <string name="onboarding_capabilities_lede">Το FadCam κάνει και τις δικές τους δουλειές. Ναι, όλες. Χωρίς ιχνηλάτες ή σκοτεινά μοτίβα.</string>
-    <string name="onboarding_feature_background_title">Εγγραφή στο παρασκήνιο</string>
-    <string name="onboarding_feature_background_desc">Εγγράψτε ακόμη και με κλειστή οθόνη, χάρη στην τεχνολογία Hybrid MP4 που αντέχει σε κρασαρίσματα.</string>
-    <string name="onboarding_feature_screen_title">Εγγραφή οθόνης</string>
-    <string name="onboarding_feature_screen_desc">Εγγράψτε την οθόνη σας με εργαλεία σχεδίασης, επίπεδα και σελίδες.</string>
-    <string name="onboarding_feature_editor_title">Επεξεργαστής βίντεο</string>
-    <string name="onboarding_feature_editor_desc">Κόψτε, διαιρέστε, περικόψτε, αντιγράψτε ή σιγάστε κλιπ.</string>
-    <string name="onboarding_feature_motion_title">Ανίχνευση κίνησης</string>
-    <string name="onboarding_feature_motion_desc">Εγγράφει μόνο όταν ανιχνεύεται κίνηση. Παύει όταν σταματήσει.</string>
-    <string name="onboarding_feature_forensic_title">Εγκληματολογική νοημοσύνη</string>
-    <string name="onboarding_feature_forensic_desc">Η AI στη συσκευή ανιχνεύει άτομα και αντικείμενα. Αποθηκεύονται ως αποδεικτικά στοιχεία.</string>
-    <string name="onboarding_feature_remote_title">Απομακρυσμένο CCTV</string>
-    <string name="onboarding_feature_remote_desc">Μετατρέψτε το τηλέφωνό σας σε κάμερα κλειστού κυκλώματος (CCTV). Κάντε ζωντανή μετάδοση και ελέγξτε την από απόσταση.</string>
-    <string name="onboarding_feature_bodycam_solo_desc">Φορέστε την για προσωπική ασφάλεια και εγγραφή χωρίς χέρια.</string>
-    <string name="onboarding_feature_dashcam_desc">Εγγράψτε τον δρόμο ή motovlogs ομαλά με σταθεροποίηση βίντεο.</string>
-    <string name="onboarding_scroll_hint">Κάντε κύλιση για περισσότερα</string>
-    <string name="onboarding_scroll_short">Κύλιση</string>
     <string name="onboarding_back">Πίσω</string>
     <string name="onboarding_next">Επόμενο</string>
     <string name="onboarding_done">Τέλος</string>
-    <string name="onboarding_mini_heading">Και δεν τελειώσαμε ακόμα.</string>
-    <string name="onboarding_mini_support">Μίνι εφαρμογές. Καθημερινά εργαλεία, ενσωματωμένα στο FadCam.</string>
-    <string name="onboarding_mini_more">Περισσότερες μίνι εφαρμογές έρχονται σύντομα.</string>
-    <string name="onboarding_payoff_title">%1$d Εργασίες. Ένα FadCam.</string>
-    <string name="onboarding_payoff_support">Ώρα να αποχαιρετήσετε αυτές τις επιπλέον εφαρμογές.</string>
-    <string name="onboarding_lite_full_note">Το FadCam Full αντικαθιστά 10 εφαρμογές.</string>
     <string name="onboarding_demo_person">ΑΤΟΜΟ</string>
     <string name="onboarding_demo_evidence_gallery">ΣΥΛΛΟΓΗ ΑΠΟΔΕΙΞΕΩΝ</string>
     <string name="onboarding_demo_saved">ΑΠΟΘΗΚΕΥΜΕΝΟ</string>
     <string name="onboarding_demo_car">ΑΥΤΟΚΙΝΗΤΟ</string>
     <string name="onboarding_demo_knife">ΜΑΧΑΙΡΙ</string>
-    <string name="onboarding_swipe_instruction">Σύρετε για να συνεχίσετε</string>
     <string name="onboarding_camera">Κάμερα</string>
     <string name="onboarding_storage">Αποθήκευση</string>
     <string name="onboarding_open_settings">Άνοιγμα ρυθμίσεων</string>
-    <!-- Onboarding mascot: casual localized hello (the Salam stays untranslated). -->
-    <string name="onboarding_mascot_greeting_casual">Γεια!</string>
     <string name="zoom_lens_unavailable_banner">Αυτό το τηλέφωνο δεν εκθέτει την υπερευρυγώνια κάμερα στις εφαρμογές. Το zoom κάτω από 1.0x θα παραμένει στο 1.0x.</string>
     <string name="records_display_group_title">Εμφάνιση</string>
 

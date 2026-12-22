@@ -190,7 +190,7 @@
     <string name="setting_debug_title">تسجيل التصحيح</string>
     <!-- Onboarding Settings -->
     <string name="setting_onboarding_title">عرض التوجيه عند التشغيل التالي</string>
-    <string name="note_onboarding">قم بالتفعيل لرؤية مقدمة التطبيق ودليل الأذونات في المرة القادمة التي تفتح فيها FadCam.</string>
+    <string name="note_onboarding">اعرض الأذونات وقواعد الاستخدام عند فتح FadCam في المرة القادمة.</string>
     <!-- Auto Update Settings -->
     <string name="setting_auto_update_check_title">فحص التحديثات التلقائي عند بدء التشغيل</string>
     <string name="note_auto_update_check">عند التفعيل، يتحقق FadCam من GitHub بحثًا عن إصدار أحدث. يعمل فقط عند فتح التطبيق، بحد أقصى مرة واحدة في الساعة — ولا يعمل أبدًا في الخلفية.\n\nالفحص هو طلب GET عادي إلى تغذية الإصدارات العامة لهذا التطبيق. لا يتم إرسال أي شيء عنك: لا حساب، ولا معرّف، ولا تحليلات. اضغط لرؤية التغذية نفسها التي يقرأها التطبيق:\n[github.com/anonfaded/%1$s/releases.atom](https://github.com/anonfaded/%1$s/releases.atom)\n\nيذهب هذا الطلب إلى GitHub، لذا تنطبق عليه سياسة خصوصية GitHub — لا سياسة FadCam.\n(الافتراضي: مفعل)</string>
@@ -4134,57 +4134,20 @@
     <string name="onboarding_human_agreement_legal">أوافق على %1$s وأقرّ بأنني اطلعت على %2$s.</string>
     <string name="onboarding_terms_of_use">شروط الاستخدام</string>
     <string name="onboarding_privacy_policy">سياسة الخصوصية</string>
-    <string name="onboarding_cred_open">مفتوح المصدر</string>
-    <string name="onboarding_cred_ads">بلا إعلانات</string>
-    <string name="onboarding_cred_track">بلا متتبعات</string>
     <string name="onboarding_mini_torch">المصباح</string>
-    <string name="onboarding_mini_torch_desc">المصباح والوميض وأوضاع SOS.</string>
-    <string name="onboarding_mini_qr">ماسح QR</string>
-    <string name="onboarding_mini_qr_desc">امسح رموز QR واحفظ عمليات المسح في التسجيلات.</string>
     <string name="onboarding_permissions_kicker">الوصول // مطلوب</string>
     <string name="onboarding_human_kicker">قسم // قواعد الاستخدام</string>
-    <string name="onboarding_dossier_kicker">FADCAM // مسجّل خاص</string>
-    <string name="onboarding_dossier_title">مسجّل الفيديو رقم ١ في الخلفية.</string>
-    <string name="onboarding_dossier_lede">مدعوم بخط أنابيب Hybrid MP4 من FadCam. تسجيلاتك تصمد أمام الأعطال والبطاريات الفارغة والإغلاق المفاجئ — قابلة للتشغيل حتى آخر ثانية.</string>
-    <string name="onboarding_capabilities_kicker">FADCAM // حزمة الوسائط المتعددة</string>
-    <string name="onboarding_capabilities_title">حان وقت إزالة\nبعض التطبيقات.</string>
-    <string name="onboarding_capabilities_lede">FadCam يقوم بمهامها أيضًا. نعم، كلها. بلا أي متتبعات أو أنماط خادعة.</string>
-    <string name="onboarding_feature_background_title">التسجيل في الخلفية</string>
-    <string name="onboarding_feature_background_desc">سجّل حتى مع إطفاء الشاشة، بفضل تقنية Hybrid MP4 المقاومة للأعطال.</string>
-    <string name="onboarding_feature_screen_title">تسجيل الشاشة</string>
-    <string name="onboarding_feature_screen_desc">سجّل شاشتك بأدوات الرسم والطبقات والصفحات.</string>
-    <string name="onboarding_feature_editor_title">محرر الفيديو</string>
-    <string name="onboarding_feature_editor_desc">اقتطع، قسّم، اقتص، كرّر أو اكتم المقاطع.</string>
-    <string name="onboarding_feature_motion_title">اكتشاف الحركة</string>
-    <string name="onboarding_feature_motion_desc">يسجّل فقط عند اكتشاف الحركة. يتوقف مؤقتًا عند توقفها.</string>
-    <string name="onboarding_feature_forensic_title">استخبارات جنائية</string>
-    <string name="onboarding_feature_forensic_desc">يكتشف الذكاء الاصطناعي على الجهاز الأشخاص والأجسام. ويُحفظ كدليل.</string>
-    <string name="onboarding_feature_remote_title">مراقبة CCTV عن بُعد</string>
-    <string name="onboarding_feature_remote_desc">حوّل هاتفك إلى كاميرا دائرة تلفزيونية مغلقة (CCTV). بثّ مباشر وتحكّم عن بُعد.</string>
-    <string name="onboarding_feature_bodycam_solo_desc">ارتدها للأمان الشخصي والتسجيل دون استخدام اليدين.</string>
-    <string name="onboarding_feature_dashcam_desc">سجّل الطريق أو مقاطع الموتو بسلاسة مع تثبيت الفيديو.</string>
-    <string name="onboarding_scroll_hint">مرّر لرؤية المزيد</string>
-    <string name="onboarding_scroll_short">مرّر</string>
     <string name="onboarding_back">رجوع</string>
     <string name="onboarding_next">التالي</string>
     <string name="onboarding_done">تم</string>
-    <string name="onboarding_mini_heading">ولم ننتهِ بعد.</string>
-    <string name="onboarding_mini_support">تطبيقات مصغّرة. أدوات يومية مدمجة مباشرة في FadCam.</string>
-    <string name="onboarding_mini_more">المزيد من التطبيقات المصغّرة قريبًا.</string>
-    <string name="onboarding_payoff_title">%1$d مهام. FadCam واحد.</string>
-    <string name="onboarding_payoff_support">حان وقت توديع تلك التطبيقات الإضافية.</string>
-    <string name="onboarding_lite_full_note">FadCam Full يستبدل 10 تطبيقات.</string>
     <string name="onboarding_demo_person">شخص</string>
     <string name="onboarding_demo_evidence_gallery">معرض الأدلة</string>
     <string name="onboarding_demo_saved">محفوظ</string>
     <string name="onboarding_demo_car">سيارة</string>
     <string name="onboarding_demo_knife">سكين</string>
-    <string name="onboarding_swipe_instruction">اسحب للمتابعة</string>
     <string name="onboarding_camera">الكاميرا</string>
     <string name="onboarding_storage">التخزين</string>
     <string name="onboarding_open_settings">فتح الإعدادات</string>
-    <!-- Onboarding mascot: casual localized hello (the Salam stays untranslated). -->
-    <string name="onboarding_mascot_greeting_casual">أهلًا!</string>
     <string name="zoom_lens_unavailable_banner">هذا الهاتف لا يتيح كاميرا واسعة الزاوية للتطبيقات. التقريب أقل من 1.0x سيبقى عند 1.0x.</string>
     <string name="records_display_group_title">العرض</string>
 

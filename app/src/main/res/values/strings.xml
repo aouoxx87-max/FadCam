@@ -1308,7 +1308,7 @@
 
     <!-- Fix Start: Add onboarding toggle strings -->
     <string name="setting_onboarding_title">Show Intro</string>
-    <string name="note_onboarding">Enable to see the app introduction and permissions guide the next time you open FadCam.</string>
+    <string name="note_onboarding">Show permissions and the house rules the next time you open FadCam.</string>
     <!-- Fix End: Add onboarding toggle strings -->
 
 
@@ -1615,61 +1615,16 @@
     <!-- Onboarding Strings -->
 
 
-    <!-- Onboarding slide 02 mini apps -->
-
-    <string name="onboarding_cred_open">Open source</string>
-    <string name="onboarding_cred_ads">No ads</string>
-    <string name="onboarding_cred_track">No trackers</string>
     <string name="onboarding_mini_torch">Flashlight</string>
-    <string name="onboarding_mini_torch_desc">Flashlight, strobe, and SOS modes.</string>
-    <string name="onboarding_mini_qr">QR scanner</string>
-    <string name="onboarding_mini_qr_desc">Scan QR codes and save scans to Records.</string>
     <string name="onboarding_permissions_kicker">ACCESS // REQUIRED</string>
     <string name="onboarding_permissions_page" translatable="false">01 / 02</string>
     <string name="onboarding_human_kicker">OATH // RULES OF USE</string>
     <string name="onboarding_human_page" translatable="false">02 / 02</string>
 
-    <!-- Dossier onboarding (slides 01-02) -->
-    <string name="onboarding_dossier_kicker">FADCAM // PRIVATE RECORDER</string>
-    <string name="onboarding_dossier_page" translatable="false">01 / 04</string>
-    <string name="onboarding_dossier_title">The #1 background video recorder.</string>
-    <string name="onboarding_dossier_lede">Powered by FadCam\'s Hybrid MP4 pipeline. Your recordings survive crashes, dead batteries, and sudden shutdowns — playable right up to the last second.</string>
 
-    <!-- Slide 02: multimedia suite -->
-    <string name="onboarding_capabilities_kicker">FADCAM // MULTIMEDIA SUITE</string>
-    <string name="onboarding_capabilities_page" translatable="false">02 / 04</string>
-    <string name="onboarding_capabilities_title">Time to uninstall\na few apps.</string>
-    <string name="onboarding_capabilities_lede">FadCam does their jobs too. Yes, all of these. Without any trackers or dark patterns.</string>
-
-    <string name="onboarding_feature_background_title">Background recording</string>
-    <string name="onboarding_feature_background_desc">Record even with the screen off, powered by crash-resistant Hybrid MP4 technology.</string>
-    <string name="onboarding_feature_screen_title">Screen recording</string>
-    <string name="onboarding_feature_screen_desc">Record your screen with drawing tools, layers, and pages.</string>
-    <string name="onboarding_feature_editor_title">Video editor</string>
-    <string name="onboarding_feature_editor_desc">Trim, split, crop, duplicate, or mute clips.</string>
-    <string name="onboarding_feature_motion_title">Motion detection</string>
-    <string name="onboarding_feature_motion_desc">Records only when movement is detected. Pauses when it stops.</string>
-    <string name="onboarding_feature_forensic_title">Forensic intelligence</string>
-    <string name="onboarding_feature_forensic_desc">On-device AI detects people and objects. Saved as evidence.</string>
-    <string name="onboarding_feature_remote_title">Remote CCTV</string>
-    <string name="onboarding_feature_remote_desc">Turn your phone into a Closed-Circuit Television (CCTV) camera. Live stream and control it remotely.</string>
-    <string name="onboarding_feature_bodycam_solo_title" translatable="false">Bodycam</string>
-    <string name="onboarding_feature_bodycam_solo_desc">Wear it for personal security and hands-free recording.</string>
-    <string name="onboarding_feature_dashcam_title" translatable="false">Dashcam</string>
-    <string name="onboarding_feature_dashcam_desc">Record the road or motovlogs smoothly with video stabilization.</string>
-
-    <string name="onboarding_scroll_hint">Scroll for more</string>
-    <string name="onboarding_scroll_short">Scroll</string>
     <string name="onboarding_back">Back</string>
     <string name="onboarding_next">Next</string>
     <string name="onboarding_done">Done</string>
-    <string name="onboarding_mini_heading">And we\'re not done yet.</string>
-    <string name="onboarding_mini_support">Mini apps. Everyday tools, built right into FadCam.</string>
-    <string name="onboarding_mini_more">More mini apps coming soon.</string>
-
-    <string name="onboarding_payoff_title">%1$d Jobs. One FadCam.</string>
-    <string name="onboarding_payoff_support">Time to say goodbye to those extra apps.</string>
-    <string name="onboarding_lite_full_note">FadCam Full replaces 10 apps.</string>
     <string name="onboarding_demo_person">PERSON</string>
 
 
@@ -1680,8 +1635,6 @@
     <string name="onboarding_demo_evidence_gallery">EVIDENCE GALLERY</string>
     <string name="onboarding_demo_saved">SAVED</string>
     <string name="onboarding_demo_qr_value" translatable="false">fadseclab.com</string>
-
-    <string name="onboarding_swipe_instruction">Swipe to continue</string>
     <string name="onboarding_camera">Camera</string>
     <string name="onboarding_microphone">Microphone</string>
     <string name="onboarding_storage">Storage</string>
@@ -2981,8 +2934,6 @@
     <string name="pro_glyph_no_nags" translatable="false">notifications_off</string>
     <string name="pro_glyph_fan" translatable="false">favorite</string>
 
-    <!-- Onboarding mascot: casual localized hello (the Salam stays untranslated). -->
-    <string name="onboarding_mascot_greeting_casual">Hi!</string>
     <plurals name="open_source_licenses_library_count">
         <item quantity="one">%1$d library</item>
         <item quantity="other">%1$d libraries</item>
