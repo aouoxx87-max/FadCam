@@ -6,6 +6,8 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
@@ -39,6 +41,10 @@ public class WatchMainActivity extends AppCompatActivity {
     private ViewPager2 viewPager;
     private final View[] dots = new View[PAGE_COUNT];
     private boolean uiInitialized = false;
+    private final ActivityResultLauncher<Intent> onboarding = registerForActivityResult(
+            new ActivityResultContracts.StartActivityForResult(), result -> {
+                if (SharedPreferencesManager.getInstance(this).isShowOnboarding()) finish();
+            });
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -77,15 +83,20 @@ public class WatchMainActivity extends AppCompatActivity {
         FLog.d("WatchMainActivity", "Should show onboarding: " + showOnboarding);
 
         if (showOnboarding) {
-            // User has NOT completed onboarding yet - show full onboarding first
-            Intent intent = new Intent(this, OnboardingActivity.class);
-            startActivity(intent);
-            // Don't finish - let OnboardingActivity return here when completed
+            if (savedInstanceState == null || !savedInstanceState.getBoolean("awaitingOnboarding")) {
+                onboarding.launch(new Intent(this, OnboardingActivity.class));
+            }
             return;
         }
 
         // Onboarding completed, initialize UI
         initializeUI();
+    }
+
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle state) {
+        super.onSaveInstanceState(state);
+        state.putBoolean("awaitingOnboarding", !uiInitialized);
     }
 
     @Override

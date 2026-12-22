@@ -17,9 +17,8 @@ import androidx.fragment.app.Fragment;
 
 import com.fadcam.R;
 import com.fadcam.SharedPreferencesManager;
-import com.github.appintro.SlidePolicy;
 
-public class OnboardingPermissionsFragment extends Fragment implements SlidePolicy {
+public class OnboardingPermissionsFragment extends Fragment {
     private SharedPreferences history;
     private String pending;
     private boolean skipCamera;
@@ -51,7 +50,8 @@ public class OnboardingPermissionsFragment extends Fragment implements SlidePoli
         skipCamera = history.getBoolean("skipCamera", false);
         skipMic = history.getBoolean("skipMic", false);
         if (state != null) {
-            pending = state.getString("pending");
+            String step = state.getString("pending");
+            if (CaptureAccess.CAMERA.equals(step) || CaptureAccess.AUDIO.equals(step)) pending = step;
         }
     }
 
@@ -80,6 +80,7 @@ public class OnboardingPermissionsFragment extends Fragment implements SlidePoli
     }
 
     private void start(String step) {
+        if (pending != null) return;
         if (step == null) {
             skipCamera = skipMic = false;
             history.edit().remove("skipCamera").remove("skipMic").apply();
@@ -122,7 +123,6 @@ public class OnboardingPermissionsFragment extends Fragment implements SlidePoli
         });
         ((TextView) view.findViewById(R.id.permission_continue)).setText(
                 step == null ? R.string.access_continue : R.string.access_later);
-        ((OnboardingActivity) requireActivity()).onPermissionsStateChanged();
     }
 
     private boolean needsSettings(String step) {
@@ -144,19 +144,12 @@ public class OnboardingPermissionsFragment extends Fragment implements SlidePoli
         status.setTextColor(requireContext().getColor(available ? R.color.onboarding_success : R.color.light_muted));
     }
 
-    public void onSlideShown() {
-        history.edit().putBoolean("in_progress", true).apply();
-        render();
-    }
-
     @Override
     public void onResume() {
         super.onResume();
+        history.edit().putBoolean("in_progress", true).apply();
         render();
     }
-
-    @Override public boolean isPolicyRespected() { return true; }
-    @Override public void onUserIllegallyRequestedNextPage() {}
 
     public void refreshLanguage() {
         if (getView() == null) return;

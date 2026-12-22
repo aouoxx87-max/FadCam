@@ -32,7 +32,7 @@ import com.fadcam.R;
 import com.google.android.material.button.MaterialButton;
 
 /**
- * Onboarding slide 04: two honest agreements in one premium panel.
+ * Two independent agreements on the rules page.
  *
  * <p>Each row is the toggle target. Inside the legal row, the Terms and Privacy
  * spans keep their own taps: a link opens the document and never changes the
@@ -95,16 +95,15 @@ public class OnboardingHumanFragment extends Fragment {
         row1.setOnClickListener(v -> setResponsible(!agreedResponsible));
         row2.setOnClickListener(v -> setLegal(!agreedLegal));
 
-        continueButton.setOnClickListener(v -> {
-            if (getActivity() instanceof OnboardingActivity) {
-                ((OnboardingActivity) getActivity()).finishOnboarding();
-            } else {
-                requireActivity().finish();
-            }
-        });
+        continueButton.setOnClickListener(v ->
+                ((OnboardingActivity) requireActivity()).tryFinishOnboarding());
 
         render();
         return view;
+    }
+
+    boolean hasAgreed() {
+        return agreedResponsible && agreedLegal;
     }
 
     private void setResponsible(boolean checked) {
@@ -131,7 +130,7 @@ public class OnboardingHumanFragment extends Fragment {
                 : R.drawable.placeholder_checkbox_outline);
         icon2.setImageTintList(ColorStateList.valueOf(agreedLegal ? gold : ink));
 
-        boolean ready = agreedResponsible && agreedLegal;
+        boolean ready = hasAgreed();
         continueButton.setEnabled(ready);
         continueButton.setAlpha(ready ? 1f : 0.6f);
 

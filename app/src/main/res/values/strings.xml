@@ -1625,9 +1625,9 @@
     <string name="onboarding_mini_qr">QR scanner</string>
     <string name="onboarding_mini_qr_desc">Scan QR codes and save scans to Records.</string>
     <string name="onboarding_permissions_kicker">ACCESS // REQUIRED</string>
-    <string name="onboarding_permissions_page" translatable="false">03 / 04</string>
+    <string name="onboarding_permissions_page" translatable="false">01 / 02</string>
     <string name="onboarding_human_kicker">OATH // RULES OF USE</string>
-    <string name="onboarding_human_page" translatable="false">04 / 04</string>
+    <string name="onboarding_human_page" translatable="false">02 / 02</string>
 
     <!-- Dossier onboarding (slides 01-02) -->
     <string name="onboarding_dossier_kicker">FADCAM // PRIVATE RECORDER</string>
