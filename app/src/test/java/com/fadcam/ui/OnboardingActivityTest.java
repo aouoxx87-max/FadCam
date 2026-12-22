@@ -5,8 +5,10 @@ import static com.fadcam.ui.OnboardingActivity.Page.RULES;
 import static org.junit.Assert.*;
 import static org.robolectric.Shadows.shadowOf;
 
+import android.app.Activity;
 import android.app.Application;
 import android.content.Context;
+import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.view.KeyEvent;
@@ -22,6 +24,7 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 
 @RunWith(RobolectricTestRunner.class)
@@ -152,5 +155,41 @@ public class OnboardingActivityTest {
         assertFalse(activity.findViewById(R.id.btn_human_continue).isEnabled());
         activity.findViewById(R.id.checkbox_row_1).performClick();
         assertTrue(activity.findViewById(R.id.btn_human_continue).isEnabled());
+    }
+
+    @Test
+    public void cancellingOnboardingClosesEmptyWatchHost() {
+        var controller = Robolectric.buildActivity(WatchMainActivity.class).setup();
+        WatchMainActivity host = controller.get();
+        var pending = shadowOf(host).getNextStartedActivityForResult();
+        assertEquals(OnboardingActivity.class.getName(), pending.intent.getComponent().getClassName());
+        controller.recreate();
+        host = controller.get();
+        assertNull(shadowOf(host).getNextStartedActivityForResult());
+        host.getActivityResultRegistry().dispatchResult(pending.requestCode, Activity.RESULT_CANCELED, new Intent());
+        assertTrue(host.isFinishing());
+    }
+
+    @Test
+    public void watchCompletionSkipsUpdateScreenAndRetainsPermissionHistory() {
+        shadowOf(RuntimeEnvironment.getApplication().getPackageManager())
+                .setSystemFeature(PackageManager.FEATURE_WATCH, true);
+        OnboardingActivity activity = Robolectric.buildActivity(OnboardingActivity.class).setup().get();
+        var history = activity.getSharedPreferences("onboarding_permissions", Context.MODE_PRIVATE);
+        history.edit().putBoolean("skipCamera", true).putBoolean("skipMic", true)
+                .putBoolean("requested." + CaptureAccess.CAMERA, true)
+                .putBoolean(CaptureAccess.CAMERA, true).apply();
+        ViewPager pager = activity.findViewById(com.github.appintro.R.id.view_pager);
+        pager.setCurrentItem(1, false);
+        activity.findViewById(R.id.checkbox_row_1).performClick();
+        activity.findViewById(R.id.checkbox_row_2).performClick();
+        activity.findViewById(R.id.btn_human_continue).performClick();
+        assertTrue(activity.isFinishing());
+        assertNull(shadowOf(activity).getNextStartedActivity());
+        assertFalse(history.contains("in_progress"));
+        assertFalse(history.contains("skipCamera"));
+        assertFalse(history.contains("skipMic"));
+        assertTrue(history.getBoolean("requested." + CaptureAccess.CAMERA, false));
+        assertTrue(history.getBoolean(CaptureAccess.CAMERA, false));
     }
 }
