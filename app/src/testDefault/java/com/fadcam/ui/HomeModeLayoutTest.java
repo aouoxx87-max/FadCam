@@ -118,6 +118,9 @@ public class HomeModeLayoutTest {
         var screen = new FadRecHomeFragment();
         manager.beginTransaction().add(android.R.id.content, screen).commitNow();
         View root = screen.requireView();
+        assertTrue(root.findViewById(R.id.fadcast_nearby).isShown());
+        assertTrue(root.findViewById(R.id.screenMic).isEnabled());
+        assertTrue(root.findViewById(R.id.screenMenu).isEnabled());
         root.findViewById(R.id.screenFold).performClick();
         assertEquals(View.GONE, root.findViewById(R.id.screenMetrics).getVisibility());
         manager.beginTransaction().detach(screen).commitNow();

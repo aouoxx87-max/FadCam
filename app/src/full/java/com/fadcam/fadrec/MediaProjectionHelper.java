@@ -22,15 +22,15 @@ public final class MediaProjectionHelper {
         return manager == null ? null : manager.createScreenCaptureIntent();
     }
 
-    public boolean startScreenRecording(int resultCode, Intent data, boolean silent) {
+    public boolean startScreenRecording(String request, int resultCode, Intent data, boolean silent) {
         Intent start = grant(Constants.INTENT_ACTION_START_SCREEN_RECORDING, resultCode, data)
                 .putExtra(Constants.EXTRA_SCREEN_RECORDING_FORCE_NO_AUDIO, silent);
-        return send(start, true);
+        return sendGrant(start, request, ProjectionLease.Kind.RECORD);
     }
 
-    public boolean startScreenPreview(int resultCode, Intent data, Surface surface, int width, int height) {
+    public boolean startScreenPreview(String request, int resultCode, Intent data, Surface surface, int width, int height) {
         Intent preview = grant(Constants.INTENT_ACTION_START_SCREEN_PREVIEW_ONLY, resultCode, data);
-        return send(withSurface(preview, surface, width, height), true);
+        return sendGrant(withSurface(preview, surface, width, height), request, ProjectionLease.Kind.PREVIEW);
     }
 
     public boolean updateScreenPreviewSurface(Surface surface, int width, int height) {
@@ -58,6 +58,13 @@ public final class MediaProjectionHelper {
 
     private Intent withSurface(Intent intent, Surface surface, int width, int height) {
         return intent.putExtra("SURFACE", surface).putExtra("SURFACE_WIDTH", width).putExtra("SURFACE_HEIGHT", height);
+    }
+
+    private boolean sendGrant(Intent intent, String id, ProjectionLease.Kind kind) {
+        if (!ProjectionLease.PROCESS.post(id, kind)) return false;
+        boolean sent = send(intent.putExtra(ProjectionLease.EXTRA, id), true);
+        if (!sent) ProjectionLease.PROCESS.rejectPosted(id);
+        return sent;
     }
 
     private boolean send(Intent intent, boolean start) {

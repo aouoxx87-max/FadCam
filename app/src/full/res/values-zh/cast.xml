@@ -1,0 +1,9 @@
+<resources>
+    <string name="fadcast_to_mac">投屏到 Mac</string>
+    <string name="fadcast_scan">扫描附近设备</string>
+    <string name="fadcast_pair_only">可与附近 Mac 配对。媒体传输尚无法限定到所选对端，暂不开放投屏。不共享画面、声音或文件。</string>
+    <string name="fadcast_paired">配对完成。限定对端的媒体引擎不可用，未共享屏幕。</string>
+    <string name="fadcast_projection_busy">已有采集或投屏正在授权或运行。请先结束该会话。</string>
+    <string name="fadcast_recording_unavailable">投屏期间不能录屏</string>
+    <string name="fadcast_stop">结束投屏</string>
+</resources>

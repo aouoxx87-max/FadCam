@@ -36,6 +36,7 @@ import com.fadcam.Constants;
 import com.fadcam.R;
 import com.fadcam.SharedPreferencesManager;
 import com.fadcam.fadrec.MediaProjectionHelper;
+import com.fadcam.fadrec.ProjectionLease;
 import com.fadcam.fadrec.ScreenRecordingState;
 import com.fadcam.fadrec.ScreenSession;
 import com.fadcam.fadrec.services.ScreenRecordingService;
@@ -57,9 +58,11 @@ public final class FadRecHomeFragment extends Fragment implements TextureView.Su
     private View fold, sleep, paused, hint;
     private MaterialButton primary, stop, mic, menu;
     private TextView duration;
+    private android.widget.Button castStop;
     private TextureView texture;
     private Surface surface;
     private Intent previewGrant;
+    private String previewLease;
     private boolean requestingPreview, requestingOverlay, waitingMenu, pending, showPreview, bound;
     private long boundSession, previewOrigin;
     private ScreenSession session = ScreenSession.IDLE;
@@ -69,11 +72,13 @@ public final class FadRecHomeFragment extends Fragment implements TextureView.Su
     private final ActivityResultLauncher<Intent> previewPermission = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(), result -> {
                 requestingPreview = false;
-                if (result.getResultCode() == Activity.RESULT_OK && result.getData() != null
+                if (ProjectionLease.PROCESS.waiting(previewLease, ProjectionLease.Kind.PREVIEW) && result.getResultCode() == Activity.RESULT_OK && result.getData() != null
                         && previewOrigin == ScreenRecordingService.snapshot().id()) {
                     previewGrant = result.getData();
                     startPreviewWhenReady();
                 } else {
+                    ProjectionLease.PROCESS.cancelWait(previewLease);
+                    previewLease = null;
                     toast(R.string.fadrec_permission_denied);
                 }
                 render();
@@ -91,6 +96,8 @@ public final class FadRecHomeFragment extends Fragment implements TextureView.Su
         @Override public void onReceive(Context context, Intent intent) {
             if (Constants.BROADCAST_ON_SCREEN_RECORDING_STATE_CALLBACK.equals(intent.getAction())) {
                 reconcile();
+            } else if (com.fadcam.fadrec.cast.CastProjectionService.STATE.equals(intent.getAction())) {
+                render();
             } else {
                 syncMenu();
             }
@@ -105,7 +112,8 @@ public final class FadRecHomeFragment extends Fragment implements TextureView.Su
         projection = new MediaProjectionHelper(requireContext().getApplicationContext());
         consent.restore(saved);
         if (saved != null) {
-            requestingPreview = saved.getBoolean("requestingPreview");
+            previewLease = saved.getString("previewLease");
+            requestingPreview = saved.getBoolean("requestingPreview") && ProjectionLease.PROCESS.waiting(previewLease, ProjectionLease.Kind.PREVIEW);
             previewOrigin = saved.getLong("previewOrigin");
             requestingOverlay = saved.getBoolean("requestingOverlay");
             showPreview = saved.getBoolean("showPreview");
@@ -116,6 +124,7 @@ public final class FadRecHomeFragment extends Fragment implements TextureView.Su
     @Override public void onSaveInstanceState(@NonNull Bundle out) {
         super.onSaveInstanceState(out);
         consent.save(out);
+        out.putString("previewLease", previewLease);
         out.putBoolean("requestingPreview", requestingPreview);
         out.putLong("previewOrigin", previewOrigin);
         out.putBoolean("requestingOverlay", requestingOverlay);
@@ -134,6 +143,7 @@ public final class FadRecHomeFragment extends Fragment implements TextureView.Su
         bind(root);
         getParentFragmentManager().addOnBackStackChangedListener(backStack);
         IntentFilter filter = new IntentFilter(Constants.BROADCAST_ON_SCREEN_RECORDING_STATE_CALLBACK);
+        filter.addAction(com.fadcam.fadrec.cast.CastProjectionService.STATE);
         for (String event : new String[]{"ANNOTATION_SERVICE_READY", "ANNOTATION_SERVICE_STOPPED",
                 "ANNOTATION_SERVICE_PERMISSION_ERROR", "ACTION_SERVICE_TERMINATED"}) {
             filter.addAction("com.fadcam.fadrec." + event);
@@ -155,6 +165,25 @@ public final class FadRecHomeFragment extends Fragment implements TextureView.Su
         hint = root.findViewById(R.id.tvPreviewHint);
         texture = root.findViewById(R.id.textureView);
         texture.setSurfaceTextureListener(this);
+        // Full-only overlay: do not replace the original three actions or their focus targets.
+        android.widget.FrameLayout preview = (android.widget.FrameLayout) texture.getParent();
+        android.widget.Button cast = new android.widget.Button(requireContext());
+        cast.setId(R.id.fadcast_nearby);
+        cast.setText(R.string.fadcast_to_mac);
+        cast.setAllCaps(false);
+        preview.addView(cast, new android.widget.FrameLayout.LayoutParams(-2, -2,
+                android.view.Gravity.TOP | android.view.Gravity.END));
+        castStop = new android.widget.Button(requireContext());
+        castStop.setText(R.string.fadcast_stop);
+        castStop.setVisibility(View.GONE);
+        preview.addView(castStop, new android.widget.FrameLayout.LayoutParams(-2, -2, android.view.Gravity.TOP | android.view.Gravity.START));
+        castStop.setOnClickListener(v -> com.fadcam.fadrec.cast.CastProjectionService.stopFromPhone((String)v.getTag()));
+        cast.setOnClickListener(v -> {
+            FragmentManager fm = getChildFragmentManager();
+            if (!fm.isStateSaved() && fm.findFragmentByTag("fadcast.nearby") == null) {
+                new com.fadcam.fadrec.cast.CastSheet().showNow(fm, "fadcast.nearby");
+            }
+        });
         primary.setBackgroundTintList(null);
         primary.setOnClickListener(v -> mainAction());
         stop.setOnClickListener(v -> command(() -> projection.control(Constants.INTENT_ACTION_STOP_SCREEN_RECORDING)));
@@ -245,11 +274,15 @@ public final class FadRecHomeFragment extends Fragment implements TextureView.Su
     private void render() {
         if (getView() == null) return;
         boolean recording = session.state() == ScreenRecordingState.IN_PROGRESS;
-        boolean locked = pending || requestingPreview || previewGrant != null || consent.pending()
+        String liveCast = com.fadcam.fadrec.cast.CastProjectionService.currentId();
+        castStop.setTag(liveCast);
+        castStop.setVisibility(liveCast == null ? View.GONE : View.VISIBLE);
+        boolean castBusy = ProjectionLease.PROCESS.castBusy();
+        boolean locked = castBusy || pending || requestingPreview || previewGrant != null || consent.pending()
                 || session.starting() || session.state() == ScreenRecordingState.STOPPING;
         primary.setEnabled(!locked);
         primary.setAlpha(locked ? 0.55f : 1);
-        primary.setText(session.state() == ScreenRecordingState.STOPPING ? R.string.screen_stopping : !session.active() ? R.string.screen_start : recording ? R.string.screen_pause : R.string.button_resume);
+        primary.setText(castBusy ? R.string.fadcast_recording_unavailable : session.state() == ScreenRecordingState.STOPPING ? R.string.screen_stopping : !session.active() ? R.string.screen_start : recording ? R.string.screen_pause : R.string.button_resume);
         primary.setIconResource(session.state() == ScreenRecordingState.STOPPING ? R.drawable.stop_rounded : recording ? R.drawable.ic_pause_24 : R.drawable.play_button_rounded);
         primary.setBackgroundResource(recording ? R.drawable.camera_pause : R.drawable.camera_start);
         int tint = recording ? Color.rgb(31,41,55) : Color.WHITE;
@@ -303,8 +336,12 @@ public final class FadRecHomeFragment extends Fragment implements TextureView.Su
                 return;
             }
             previewOrigin = session.id();
+            previewLease = ProjectionLease.PROCESS.reserve(ProjectionLease.Kind.PREVIEW);
+            if (previewLease == null) { toast(R.string.fadcast_projection_busy); return; }
             requestingPreview = true;
-            previewPermission.launch(request);
+            try { previewPermission.launch(request); } catch (RuntimeException failure) {
+                ProjectionLease.PROCESS.cancelWait(previewLease); previewLease = null; requestingPreview = false; toast(R.string.fadrec_permission_denied);
+            }
         }
         render();
     }
@@ -314,7 +351,9 @@ public final class FadRecHomeFragment extends Fragment implements TextureView.Su
         Intent grant = previewGrant;
         previewGrant = null;
         bound = true;
-        command(() -> projection.startScreenPreview(Activity.RESULT_OK, grant, surface, texture.getWidth(), texture.getHeight()));
+        String request = previewLease;
+        previewLease = null;
+        command(() -> projection.startScreenPreview(request, Activity.RESULT_OK, grant, surface, texture.getWidth(), texture.getHeight()));
     }
 
     private void attach() {
@@ -463,7 +502,9 @@ public final class FadRecHomeFragment extends Fragment implements TextureView.Su
     }
 
     @Override public void onDestroy() {
-        consent.destroy();
+        boolean changing = getActivity() != null && requireActivity().isChangingConfigurations();
+        consent.destroy(changing);
+        if (!changing || !requestingPreview) ProjectionLease.PROCESS.cancelWait(previewLease);
         super.onDestroy();
     }
 

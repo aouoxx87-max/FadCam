@@ -13,7 +13,7 @@ public class TransparentPermissionActivity extends ComponentActivity {
     }
 
     @Override protected void onDestroy() {
-        consent.destroy();
+        consent.destroy(isChangingConfigurations());
         super.onDestroy();
     }
 

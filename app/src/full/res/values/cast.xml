@@ -1,0 +1,10 @@
+<resources>
+    <item name="fadcast_nearby" type="id" />
+    <string name="fadcast_to_mac">Cast to Mac</string>
+    <string name="fadcast_scan">Scan nearby</string>
+    <string name="fadcast_pair_only">Pair a nearby Mac. Screen sharing is unavailable until the media transport can be confined to that peer. No screen, sound or files are shared.</string>
+    <string name="fadcast_paired">Pairing complete. No screen shared: the confined media engine is unavailable.</string>
+    <string name="fadcast_projection_busy">Another capture or cast is pending or active. Stop it before starting a new session.</string>
+    <string name="fadcast_recording_unavailable">Recording unavailable while casting</string>
+    <string name="fadcast_stop">Stop casting</string>
+</resources>

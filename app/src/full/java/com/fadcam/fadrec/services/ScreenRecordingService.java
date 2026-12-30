@@ -61,6 +61,7 @@ import java.util.Locale;
 public class ScreenRecordingService extends Service {
     private static volatile ScreenSession latest = ScreenSession.IDLE;
     private long sessionId;
+    private String projectionLease;
     private boolean starting, revoked, muted;
     private String source = Constants.AUDIO_SOURCE_NONE;
     private int width, height, fps, bitrate;
@@ -185,6 +186,7 @@ public class ScreenRecordingService extends Service {
         boolean begin = Constants.INTENT_ACTION_START_SCREEN_RECORDING.equals(action)
                 || Constants.INTENT_ACTION_START_SCREEN_PREVIEW_ONLY.equals(action);
         if (!claim(intent, begin)) {
+            if (begin) com.fadcam.fadrec.ProjectionLease.PROCESS.rejectPosted(intent.getStringExtra(com.fadcam.fadrec.ProjectionLease.EXTRA));
             if (sessionId == 0) stopSelf(startId);
             return START_NOT_STICKY;
         }
@@ -205,6 +207,10 @@ public class ScreenRecordingService extends Service {
         if (starting || previewOnlyActive || recordingState != ScreenRecordingState.NONE || expected != latest.id()) {
             return false;
         }
+        String lease = intent.getStringExtra(com.fadcam.fadrec.ProjectionLease.EXTRA);
+        var kind = Constants.INTENT_ACTION_START_SCREEN_RECORDING.equals(intent.getAction()) ? com.fadcam.fadrec.ProjectionLease.Kind.RECORD : com.fadcam.fadrec.ProjectionLease.Kind.PREVIEW;
+        if (!com.fadcam.fadrec.ProjectionLease.PROCESS.consume(lease, kind)) return false;
+        projectionLease = lease;
         sessionId = SystemClock.elapsedRealtimeNanos();
         result = Result.NONE;
         revoked = false;
@@ -1414,6 +1420,7 @@ public class ScreenRecordingService extends Service {
             previewOnlyActive = starting = false;
             handleQueryRecordingState();
         }
+        com.fadcam.fadrec.ProjectionLease.PROCESS.release(projectionLease);
         super.onDestroy();
     }
 

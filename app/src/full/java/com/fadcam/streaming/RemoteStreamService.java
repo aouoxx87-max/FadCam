@@ -92,6 +92,11 @@ public class RemoteStreamService extends Service {
             return START_STICKY;
         }
         
+        if (!com.fadcam.fadrec.ProjectionLease.PROCESS.startRemote(this)) {
+            android.widget.Toast.makeText(this, com.fadcam.R.string.fadcast_projection_busy, android.widget.Toast.LENGTH_SHORT).show();
+            stopSelf(startId);
+            return START_NOT_STICKY;
+        }
         // Start foreground with notification
         androidx.core.app.ServiceCompat.startForeground(this, NOTIFICATION_ID, buildNotification("Ready. Start recording to begin streaming.", "http://..."), android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC);
         
@@ -158,6 +163,7 @@ public class RemoteStreamService extends Service {
         com.fadcam.Utils.stopForegroundCompat(this, true);
         
         super.onDestroy();
+        com.fadcam.fadrec.ProjectionLease.PROCESS.stopRemote(this);
     }
     
     @Nullable
@@ -173,6 +179,7 @@ public class RemoteStreamService extends Service {
      * Ensures the server is immediately updated without needing a service restart.
      */
     public void updateStreamingMode() {
+        if (!com.fadcam.fadrec.ProjectionLease.PROCESS.startRemote(this)) return;
         // Get current mode from preferences (0 = local, 1 = cloud)
         int streamingMode = getSharedPreferences("FadCamCloudPrefs", MODE_PRIVATE)
             .getInt("streaming_mode", 0);

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <activity android:name=".fadrec.cast.CastGrantActivity" android:exported="false" android:excludeFromRecents="true" />
+        <service android:name=".fadrec.cast.CastProjectionService" android:exported="false" android:foregroundServiceType="mediaProjection" />
+    </application>
+</manifest>

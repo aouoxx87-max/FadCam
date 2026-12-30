@@ -40,7 +40,11 @@ include(":app")
 // patch is on 1.8.0 breaks the muxer's hybrid finalization fixes (stsz/trun
 // handling). To upgrade: update media3-patched to the new version first, verify
 // the muxer patch still applies, then bump `media3` in gradle/libs.versions.toml.
-val media3PatchedPath = if (file("local.properties").exists()) {
+val media3PatchedPath = if (providers.gradleProperty("fadcastLocalDebug").orNull == "true") {
+    val path = providers.gradleProperty("fadcastMedia3Dir").get()
+    require(file(path).isDirectory) { "fadcastMedia3Dir must point to the public patched Media3 checkout" }
+    path
+} else if (file("local.properties").exists()) {
     val props = java.util.Properties()
     file("local.properties").inputStream().use { props.load(it) }
     props.getProperty("media3.patched.path", "/tmp/media3-patched")

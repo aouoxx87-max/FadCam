@@ -19,6 +19,7 @@ import com.fadcam.Constants;
 import com.fadcam.R;
 import com.fadcam.SharedPreferencesManager;
 import com.fadcam.fadrec.MediaProjectionHelper;
+import com.fadcam.fadrec.ProjectionLease;
 import com.fadcam.fadrec.services.ScreenRecordingService;
 import com.fadcam.ui.CaptureAccess;
 
@@ -32,18 +33,21 @@ final class RecordingConsent {
     private final Handler handler = new Handler(Looper.getMainLooper());
     private boolean waiting, silent, offeringSilent, releasing;
     private long deadline, origin;
+    private String lease;
 
     RecordingConsent(ActivityResultCaller caller, Supplier<Context> host, java.util.function.Consumer<Boolean> done) {
         this.host = host;
         this.done = done;
         audio = caller.registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {
+            if (!ProjectionLease.PROCESS.waiting(lease, ProjectionLease.Kind.RECORD)) { finish(); return; }
             if (granted) request(false);
             else offerSilent();
         });
         projection = caller.registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
-            if (waiting && origin == ScreenRecordingService.snapshot().id()
+            if (waiting && ProjectionLease.PROCESS.waiting(lease, ProjectionLease.Kind.RECORD) && origin == ScreenRecordingService.snapshot().id()
                     && result.getResultCode() == Activity.RESULT_OK && result.getData() != null) {
-                boolean sent = new MediaProjectionHelper(host.get()).startScreenRecording(result.getResultCode(), result.getData(), silent);
+                boolean sent = new MediaProjectionHelper(host.get()).startScreenRecording(lease, result.getResultCode(), result.getData(), silent);
+                lease = null;
                 waiting = silent = false;
                 done.accept(sent);
             } else {
@@ -68,13 +72,15 @@ final class RecordingConsent {
     }
 
     private void awaitRelease() {
-        if (!ScreenRecordingService.snapshot().previewOnly()) checkAudio();
+        if (!ScreenRecordingService.snapshot().previewOnly() && !ProjectionLease.PROCESS.previewBusy()) checkAudio();
         else if (android.os.SystemClock.elapsedRealtime() < deadline) handler.postDelayed(this::awaitRelease, 50);
         else finish();
     }
 
     private void checkAudio() {
         releasing = false;
+        lease = ProjectionLease.PROCESS.reserve(ProjectionLease.Kind.RECORD);
+        if (lease == null) { toast(R.string.fadcast_projection_busy); finish(); return; }
         Context context = host.get();
         if (ScreenRecordingService.isSessionActive() || ScreenRecordingService.snapshot().starting()) {
             finish();
@@ -107,6 +113,7 @@ final class RecordingConsent {
     }
 
     private void request(boolean withoutAudio) {
+        if (!ProjectionLease.PROCESS.waiting(lease, ProjectionLease.Kind.RECORD)) { finish(); return; }
         offeringSilent = false;
         silent = withoutAudio;
         origin = ScreenRecordingService.snapshot().id();
@@ -129,6 +136,8 @@ final class RecordingConsent {
     }
 
     private void finish() {
+        ProjectionLease.PROCESS.cancelWait(lease);
+        lease = null;
         waiting = silent = offeringSilent = releasing = false;
         done.accept(false);
     }
@@ -138,6 +147,8 @@ final class RecordingConsent {
         waiting = saved.getBoolean("waitingForProjection");
         silent = saved.getBoolean("silentRecording");
         origin = saved.getLong("recordOrigin");
+        lease = saved.getString("projectionLease");
+        if (waiting && !saved.getBoolean("releasingPreview") && !ProjectionLease.PROCESS.waiting(lease, ProjectionLease.Kind.RECORD)) { waiting = false; lease = null; return; }
         if (saved.getBoolean("offerSilent")) offerSilent();
         if (saved.getBoolean("releasingPreview")) beginAfterRelease();
     }
@@ -148,11 +159,13 @@ final class RecordingConsent {
         handler.post(this::awaitRelease);
     }
 
-    void destroy() {
+    void destroy(boolean changingConfiguration) {
+        if (!changingConfiguration) ProjectionLease.PROCESS.cancelWait(lease);
         handler.removeCallbacksAndMessages(null);
     }
 
     void save(Bundle out) {
+        out.putString("projectionLease", lease);
         out.putBoolean("waitingForProjection", waiting);
         out.putBoolean("silentRecording", silent);
         out.putLong("recordOrigin", origin);

@@ -1,0 +1,13 @@
+#!/bin/sh
+# Private launcher for the standalone lab build. Do not change shell/system Java defaults.
+set -eu
+D=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+bad(){ printf '%s\n' "$1" 'Set JAVA_HOME=/absolute/path/to/a/full/JDK-21 for this command only (e.g. a complete Temurin 21); a JRE or JBR without jlink cannot run AGP JdkImageTransform.' >&2; exit 2; }
+[ -n "${JAVA_HOME:-}" ] || bad 'JAVA_HOME is unset.'
+for tool in java javac jlink; do [ -x "$JAVA_HOME/bin/$tool" ] || bad "Selected JAVA_HOME lacks executable bin/$tool."; done
+[ -r "$JAVA_HOME/jmods/java.base.jmod" ] || bad 'Selected JAVA_HOME lacks jmods/java.base.jmod.'
+v=$("$JAVA_HOME/bin/java" -XshowSettings:properties -version 2>&1) || bad 'Selected java cannot start.'
+printf '%s\n' "$v" | grep -Eq '^[[:space:]]*java.specification.version = 21[[:space:]]*$' || bad 'Selected java is not JDK 21.'
+for tool in javac jlink; do version=$("$JAVA_HOME/bin/$tool" --version 2>&1) || bad "Selected $tool cannot start."; printf '%s\n' "$version" | grep -Eq '^(javac )?21([.+-]|$)' || bad "Selected $tool is not version 21."; done
+[ "${1:-}" != --check-jdk ] || exit 0
+exec "$JAVA_HOME/bin/java" -classpath "$D/gradle/wrapper/gradle-wrapper.jar" org.gradle.wrapper.GradleWrapperMain "-Dorg.gradle.java.home=$JAVA_HOME" -p "$D" "$@"

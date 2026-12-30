@@ -1,10 +1,14 @@
 import java.io.File
+import java.security.MessageDigest
 import java.util.Properties
 
 plugins {
     alias(libs.plugins.androidApplication)
     alias(libs.plugins.licenseReport)
 }
+
+// Explicit isolated checkout mode: only two internal debug variants are configured.
+val castLocalDebug = providers.gradleProperty("fadcastLocalDebug").orNull == "true"
 
 android {
     namespace = "com.fadcam"
@@ -78,22 +82,24 @@ android {
 
     signingConfigs {
         create("release") {
-            val props = Properties()
-            val propsFile = rootProject.file("local.properties")
-            require(propsFile.exists()) {
-                "local.properties is missing. It must define KEYSTORE_FILE, " +
-                    "KEYSTORE_PASSWORD, KEY_ALIAS and KEY_PASSWORD."
+            if (!castLocalDebug) {
+                val props = Properties()
+                val propsFile = rootProject.file("local.properties")
+                require(propsFile.exists()) {
+                    "local.properties is missing. It must define KEYSTORE_FILE, " +
+                        "KEYSTORE_PASSWORD, KEY_ALIAS and KEY_PASSWORD."
+                }
+                propsFile.inputStream().use { props.load(it) }
+                val keystoreFile = props.getProperty("KEYSTORE_FILE", "")
+                require(keystoreFile.isNotEmpty() && file(keystoreFile).exists()) {
+                    "KEYSTORE_FILE in local.properties is missing or points at a file that " +
+                        "does not exist. Release and debug builds are signed with this key."
+                }
+                storeFile = file(keystoreFile)
+                storePassword = props.getProperty("KEYSTORE_PASSWORD", "")
+                keyAlias = props.getProperty("KEY_ALIAS", "")
+                keyPassword = props.getProperty("KEY_PASSWORD", "")
             }
-            propsFile.inputStream().use { props.load(it) }
-            val keystoreFile = props.getProperty("KEYSTORE_FILE", "")
-            require(keystoreFile.isNotEmpty() && file(keystoreFile).exists()) {
-                "KEYSTORE_FILE in local.properties is missing or points at a file that " +
-                    "does not exist. Release and debug builds are signed with this key."
-            }
-            storeFile = file(keystoreFile)
-            storePassword = props.getProperty("KEYSTORE_PASSWORD", "")
-            keyAlias = props.getProperty("KEY_ALIAS", "")
-            keyPassword = props.getProperty("KEY_PASSWORD", "")
         }
     }
 
@@ -105,7 +111,7 @@ android {
             resValue("string", "app_name", "FadCam Beta")
             // Debug APKs are signed with the release key too, so a beta install can be
             // updated in place by a release build. No fallback: see signingConfigs.
-            signingConfig = signingConfigs.getByName("release")
+            signingConfig = signingConfigs.getByName(if (castLocalDebug) "debug" else "release")
         }
         
         release {
@@ -306,6 +312,7 @@ android {
     // variantFilter{} is deprecated since AGP 8.x).
     androidComponents {
         beforeVariants { variant ->
+            if (castLocalDebug && variant.name !in setOf("defaultDebug", "liteDebug")) variant.enable = false
             val isPreBuiltFlavor = variant.name.contains("notesPro") || variant.name.contains("calcPro") || variant.name.contains("weatherPro")
             val isDefaultFlavor = variant.name.contains("default")
             val isLiteFlavor = variant.name.startsWith("lite")
@@ -333,6 +340,14 @@ android {
         // Lite debug = "FadCam Lite Beta". Runs after flavor/buildType merges, so it only
         // touches the debug variants — all release variants keep their flavor appLabel.
         onVariants { variant ->
+            val probe = variant.name == "defaultDebug" && providers.gradleProperty("fadcastProbeLibDir").isPresent
+            requireNotNull(variant.buildConfigFields).put("FADCAST_PION_PROBE", com.android.build.api.variant.BuildConfigField("boolean", probe.toString(), "Isolated synthetic-only verification build"))
+            val screen = variant.name == "defaultDebug" && providers.gradleProperty("fadcastScreenLibDir").isPresent
+            require(!probe || !screen)
+            requireNotNull(variant.buildConfigFields).put("FADCAST_SCREEN_INTERNAL", com.android.build.api.variant.BuildConfigField("boolean", screen.toString(), "Internal screen lab only"))
+            if (castLocalDebug) variant.applicationId.set(if (variant.name == "liteDebug") "org.fadcam.lab.lite" else "org.fadcam.lab.full")
+            if (probe) variant.applicationId.set("com.fadcam.castprobe")
+            if (screen) variant.applicationId.set("org.fadcam.lab.fullsender")
             if (variant.buildType == "debug") {
                 val isLite = variant.name.startsWith("lite")
                 val label = if (isLite) "FadCam Lite Beta" else "FadCam Beta"
@@ -443,8 +458,26 @@ android {
         // Full-only source dir: heavy/native features that Lite must not package
         // (Faditor/ffmpeg, motion detection, object detection, forensics). Shared by ALL
         // Full flavors; Lite flavors (lite + disguises) never compile this code.
+        // A selected debug target compiles only its own Java wrapper and matching arm64 library.
+        for ((mode, property) in listOf("probe" to "Probe", "screen" to "Screen")) {
+            providers.gradleProperty("fadcast${property}LibDir").orNull?.let { location ->
+                val dir = file(location)
+                val lib = dir.resolve("arm64-v8a/libfadcast_$mode.so")
+                require(lib.isFile && dir.walkTopDown().filter { it.isFile }.toList() == listOf(lib)) {
+                    "Stage only arm64-v8a/libfadcast_$mode.so"
+                }
+                val digest = MessageDigest.getInstance("SHA-256").digest(lib.readBytes()).joinToString("") { "%02x".format(it) }
+                require(digest == providers.gradleProperty("fadcast${property}Sha256").get()) { "JNI digest mismatch" }
+                maybeCreate("defaultDebug").apply {
+                    java.srcDir(rootProject.file("native/pionprobe/platform/android/$mode"))
+                    jniLibs.srcDir(dir)
+                }
+            }
+        }
         val fullOnlyDirs = listOf("default", "notesPro", "calcPro", "weatherPro")
         fullOnlyDirs.forEach { flavor ->
+            getByName(flavor).manifest.srcFile("src/full/AndroidManifest.xml")
+            getByName(flavor).res.srcDir("src/full/res")
             getByName(flavor).java.srcDir("src/full/java")
             getByName(flavor).assets.srcDir("src/full/assets")
         }
@@ -617,6 +650,7 @@ dependencies {
     // and published from fadsec-lab/fadcam-assets. See that repo's README.
     val fullFlavors = listOf("default", "notesPro", "calcPro", "weatherPro")
     fullFlavors.forEach { flavor ->
+        add("${flavor}Implementation", "org.conscrypt:conscrypt-android:2.10.0")
         // RF-DETR needs the LiteRT CompiledModel GPU path; the legacy TFLite GPU
         // delegate cannot execute this graph.
         // LiteRT declares Play Core's ai-delivery as a hard compile dependency, which
