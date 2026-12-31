@@ -5,8 +5,9 @@ providers.gradleProperty("castBuildDir").orNull?.let { layout.buildDirectory.set
 val repo = rootDir.resolve("../..").canonicalFile
 val jniRoot = file(providers.gradleProperty("castJniDir").get())
 val screen = providers.gradleProperty("castMode").getOrElse("probe").let { require(it in listOf("screen","probe")); it == "screen" }
-val lib = jniRoot.resolve(if(screen) "arm64-v8a/libfadcast_screen.so" else "arm64-v8a/libfadcast_probe.so")
-require(lib.isFile && jniRoot.walkTopDown().filter { it.isFile }.toList() == listOf(lib)) { "Stage only arm64-v8a/libfadcast_probe.so" }
+val expectedLib = if (screen) "arm64-v8a/libfadcast_screen.so" else "arm64-v8a/libfadcast_probe.so"
+val lib = jniRoot.resolve(expectedLib)
+require(lib.isFile && jniRoot.walkTopDown().filter { it.isFile }.toList() == listOf(lib)) { "Stage only $expectedLib" }
 val sha = MessageDigest.getInstance("SHA-256").digest(lib.readBytes()).joinToString("") { "%02x".format(it) }
 require(sha == providers.gradleProperty("castJniSha256").get()) { "Unexpected verification library" }
 // Compile/link needs no identity. The explicit package action supplies a fresh local lab identity.

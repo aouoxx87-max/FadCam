@@ -34,8 +34,41 @@ Only the selected internal Full debug variant stages its matching arm64 JNI and 
 mkdir "$W/policy"; cp -R native "$W/policy/"
 python3 -I "$W/policy/native/pionprobe/fixture/make.py"
 "$GO" -C "$W/policy/native/pionprobe" test -tags=fadcast_policytest -mod=readonly ./...
-./gradlew -PfadcastLocalDebug=true -PfadcastMedia3Dir="$W/media3" :app:testDefaultDebugUnitTest \
-  --tests 'com.fadcam.fadrec.*' --tests 'com.fadcam.ui.HomeModeLayoutTest'
 ```
+
+**Full JVM regression (Bash).** Run each configuration from a separate clean checkout of the same revision, using that checkout's own public Media3 build directory. Use the screen outputs from the compile steps above. No init script, provider-order override, or test exclusions are needed.
+
+```bash
+base=(-PfadcastLocalDebug=true "-PfadcastMedia3Dir=$W/media3" -Pandroid.builder.sdkDownload=false)
+SHA=$(shasum -a 256 "$W/native/libfadcast_screen.so" | cut -d' ' -f1)
+internal=("-PfadcastScreenLibDir=$W/compiled/jni" "-PfadcastScreenSha256=$SHA")
+# Regular Full
+./gradlew "${base[@]}" :app:testDefaultDebugUnitTest --tests 'com.fadcam.fadrec.*' --tests 'com.fadcam.ui.HomeModeLayoutTest' --continue
+# Screen-internal Full
+./gradlew "${base[@]}" "${internal[@]}" :app:testDefaultDebugUnitTest --tests 'com.fadcam.fadrec.*' --tests 'com.fadcam.ui.HomeModeLayoutTest' --continue
+```
+
+Expect **15 passed, zero failed/skipped in each configuration**: 3 projection lease, 4 cast contract, 2 screen encoding and all 6 home layout cases. The attached-home case must reach the nearby, microphone and menu assertions in both app IDs.
+
+Adjacent variant checks (run once with `"${base[@]}"`, then with `"${base[@]}" "${internal[@]}"`):
+
+- `./gradlew "${base[@]}" :app:compileDefaultDebugJavaWithJavac :app:compileLiteDebugJavaWithJavac :app:mergeDefaultDebugJniLibFolders :app:mergeLiteDebugJniLibFolders`: both variants should compile and merge, but only internal Full should stage the screen JNI.
+- `./gradlew "${base[@]}" :app:dependencyInsight --dependency org.conscrypt --configuration defaultDebugUnitTestRuntimeClasspath`: expect the OpenJDK provider. Repeat with `defaultDebugRuntimeClasspath`: expect only the Android provider (2.10.0).
+
+**Standalone JNI input negatives.** In addition to the screen build above, generate the probe library in a fresh `$W/native-probe` (`FADCAST_MEDIA_MODE=probe OUT="$W/native-probe" sh native/pionprobe/build.sh`). Use `help` to configure the standalone project without compiling or packaging. Run the four negative invocations individually; **each must fail**:
+
+```bash
+mkdir -p "$W/probe-stage/arm64-v8a"
+cp "$W/native-probe/libfadcast_probe.so" "$W/probe-stage/arm64-v8a/"
+probeSHA=$(shasum -a 256 "$W/native-probe/libfadcast_probe.so" | cut -d' ' -f1)
+wrongSHA=$(printf '%064d' 0)
+lab_input() { verification/android/gradlew "-PcastMode=$1" "-PcastJniDir=$2" "-PcastJniSha256=$3" help; }
+lab_input screen "$W/probe-stage" "$probeSHA"        # Stage only arm64-v8a/libfadcast_screen.so
+lab_input probe  "$W/compiled/jni" "$SHA"           # Stage only arm64-v8a/libfadcast_probe.so
+lab_input screen "$W/compiled/jni" "$wrongSHA"      # Unexpected verification library
+lab_input probe  "$W/probe-stage" "$wrongSHA"       # Unexpected verification library
+```
+
+Matching mode, singleton directory and correct digest should configure successfully. Any extra file in the staging directory must still fail the singleton check; modes other than `screen` or `probe` must still be rejected.
 
 The socket-denial adapter is never built for Android. Expect pairing/resume vectors to match, wrong roles/epochs/control scopes to be refused, and an outstanding or active recording/preview/Remote owner to block casting (and vice versa). Unit tests are not device evidence. For an independently authorized **local debug package**, initialize `CAST_LAB_HOME="$W/lab-identity"` using `verification/init-lab-key.sh` with that variable exported, then run `LIBOUT="$W/native" LAB_OUT="$W/package" bash verification/lab-build.sh apk` with the matching media mode. Keep all keys and outputs out of Git. Screen lab ID `org.fadcam.lab.screen.sender`, synthetic lab ID `org.fadcam.lab.sender`. Verify signing/manifest and 16 KB ELF alignment independently. Check real user grants, protected content, one active projection, revoke/pause/stop, current-epoch first frame and both offline network topologies before claiming interoperability. See the [shared wire contract](../protocol/cast/v1/media.md).

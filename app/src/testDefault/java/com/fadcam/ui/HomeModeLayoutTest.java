@@ -110,8 +110,9 @@ public class HomeModeLayoutTest {
     }
 
     @Test public void attachedHomeRestoresFoldWithoutHidingModeOrControls() {
-        org.robolectric.Shadows.shadowOf(RuntimeEnvironment.getApplication()).grantPermissions(
-                "com.fadcam.beta.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION");
+        Application app = RuntimeEnvironment.getApplication();
+        org.robolectric.Shadows.shadowOf(app).grantPermissions(
+                app.getPackageName() + ".DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION");
         var controller = org.robolectric.Robolectric.buildActivity(androidx.fragment.app.FragmentActivity.class);
         controller.get().setTheme(R.style.Base_Theme_FadCam);
         var manager = controller.setup().get().getSupportFragmentManager();

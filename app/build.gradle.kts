@@ -484,6 +484,14 @@ android {
     }
 
     configurations.configureEach {
+        // Both Full debug modes use this host JVM. Only its unit tests need Robolectric's
+        // OpenJDK provider; Android runtime and instrumented tests retain the Android AAR.
+        if (name == "defaultDebugUnitTestCompileClasspath" || name == "defaultDebugUnitTestRuntimeClasspath") {
+            resolutionStrategy.dependencySubstitution {
+                substitute(module("org.conscrypt:conscrypt-android"))
+                    .using(module("org.conscrypt:conscrypt-openjdk-uber:2.8.0"))
+            }
+        }
         // LiteRT declares Play Core's ai-delivery as a hard compile dependency, which
         // drags Play Services Tasks and Basement into every Full build. The detector
         // uses only the local interpreter and GPU delegate, never Play-delivered
